@@ -15,6 +15,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -112,6 +113,7 @@ private fun FormContenuto(
         mutableStateOf(esistente?.dataInizio?.toEpochDay() ?: LocalDate.now().toEpochDay())
     }
     var mostraCalendario by rememberSaveable { mutableStateOf(false) }
+    var mostraPiano by rememberSaveable { mutableStateOf(false) }
     // Impedisce che un doppio tocco su Salva crei due posizioni.
     var salvataggioInCorso by remember { mutableStateOf(false) }
     var note by rememberSaveable { mutableStateOf(esistente?.note ?: "") }
@@ -245,7 +247,7 @@ private fun FormContenuto(
                         }
                     }
                 }
-                AnteprimaRata(anteprimaRata, durataMesi)
+                AnteprimaRata(anteprimaRata, durataMesi, onInfo = { mostraPiano = true })
             }
 
             Sezione("Date e note") {
@@ -345,6 +347,21 @@ private fun FormContenuto(
         }
     }
 
+    if (mostraPiano && anteprimaRata != null && capitaleNum != null && tassoNum != null && durataMesi != null) {
+        PianoAmmortamentoDialog(
+            posizione = Posizione(
+                tipo = tipo,
+                nome = nome,
+                controparte = controparte,
+                capitale = capitaleNum,
+                tassoAnnuo = tassoNum,
+                durataMesi = durataMesi,
+                dataInizio = data,
+            ),
+            onChiudi = { mostraPiano = false },
+        )
+    }
+
     if (mostraCalendario) {
         val statoCalendario = rememberDatePickerState(
             initialSelectedDateMillis = data.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
@@ -394,18 +411,28 @@ private fun Sezione(titolo: String, contenuto: @Composable ColumnScope.() -> Uni
 
 /** Riepilogo della rata stimata, mostrato dentro la sezione Condizioni. */
 @Composable
-private fun AnteprimaRata(rata: Double?, durataMesi: Int?) {
+private fun AnteprimaRata(rata: Double?, durataMesi: Int?, onInfo: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             if (rata != null && durataMesi != null) {
-                Text(
-                    "Rata mensile stimata: ${Formato.euro(rata)}",
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "Rata mensile stimata: ${Formato.euro(rata)}",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.weight(1f),
+                    )
+                    IconButton(onClick = onInfo, modifier = Modifier.testTag("info-piano")) {
+                        Icon(
+                            Icons.Default.Info,
+                            contentDescription = "Piano di ammortamento stimato",
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        )
+                    }
+                }
                 Text(
                     "Totale rate: ${Formato.euro(rata * durataMesi)}",
                     style = MaterialTheme.typography.bodyMedium,

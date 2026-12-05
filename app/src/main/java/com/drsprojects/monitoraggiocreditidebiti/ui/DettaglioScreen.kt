@@ -19,6 +19,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -71,6 +72,7 @@ fun DettaglioScreen(
     var confermaElimina by remember { mutableStateOf(false) }
     var rataDaRegistrare by remember { mutableStateOf<Rata?>(null) }
     var mostraPagate by rememberSaveable { mutableStateOf(false) }
+    var mostraPiano by rememberSaveable { mutableStateOf(false) }
     val oggi by vm.oggi.collectAsState()
     val p = posizione
     val pagamentiPerRata = pagamenti.filter { it.posizioneId == id }.associateBy { it.numeroRata }
@@ -114,7 +116,7 @@ fun DettaglioScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 item { Avanzamento(p, riepilogo) }
-                item { DatiPosizione(p, riepilogo) }
+                item { DatiPosizione(p, riepilogo, onInfo = { mostraPiano = true }) }
                 item {
                     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(top = 8.dp)) {
                         SegmentedButton(
@@ -181,6 +183,10 @@ fun DettaglioScreen(
             },
             onChiudi = { rataDaRegistrare = null },
         )
+    }
+
+    if (mostraPiano && p != null) {
+        PianoAmmortamentoDialog(posizione = p, onChiudi = { mostraPiano = false })
     }
 
     if (confermaElimina && p != null) {
@@ -251,12 +257,18 @@ private fun Avanzamento(p: Posizione, r: RiepilogoPosizione) {
 }
 
 @Composable
-private fun DatiPosizione(p: Posizione, r: RiepilogoPosizione) {
+private fun DatiPosizione(p: Posizione, r: RiepilogoPosizione, onInfo: () -> Unit) {
     Card(
         Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("Dati", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                IconButton(onClick = onInfo, modifier = Modifier.testTag("info-piano")) {
+                    Icon(Icons.Default.Info, contentDescription = "Piano di ammortamento stimato")
+                }
+            }
             Riga("Categoria", p.categoria.etichetta)
             Riga("Capitale", Formato.euro(p.capitale))
             Riga("TAN", "${Formato.numeroInput(p.tassoAnnuo)} %")

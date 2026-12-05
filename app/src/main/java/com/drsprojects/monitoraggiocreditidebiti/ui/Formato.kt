@@ -19,6 +19,17 @@ object Formato {
 
     fun data(data: LocalDate): String = data.format(formatoData)
 
+    private val formatoDataBreve = DateTimeFormatter.ofPattern("dd/MM/yy")
+
+    fun dataBreve(data: LocalDate): String = data.format(formatoDataBreve)
+
+    /** Importo senza simbolo di valuta, per le tabelle: "1.234,50". */
+    fun cifra(valore: Double): String =
+        NumberFormat.getNumberInstance(Locale.ITALY).apply {
+            minimumFractionDigits = 2
+            maximumFractionDigits = 2
+        }.format(valore)
+
     fun parseData(testo: String): LocalDate? =
         runCatching { LocalDate.parse(testo.trim(), formatoDataInput) }.getOrNull()
 
