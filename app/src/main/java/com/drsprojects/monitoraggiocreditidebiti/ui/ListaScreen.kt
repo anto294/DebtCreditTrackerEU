@@ -15,6 +15,14 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.testTag
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Card
@@ -70,9 +78,7 @@ fun ListaScreen(
             TopAppBar(
                 title = { Text("Monitoraggio", style = MaterialTheme.typography.titleLarge) },
                 actions = {
-                    IconButton(onClick = onImpostazioni) {
-                        Icon(Icons.Default.Settings, contentDescription = "Impostazioni")
-                    }
+                    MenuPrincipale(onImpostazioni = onImpostazioni)
                 },
             )
         },
@@ -105,6 +111,27 @@ fun ListaScreen(
             items(voci, key = { it.id }) { p ->
                 PosizioneCard(p, riepiloghi.getValue(p), onClick = { onApri(p.id) })
             }
+        }
+    }
+}
+
+/** Menu a tre puntini nella barra in alto. */
+@Composable
+private fun MenuPrincipale(onImpostazioni: () -> Unit) {
+    var aperto by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { aperto = true }, modifier = Modifier.testTag("menu")) {
+            Icon(Icons.Default.MoreVert, contentDescription = "Menu")
+        }
+        DropdownMenu(expanded = aperto, onDismissRequest = { aperto = false }) {
+            DropdownMenuItem(
+                text = { Text("Impostazioni") },
+                leadingIcon = { Icon(Icons.Default.Settings, contentDescription = null) },
+                onClick = {
+                    aperto = false
+                    onImpostazioni()
+                },
+            )
         }
     }
 }
