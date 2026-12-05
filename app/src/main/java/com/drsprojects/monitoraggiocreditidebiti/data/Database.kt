@@ -1,0 +1,63 @@
+package com.drsprojects.monitoraggiocreditidebiti.data
+
+import android.content.Context
+import androidx.room.Dao
+import androidx.room.Database
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Room
+import androidx.room.RoomDatabase
+import androidx.room.TypeConverters
+import androidx.room.Upsert
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface MonitoraggioDao {
+
+    @Query("SELECT * FROM posizioni ORDER BY dataInizio DESC")
+    fun osservaPosizioni(): Flow<List<Posizione>>
+
+    @Query("SELECT * FROM posizioni WHERE id = :id")
+    fun osservaPosizione(id: Long): Flow<Posizione?>
+
+    @Query("SELECT * FROM pagamenti")
+    fun osservaPagamenti(): Flow<List<Pagamento>>
+
+    @Upsert
+    suspend fun salva(posizione: Posizione): Long
+
+    @Delete
+    suspend fun elimina(posizione: Posizione)
+
+    @Query("DELETE FROM pagamenti WHERE posizioneId = :posizioneId")
+    suspend fun cancellaPagamenti(posizioneId: Long)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun registraPagamento(pagamento: Pagamento)
+
+    @Query("DELETE FROM pagamenti WHERE posizioneId = :posizioneId AND numeroRata = :numeroRata")
+    suspend fun annullaPagamento(posizioneId: Long, numeroRata: Int)
+}
+
+@Database(entities = [Posizione::class, Pagamento::class], version = 1, exportSchema = true)
+@TypeConverters(Convertitori::class)
+abstract class AppDatabase : RoomDatabase() {
+
+    abstract fun dao(): MonitoraggioDao
+
+    companion object {
+        @Volatile
+        private var istanza: AppDatabase? = null
+
+        fun ottieni(context: Context): AppDatabase =
+            istanza ?: synchronized(this) {
+                istanza ?: Room.databaseBuilder(
+                    context.applicationContext,
+                    AppDatabase::class.java,
+                    "monitoraggio.db",
+                ).build().also { istanza = it }
+            }
+    }
+}

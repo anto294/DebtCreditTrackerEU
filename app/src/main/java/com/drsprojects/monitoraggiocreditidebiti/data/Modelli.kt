@@ -1,0 +1,59 @@
+package com.drsprojects.monitoraggiocreditidebiti.data
+
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
+import androidx.room.PrimaryKey
+import androidx.room.TypeConverter
+import java.time.LocalDate
+
+/** DEBITO = finanziamento che devo restituire, CREDITO = denaro che mi devono restituire. */
+enum class TipoPosizione { DEBITO, CREDITO }
+
+/**
+ * Un finanziamento (debito) o un prestito concesso (credito).
+ * Si memorizzano solo i dati di input: rata, piano e residuo si calcolano in [com.drsprojects.monitoraggiocreditidebiti.domain.Ammortamento].
+ */
+@Entity(tableName = "posizioni")
+data class Posizione(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val tipo: TipoPosizione,
+    val nome: String,
+    val controparte: String,
+    val capitale: Double,
+    /** TAN in percentuale annua, es. 3.5 */
+    val tassoAnnuo: Double,
+    val durataMesi: Int,
+    /** Data di erogazione: la prima rata scade un mese dopo. */
+    val dataInizio: LocalDate,
+    val note: String = "",
+)
+
+/** Una rata segnata come pagata (debito) o incassata (credito). */
+@Entity(
+    tableName = "pagamenti",
+    foreignKeys = [
+        ForeignKey(
+            entity = Posizione::class,
+            parentColumns = ["id"],
+            childColumns = ["posizioneId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index(value = ["posizioneId", "numeroRata"], unique = true)],
+)
+data class Pagamento(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val posizioneId: Long,
+    val numeroRata: Int,
+    val dataPagamento: LocalDate,
+    val importo: Double,
+)
+
+class Convertitori {
+    @TypeConverter
+    fun daEpochDay(valore: Long?): LocalDate? = valore?.let { LocalDate.ofEpochDay(it) }
+
+    @TypeConverter
+    fun aEpochDay(data: LocalDate?): Long? = data?.toEpochDay()
+}
