@@ -1,6 +1,8 @@
 # Informativa sulla privacy – Le mie rate
 
 > **Bozza da completare e far verificare** prima della pubblicazione. Non è un parere legale.
+> La stessa informativa è nell'app: `app/src/main/res/values/privacy.xml` (e `values-en`).
+> Compilare il titolare in entrambi e tenere i testi allineati.
 
 **Titolare del trattamento:** [nome o ragione sociale] – [indirizzo] – [email di contatto]
 **Ultimo aggiornamento:** [data]

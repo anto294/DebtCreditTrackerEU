@@ -30,11 +30,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
-import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.window.DialogWindowProvider
-import androidx.core.view.WindowCompat
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -78,16 +73,7 @@ fun PianoAmmortamentoDialog(posizione: Posizione, onChiudi: () -> Unit) {
         onDismissRequest = onChiudi,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
-        // La finestra del dialogo ha le proprie barre di sistema: le icone seguono il tema.
-        val vista = LocalView.current
-        val temaChiaro = MaterialTheme.colorScheme.background.luminance() > 0.5f
-        SideEffect {
-            (vista.parent as? DialogWindowProvider)?.window?.let { finestra ->
-                val barre = WindowCompat.getInsetsController(finestra, vista)
-                barre.isAppearanceLightStatusBars = temaChiaro
-                barre.isAppearanceLightNavigationBars = temaChiaro
-            }
-        }
+        BarreDiSistemaDialogo()
         Scaffold(
             modifier = Modifier.fillMaxSize().testTag("piano-ammortamento"),
             topBar = {

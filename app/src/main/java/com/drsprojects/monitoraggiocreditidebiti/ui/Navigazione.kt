@@ -52,6 +52,7 @@ fun AppNavigazione(vm: MonitoraggioViewModel) {
                         onEsporta = vm::esportaBackup,
                         onImporta = vm::importaBackup,
                     )
+                    SezionePrivacy()
                 },
                 impostazioni = impostazioni,
                 onModalita = { vm.impostaModalita(it) },
