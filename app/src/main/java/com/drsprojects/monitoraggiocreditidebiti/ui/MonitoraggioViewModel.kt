@@ -55,6 +55,15 @@ class MonitoraggioViewModel(application: Application) : AndroidViewModel(applica
         viewModelScope.launch { repo.sincronizzaScadenze() }
     }
 
+    private val preferenzeAvviso = PreferenzeAvviso(application)
+    private val _avvisoAccettato = MutableStateFlow(preferenzeAvviso.accettato)
+    val avvisoAccettato: StateFlow<Boolean> = _avvisoAccettato.asStateFlow()
+
+    fun accettaAvviso() {
+        preferenzeAvviso.accettato = true
+        _avvisoAccettato.value = true
+    }
+
     private val preferenzeBlocco = PreferenzeBlocco(application)
     private val _bloccoAttivo = MutableStateFlow(preferenzeBlocco.attivo)
     val bloccoAttivo: StateFlow<Boolean> = _bloccoAttivo.asStateFlow()

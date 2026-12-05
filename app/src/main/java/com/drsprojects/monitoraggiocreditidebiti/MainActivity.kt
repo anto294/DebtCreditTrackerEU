@@ -18,6 +18,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
 import androidx.fragment.app.FragmentActivity
 import com.drsprojects.monitoraggiocreditidebiti.ui.AppNavigazione
+import com.drsprojects.monitoraggiocreditidebiti.ui.AvvisoIniziale
 import com.drsprojects.monitoraggiocreditidebiti.ui.ImpostazioniTema
 import com.drsprojects.monitoraggiocreditidebiti.ui.MonitoraggioTheme
 import com.drsprojects.monitoraggiocreditidebiti.ui.MonitoraggioViewModel
@@ -79,12 +80,14 @@ class MainActivity : FragmentActivity() {
 @Composable
 private fun AppRoot(vm: MonitoraggioViewModel, impostazioni: ImpostazioniTema) {
     val sbloccata by vm.sbloccata.collectAsState()
+    val avvisoAccettato by vm.avvisoAccettato.collectAsState()
     // Conserva la navigazione mentre al suo posto c'è la schermata di blocco.
     val stato = rememberSaveableStateHolder()
     MonitoraggioTheme(impostazioni) {
         Surface(Modifier.fillMaxSize()) {
             if (sbloccata) {
                 stato.SaveableStateProvider("app") { AppNavigazione(vm) }
+                if (!avvisoAccettato) AvvisoIniziale(onAccetta = vm::accettaAvviso)
             } else {
                 SchermataBlocco(onSbloccato = vm::sblocca)
             }

@@ -7,6 +7,11 @@
     <string name="ok">OK</string>
     <string name="chiudi">Close</string>
 
+    <string name="avviso_titolo">App under active development</string>
+    <string name="avviso_sviluppo">This app is still being developed: it may contain errors, change or lose data. Back up anything you need.</string>
+    <string name="avviso_responsabilita">Calculations, installments, due dates and APRC are indicative only. In any case we accept no liability for the use of the app, to the extent permitted by law. Contracts and official documents prevail.</string>
+    <string name="avviso_conferma">I understand</string>
+
     <string name="titolo_lista">Overview of loans</string>
     <string name="menu">Menu</string>
     <string name="panoramica">Summary</string>

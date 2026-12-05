@@ -8,6 +8,12 @@
     <string name="ok">OK</string>
     <string name="chiudi">Chiudi</string>
 
+    <!-- Avviso al primo avvio -->
+    <string name="avviso_titolo">App in pieno sviluppo</string>
+    <string name="avviso_sviluppo">Questa app è ancora in sviluppo: può contenere errori, cambiare o perdere dati. Fai un backup di ciò che ti serve.</string>
+    <string name="avviso_responsabilita">Calcoli, rate, scadenze e TAEG sono solo indicativi. In ogni caso non ci assumiamo alcuna responsabilità per l’uso dell’app, nei limiti consentiti dalla legge. Fanno fede i contratti e i documenti ufficiali.</string>
+    <string name="avviso_conferma">Ho capito</string>
+
     <!-- Lista -->
     <string name="titolo_lista">Monitoraggio</string>
     <string name="menu">Menu</string>
