@@ -23,7 +23,7 @@ class TemaTest {
 
     @Test
     fun ogniPaletteHaUnColoreDiversoNelSelettore() {
-        val colori = PaletteColore.entries.map { it.coloreAnteprima() }
+        val colori = PaletteColore.entries.filter { !it.dinamico }.map { it.coloreAnteprima() }
         assertEquals(colori.size, colori.toSet().size)
     }
 
@@ -36,8 +36,8 @@ class TemaTest {
 
     @Test
     fun loSchemaChiaroEScuroSonoDiversi() {
-        PaletteColore.entries.forEach { p ->
-            assertNotEquals(p.schema(scuro = false).primary, p.schema(scuro = true).primary)
+        PaletteColore.entries.filter { !it.dinamico }.forEach { p ->
+            assertNotEquals(p.schemaFisso(scuro = false).primary, p.schemaFisso(scuro = true).primary)
         }
     }
 }

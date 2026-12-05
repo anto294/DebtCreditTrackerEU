@@ -1,6 +1,10 @@
 package com.drsprojects.monitoraggiocreditidebiti.ui
 
+import android.os.Build
 import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -73,7 +77,9 @@ fun ImpostazioniScreen(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
-                PaletteColore.entries.forEach { p ->
+                PaletteColore.entries
+                    .filter { !it.dinamico || Build.VERSION.SDK_INT >= Build.VERSION_CODES.S }
+                    .forEach { p ->
                     ColorePalette(
                         palette = p,
                         selezionata = impostazioni.palette == p,
@@ -84,6 +90,22 @@ fun ImpostazioniScreen(
         }
     }
 }
+
+/** Sfondo del cerchio: la palette Dinamico è mostrata come sfumatura di tutti i colori. */
+private fun pennello(palette: PaletteColore): Brush =
+    if (palette.dinamico) {
+        Brush.sweepGradient(
+            listOf(
+                Color(0xFF1F5FAD),
+                Color(0xFF00675B),
+                Color(0xFF9A4B00),
+                Color(0xFF6750A4),
+                Color(0xFF1F5FAD),
+            )
+        )
+    } else {
+        SolidColor(palette.coloreAnteprima())
+    }
 
 @Composable
 private fun ColorePalette(
@@ -103,7 +125,7 @@ private fun ColorePalette(
             modifier = Modifier
                 .size(56.dp)
                 .clip(CircleShape)
-                .background(palette.coloreAnteprima())
+                .background(pennello(palette))
                 .then(
                     if (selezionata) {
                         Modifier.border(3.dp, MaterialTheme.colorScheme.onSurface, CircleShape)
