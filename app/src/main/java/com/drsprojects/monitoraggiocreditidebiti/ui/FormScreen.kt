@@ -5,7 +5,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -15,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
@@ -45,6 +48,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.drsprojects.monitoraggiocreditidebiti.data.CategoriaPosizione
 import com.drsprojects.monitoraggiocreditidebiti.data.Posizione
 import com.drsprojects.monitoraggiocreditidebiti.data.TipoPosizione
 import com.drsprojects.monitoraggiocreditidebiti.domain.Ammortamento
@@ -108,6 +112,7 @@ private fun FormContenuto(
         mutableStateOf(esistente?.dataInizio?.toEpochDay() ?: LocalDate.now().toEpochDay())
     }
     var mostraCalendario by rememberSaveable { mutableStateOf(false) }
+    var categoria by rememberSaveable { mutableStateOf(esistente?.categoria ?: CategoriaPosizione.ALTRO) }
     var note by rememberSaveable { mutableStateOf(esistente?.note ?: "") }
     var automatico by rememberSaveable { mutableStateOf(esistente?.pagamentoAutomatico ?: false) }
 
@@ -179,6 +184,20 @@ private fun FormContenuto(
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
+            Text("Categoria", style = MaterialTheme.typography.labelLarge)
+            CategoriaPosizione.entries.let { categorie ->
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    categorie.forEach { c ->
+                        FilterChip(
+                            selected = categoria == c,
+                            onClick = { categoria = c },
+                            label = { Text(c.etichetta) },
+                            leadingIcon = { Icon(c.icona(), contentDescription = null, modifier = Modifier.size(18.dp)) },
+                            modifier = Modifier.testTag("cat-${c.name}"),
+                        )
+                    }
+                }
+            }
             OutlinedTextField(
                 value = capitale,
                 onValueChange = { capitale = it },
@@ -308,6 +327,7 @@ private fun FormContenuto(
                                 dataInizio = data,
                                 note = note.trim(),
                                 pagamentoAutomatico = automatico,
+                                categoria = categoria,
                             ),
                         )
                     }

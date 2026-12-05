@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -117,8 +119,14 @@ fun ListaScreen(
 private fun PosizioneCard(p: Posizione, r: RiepilogoPosizione, onClick: () -> Unit) {
     Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(p.nome, style = MaterialTheme.typography.titleMedium)
-            Text(p.controparte, style = MaterialTheme.typography.bodySmall)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(p.categoria.icona(), contentDescription = p.categoria.etichetta, modifier = Modifier.size(24.dp))
+                Text(p.nome, style = MaterialTheme.typography.titleMedium)
+            }
+            Text(
+                "${p.categoria.etichetta} · ${p.controparte}",
+                style = MaterialTheme.typography.bodySmall,
+            )
             Text(
                 "Residuo ${Formato.euro(r.residuo)} · Rata ${Formato.euro(r.rataMensile)}",
                 style = MaterialTheme.typography.bodyMedium,

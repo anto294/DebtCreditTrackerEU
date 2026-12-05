@@ -1,0 +1,160 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 3,
+    "identityHash": "d5422e4d5841e5acc63e3da4f6322de1",
+    "entities": [
+      {
+        "tableName": "posizioni",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `tipo` TEXT NOT NULL, `nome` TEXT NOT NULL, `controparte` TEXT NOT NULL, `capitale` REAL NOT NULL, `tassoAnnuo` REAL NOT NULL, `durataMesi` INTEGER NOT NULL, `dataInizio` INTEGER NOT NULL, `note` TEXT NOT NULL, `pagamentoAutomatico` INTEGER NOT NULL DEFAULT 0, `categoria` TEXT NOT NULL DEFAULT 'ALTRO')",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tipo",
+            "columnName": "tipo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nome",
+            "columnName": "nome",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "controparte",
+            "columnName": "controparte",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "capitale",
+            "columnName": "capitale",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tassoAnnuo",
+            "columnName": "tassoAnnuo",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "durataMesi",
+            "columnName": "durataMesi",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dataInizio",
+            "columnName": "dataInizio",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "note",
+            "columnName": "note",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "pagamentoAutomatico",
+            "columnName": "pagamentoAutomatico",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          },
+          {
+            "fieldPath": "categoria",
+            "columnName": "categoria",
+            "affinity": "TEXT",
+            "notNull": true,
+            "defaultValue": "'ALTRO'"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "pagamenti",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `posizioneId` INTEGER NOT NULL, `numeroRata` INTEGER NOT NULL, `dataPagamento` INTEGER NOT NULL, `importo` REAL NOT NULL, FOREIGN KEY(`posizioneId`) REFERENCES `posizioni`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "posizioneId",
+            "columnName": "posizioneId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "numeroRata",
+            "columnName": "numeroRata",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dataPagamento",
+            "columnName": "dataPagamento",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "importo",
+            "columnName": "importo",
+            "affinity": "REAL",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_pagamenti_posizioneId_numeroRata",
+            "unique": true,
+            "columnNames": [
+              "posizioneId",
+              "numeroRata"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_pagamenti_posizioneId_numeroRata` ON `${TABLE_NAME}` (`posizioneId`, `numeroRata`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "posizioni",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "posizioneId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'd5422e4d5841e5acc63e3da4f6322de1')"
+    ]
+  }
+}

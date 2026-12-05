@@ -11,6 +11,14 @@ import java.time.LocalDate
 /** DEBITO = finanziamento che devo restituire, CREDITO = denaro che mi devono restituire. */
 enum class TipoPosizione { DEBITO, CREDITO }
 
+enum class CategoriaPosizione(val etichetta: String) {
+    MUTUO("Mutuo"),
+    PRESTITO_PERSONALE("Prestito personale"),
+    ACQUISTO_RATEALE("Acquisto a rate"),
+    PRESTITO_FAMILIARE("Prestito a familiari"),
+    ALTRO("Altro"),
+}
+
 /**
  * Un finanziamento (debito) o un prestito concesso (credito).
  * Si memorizzano solo i dati di input: rata, piano e residuo si calcolano in [com.drsprojects.monitoraggiocreditidebiti.domain.Ammortamento].
@@ -30,6 +38,7 @@ data class Posizione(
     val note: String = "",
     /** Se vero, le rate scadute vengono registrate come pagate automaticamente. */
     @ColumnInfo(defaultValue = "0") val pagamentoAutomatico: Boolean = false,
+    @ColumnInfo(defaultValue = "ALTRO") val categoria: CategoriaPosizione = CategoriaPosizione.ALTRO,
 )
 
 /** Una rata segnata come pagata (debito) o incassata (credito). */

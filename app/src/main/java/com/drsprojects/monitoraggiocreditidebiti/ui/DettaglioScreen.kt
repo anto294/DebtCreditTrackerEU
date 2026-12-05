@@ -177,6 +177,7 @@ private fun RiepilogoDettaglio(p: Posizione, r: RiepilogoPosizione) {
             Riga("Rata mensile", Formato.euro(r.rataMensile))
             Riga("Interessi totali", Formato.euro(r.interessiTotali))
             Riga("Residuo", Formato.euro(r.residuo))
+            Riga("Categoria", p.categoria.etichetta)
             Riga("Registrazione automatica", if (p.pagamentoAutomatico) "Sì" else "No")
             if (p.note.isNotBlank()) {
                 Text(p.note, style = MaterialTheme.typography.bodySmall)
