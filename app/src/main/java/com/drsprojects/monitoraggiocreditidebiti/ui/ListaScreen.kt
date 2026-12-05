@@ -3,6 +3,7 @@ package com.drsprojects.monitoraggiocreditidebiti.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.OutlinedTextField
@@ -72,6 +73,7 @@ fun ListaScreen(
     onNuova: () -> Unit,
     onCambiaTipo: (TipoPosizione) -> Unit,
     onImpostazioni: () -> Unit,
+    onPanoramica: () -> Unit,
 ) {
     var testo by rememberSaveable { mutableStateOf("") }
     var categoria by rememberSaveable { mutableStateOf<CategoriaPosizione?>(null) }
@@ -92,7 +94,7 @@ fun ListaScreen(
             TopAppBar(
                 title = { Text("Monitoraggio", style = MaterialTheme.typography.titleLarge) },
                 actions = {
-                    MenuPrincipale(onImpostazioni = onImpostazioni)
+                    MenuPrincipale(onPanoramica = onPanoramica, onImpostazioni = onImpostazioni)
                 },
             )
         },
@@ -147,13 +149,21 @@ fun ListaScreen(
 
 /** Menu a tre puntini nella barra in alto. */
 @Composable
-private fun MenuPrincipale(onImpostazioni: () -> Unit) {
+private fun MenuPrincipale(onPanoramica: () -> Unit, onImpostazioni: () -> Unit) {
     var aperto by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { aperto = true }, modifier = Modifier.testTag("menu")) {
             Icon(Icons.Default.MoreVert, contentDescription = "Menu")
         }
         DropdownMenu(expanded = aperto, onDismissRequest = { aperto = false }) {
+            DropdownMenuItem(
+                text = { Text("Panoramica") },
+                leadingIcon = { Icon(Icons.Default.Info, contentDescription = null) },
+                onClick = {
+                    aperto = false
+                    onPanoramica()
+                },
+            )
             DropdownMenuItem(
                 text = { Text("Impostazioni") },
                 leadingIcon = { Icon(Icons.Default.Settings, contentDescription = null) },
