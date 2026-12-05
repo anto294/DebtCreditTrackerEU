@@ -1,6 +1,8 @@
 package com.drsprojects.monitoraggiocreditidebiti
 
+import androidx.compose.ui.graphics.luminance
 import com.drsprojects.monitoraggiocreditidebiti.ui.ImpostazioniTema
+import org.junit.Assert.assertTrue
 import com.drsprojects.monitoraggiocreditidebiti.ui.ModalitaTema
 import com.drsprojects.monitoraggiocreditidebiti.ui.PaletteColore
 import org.junit.Assert.assertEquals
@@ -32,6 +34,21 @@ class TemaTest {
         val defaults = ImpostazioniTema()
         assertEquals(ModalitaTema.SISTEMA, defaults.modalita)
         assertEquals(PaletteColore.VERDE, defaults.palette)
+    }
+
+    @Test
+    fun ilTestoSulGradienteHaContrastoSufficiente() {
+        PaletteColore.entries.filter { !it.dinamico }.forEach { p ->
+            listOf(false, true).forEach { scuro ->
+                val s = p.schemaFisso(scuro)
+                listOf(s.primary, s.tertiary).forEach { sfondo ->
+                    val a = s.onPrimary.luminance() + 0.05f
+                    val b = sfondo.luminance() + 0.05f
+                    val contrasto = maxOf(a, b) / minOf(a, b)
+                    assertTrue("$p scuro=$scuro: $contrasto", contrasto >= 4f)
+                }
+            }
+        }
     }
 
     @Test

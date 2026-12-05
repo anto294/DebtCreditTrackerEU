@@ -60,6 +60,15 @@ enum class PaletteColore(
         DINAMICO -> 0xFF3B6FB6
     }
 
+    /** Accento chiaro per il tema scuro, dove il testo sul gradiente è scuro. */
+    private fun accentoScuro(): Long = when (this) {
+        VERDE -> 0xFFA8C8FF
+        BLU -> 0xFF80CBC4
+        VIOLA -> 0xFFF48FB1
+        ARANCIO -> 0xFFA5D6A7
+        DINAMICO -> 0xFFA8C8FF
+    }
+
     /** Colore con cui mostrare la palette nel selettore. */
     fun coloreAnteprima(): Color = Color(primaryChiaro)
 
@@ -78,8 +87,8 @@ enum class PaletteColore(
                 onPrimary = Color(suPrimaryScuro),
                 primaryContainer = Color(contenitoreScuro),
                 onPrimaryContainer = Color(suContenitoreScuro),
-                tertiary = Color(accento()),
-                onTertiary = Color(0xFFFFFFFF),
+                tertiary = Color(accentoScuro()),
+                onTertiary = Color(0xFF101414),
                 background = SfondoScuro,
                 surface = SfondoScuro,
                 surfaceContainer = SuperficieScuro,
