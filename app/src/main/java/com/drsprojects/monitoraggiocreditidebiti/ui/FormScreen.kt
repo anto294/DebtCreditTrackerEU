@@ -122,6 +122,14 @@ private fun FormContenuto(
         tassoNum != null && tassoNum >= 0 &&
         durataMesi != null
 
+    // Campi obbligatori per calcolare il piano: il pulsante Salva si attiva solo quando sono completi.
+    val mancanti = buildList {
+        if (nome.isBlank()) add("Nome")
+        if (capitaleNum == null || capitaleNum <= 0) add("Importo")
+        if (tassoNum == null || tassoNum < 0) add("TAN")
+        if (durataMesi == null) add("Durata")
+    }
+
     val anteprimaRata = if (capitaleNum != null && tassoNum != null && durataMesi != null && capitaleNum > 0) {
         Ammortamento.rataMensile(capitaleNum, tassoNum, durataMesi)
     } else {
@@ -156,10 +164,11 @@ private fun FormContenuto(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            Text("* campi obbligatori", style = MaterialTheme.typography.bodySmall)
             OutlinedTextField(
                 value = nome,
                 onValueChange = { nome = it },
-                label = { Text("Nome (es. Mutuo casa)") },
+                label = { Text("Nome (es. Mutuo casa) *") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -173,7 +182,7 @@ private fun FormContenuto(
             OutlinedTextField(
                 value = capitale,
                 onValueChange = { capitale = it },
-                label = { Text(if (isDebito) "Importo finanziato (€)" else "Importo prestato (€)") },
+                label = { Text(if (isDebito) "Importo finanziato (€) *" else "Importo prestato (€) *") },
                 singleLine = true,
                 isError = capitale.isNotBlank() && capitaleNum == null,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
@@ -182,7 +191,7 @@ private fun FormContenuto(
             OutlinedTextField(
                 value = tasso,
                 onValueChange = { tasso = it },
-                label = { Text("TAN annuo (%)") },
+                label = { Text("TAN annuo (%) *") },
                 singleLine = true,
                 isError = tasso.isNotBlank() && tassoNum == null,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
@@ -198,7 +207,7 @@ private fun FormContenuto(
                 OutlinedTextField(
                     value = durata,
                     onValueChange = { durata = it },
-                    label = { Text("Durata") },
+                    label = { Text("Durata *") },
                     singleLine = true,
                     isError = durata.isNotBlank() && durataNum == null,
                     supportingText = {
@@ -226,7 +235,7 @@ private fun FormContenuto(
                     value = Formato.data(data),
                     onValueChange = {},
                     readOnly = true,
-                    label = { Text("Data erogazione") },
+                    label = { Text("Data erogazione *") },
                     trailingIcon = { Icon(Icons.Default.DateRange, contentDescription = null) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
@@ -307,6 +316,13 @@ private fun FormContenuto(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text("Salva")
+            }
+            if (mancanti.isNotEmpty()) {
+                Text(
+                    "Da completare: ${mancanti.joinToString(", ")}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
             }
         }
     }
