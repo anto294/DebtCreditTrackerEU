@@ -1,6 +1,14 @@
 package com.drsprojects.monitoraggiocreditidebiti.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.runtime.saveable.rememberSaveable
+import com.drsprojects.monitoraggiocreditidebiti.data.CategoriaPosizione
+import com.drsprojects.monitoraggiocreditidebiti.domain.Analisi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -65,10 +73,16 @@ fun ListaScreen(
     onCambiaTipo: (TipoPosizione) -> Unit,
     onImpostazioni: () -> Unit,
 ) {
-    val voci = posizioni.filter { it.tipo == tipo }
+    var testo by rememberSaveable { mutableStateOf("") }
+    var categoria by rememberSaveable { mutableStateOf<CategoriaPosizione?>(null) }
+    var mostraChiuse by rememberSaveable { mutableStateOf(false) }
+    val delTipo = posizioni.filter { it.tipo == tipo }
     val pagamentiPer = pagamenti.groupBy { it.posizioneId }
-    val riepiloghi = voci.associateWith { Ammortamento.riepilogo(it, pagamentiPer[it.id].orEmpty(), oggi) }
-    val aperte = riepiloghi.values.filter { it.pagate < it.totale }
+    val riepiloghi = delTipo.associateWith { Ammortamento.riepilogo(it, pagamentiPer[it.id].orEmpty(), oggi) }
+    val aperte = riepiloghi.values.filter { !it.chiusa }
+    val numeroChiuse = delTipo.size - aperte.size
+    val voci = Analisi.filtra(delTipo, testo, categoria)
+        .filter { riepiloghi.getValue(it).chiusa == mostraChiuse }
     val residuoTotale = aperte.sumOf { it.residuo }
     val rateMensili = aperte.sumOf { it.rataMensile }
     val scadute = aperte.sumOf { it.rateScadute }
@@ -105,8 +119,24 @@ fun ListaScreen(
                     posizioniAperte = aperte.size,
                 )
             }
-            if (voci.isEmpty()) {
+            if (delTipo.isNotEmpty()) {
+                item {
+                    Filtri(
+                        testo = testo,
+                        onTesto = { testo = it },
+                        categorie = delTipo.map { it.categoria }.distinct(),
+                        categoria = categoria,
+                        onCategoria = { categoria = it },
+                        mostraChiuse = mostraChiuse,
+                        onChiuse = { mostraChiuse = it },
+                        numeroChiuse = numeroChiuse,
+                    )
+                }
+            }
+            if (delTipo.isEmpty()) {
                 item { NessunaPosizione(tipo) }
+            } else if (voci.isEmpty()) {
+                item { Text("Nessun risultato con questi filtri.", Modifier.padding(16.dp)) }
             }
             items(voci, key = { it.id }) { p ->
                 PosizioneCard(p, riepiloghi.getValue(p), onClick = { onApri(p.id) })
@@ -277,6 +307,53 @@ private fun PosizioneCard(p: Posizione, r: RiepilogoPosizione, onClick: () -> Un
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
+                }
+            }
+        }
+    }
+}
+
+/** Ricerca, filtro per categoria e archivio delle posizioni chiuse. */
+@Composable
+private fun Filtri(
+    testo: String,
+    onTesto: (String) -> Unit,
+    categorie: List<CategoriaPosizione>,
+    categoria: CategoriaPosizione?,
+    onCategoria: (CategoriaPosizione?) -> Unit,
+    mostraChiuse: Boolean,
+    onChiuse: (Boolean) -> Unit,
+    numeroChiuse: Int,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        OutlinedTextField(
+            value = testo,
+            onValueChange = onTesto,
+            placeholder = { Text("Cerca nome o controparte") },
+            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+            singleLine = true,
+            shape = CircleShape,
+            modifier = Modifier.fillMaxWidth().testTag("cerca"),
+        )
+        Row(
+            Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            if (numeroChiuse > 0 || mostraChiuse) {
+                FilterChip(
+                    selected = mostraChiuse,
+                    onClick = { onChiuse(!mostraChiuse) },
+                    label = { Text("Chiuse ($numeroChiuse)") },
+                    modifier = Modifier.testTag("chiuse"),
+                )
+            }
+            if (categorie.size > 1 || categoria != null) {
+                categorie.forEach { c ->
+                    FilterChip(
+                        selected = categoria == c,
+                        onClick = { onCategoria(if (categoria == c) null else c) },
+                        label = { Text(c.etichetta) },
+                    )
                 }
             }
         }
