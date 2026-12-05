@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,7 +16,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
@@ -184,19 +182,7 @@ private fun FormContenuto(
                 suggerimentiAttivi = isDebito,
             )
             Text("Categoria", style = MaterialTheme.typography.labelLarge)
-            CategoriaPosizione.entries.let { categorie ->
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    categorie.forEach { c ->
-                        FilterChip(
-                            selected = categoria == c,
-                            onClick = { categoria = c },
-                            label = { Text(c.etichetta) },
-                            leadingIcon = { Icon(c.icona(), contentDescription = null, modifier = Modifier.size(18.dp)) },
-                            modifier = Modifier.testTag("cat-${c.name}"),
-                        )
-                    }
-                }
-            }
+            SelettoreCategoria(categoria = categoria, onScegli = { categoria = it })
             OutlinedTextField(
                 value = capitale,
                 onValueChange = { capitale = it },
