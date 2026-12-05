@@ -34,6 +34,14 @@ class FormatoTest {
     }
 
     @Test
+    fun rifiutaLeDateImpossibili() {
+        assertNull(Formato.parseData("31/02/2026"))
+        assertNull(Formato.parseData("31/4/2026"))
+        assertNull(Formato.parseData("29/02/2025"))
+        assertEquals(java.time.LocalDate.of(2024, 2, 29), Formato.parseData("29/02/2024"))
+    }
+
+    @Test
     fun iCampiPrecompilatiSiRileggonoUguali() {
         assertEquals("410", Formato.importoInput(410.0))
         assertEquals("299,71", Formato.importoInput(299.708971))

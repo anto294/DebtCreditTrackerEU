@@ -5,12 +5,15 @@ import java.math.RoundingMode
 import java.text.NumberFormat
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.time.format.ResolverStyle
 import java.util.Locale
 
 object Formato {
     private val valuta = NumberFormat.getCurrencyInstance(Locale.ITALY)
     private val formatoData = DateTimeFormatter.ofPattern("dd/MM/yyyy")
-    private val formatoDataInput = DateTimeFormatter.ofPattern("d/M/yyyy")
+    // STRICT: date impossibili come 31/02 vengono rifiutate invece di essere corrette in silenzio.
+    private val formatoDataInput = DateTimeFormatter.ofPattern("d/M/uuuu")
+        .withResolverStyle(ResolverStyle.STRICT)
 
     fun euro(importo: Double): String = valuta.format(importo)
 
