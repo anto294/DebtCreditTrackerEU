@@ -100,7 +100,7 @@ private fun FormContenuto(
     var controparte by rememberSaveable { mutableStateOf(esistente?.controparte ?: "") }
     var categoria by rememberSaveable { mutableStateOf(esistente?.categoria ?: CategoriaPosizione.ALTRO) }
     var capitale by rememberSaveable {
-        mutableStateOf(esistente?.let { Formato.numeroInput(it.capitale) } ?: "")
+        mutableStateOf(esistente?.let { Formato.importoInput(it.capitale) } ?: "")
     }
     var tasso by rememberSaveable {
         mutableStateOf(esistente?.let { Formato.numeroInput(it.tassoAnnuo) } ?: "")
@@ -115,8 +115,8 @@ private fun FormContenuto(
     var note by rememberSaveable { mutableStateOf(esistente?.note ?: "") }
     var automatico by rememberSaveable { mutableStateOf(esistente?.pagamentoAutomatico ?: false) }
 
-    val capitaleNum = Formato.parseNumero(capitale)
-    val tassoNum = Formato.parseNumero(tasso)
+    val capitaleNum = Formato.parseImporto(capitale)
+    val tassoNum = Formato.parseTasso(tasso)
     val durataNum = durata.trim().toIntOrNull()?.takeIf { it > 0 }
     val durataMesi = durataNum?.let { Durata.inMesi(it, unita) }
     val data = LocalDate.ofEpochDay(dataErogazione)

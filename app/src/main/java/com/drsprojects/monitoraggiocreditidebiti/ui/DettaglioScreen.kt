@@ -268,11 +268,11 @@ internal fun RegistraPagamentoDialog(
     onRimuovi: () -> Unit,
     onChiudi: () -> Unit,
 ) {
-    var importo by remember { mutableStateOf(Formato.numeroInput(pagamento?.importo ?: rata.importo)) }
+    var importo by remember { mutableStateOf(Formato.importoInput(pagamento?.importo ?: rata.importo)) }
     var data by remember {
         mutableStateOf(Formato.data(pagamento?.dataPagamento ?: LocalDate.now()))
     }
-    val importoNum = Formato.parseNumero(importo)
+    val importoNum = Formato.parseImporto(importo)
     val dataNum = Formato.parseData(data)
     val valido = importoNum != null && importoNum > 0 && dataNum != null
 
