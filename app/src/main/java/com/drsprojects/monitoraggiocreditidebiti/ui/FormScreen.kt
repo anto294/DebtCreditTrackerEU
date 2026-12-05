@@ -177,12 +177,11 @@ private fun FormContenuto(
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
-            OutlinedTextField(
-                value = controparte,
-                onValueChange = { controparte = it },
-                label = { Text(if (isDebito) "Banca / finanziaria" else "Debitore") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
+            CampoControparte(
+                valore = controparte,
+                onValoreChange = { controparte = it },
+                label = if (isDebito) "Banca, finanziaria o persona" else "Debitore (persona o azienda)",
+                suggerimentiAttivi = isDebito,
             )
             Text("Categoria", style = MaterialTheme.typography.labelLarge)
             CategoriaPosizione.entries.let { categorie ->
