@@ -67,6 +67,30 @@ class MigrazioneTest {
     }
 
     @Test
+    fun migrazione4Su5AggiungeIValoriPredefinitiAllePosizioni() {
+        val nome = "migrazione-4-5.db"
+        helper.createDatabase(nome, 4).apply {
+            execSQL(
+                "INSERT INTO posizioni (id, tipo, nome, controparte, capitale, tassoAnnuo, durataMesi, dataInizio, note, pagamentoAutomatico, categoria) " +
+                    "VALUES (1, 'DEBITO', 'Prestito', 'Banca', 5000.0, 6.0, 60, 19000, '', 0, 'ALTRO')"
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(nome, 5, true)
+
+        db.query("SELECT dataPrimaRata, speseIniziali, speseRata, variazioni, versamenti FROM posizioni").use { c ->
+            assertEquals(true, c.moveToFirst())
+            assertEquals(true, c.isNull(0))
+            assertEquals(0.0, c.getDouble(1), 0.0)
+            assertEquals(0.0, c.getDouble(2), 0.0)
+            assertEquals("", c.getString(3))
+            assertEquals("", c.getString(4))
+        }
+        db.close()
+    }
+
+    @Test
     fun migrazione2Su3ImpostaCategoriaAltroSulleEsistenti() {
         val nome = "migrazione-2-3.db"
         helper.createDatabase(nome, 2).apply {
