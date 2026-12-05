@@ -29,6 +29,15 @@ class DurataTest {
     }
 
     @Test
+    fun rifiutaDurateFuoriLimiteSenzaOverflow() {
+        assertEquals(600, Durata.mesiValidi(50, UnitaDurata.ANNI))
+        assertEquals(null, Durata.mesiValidi(51, UnitaDurata.ANNI))
+        assertEquals(null, Durata.mesiValidi(601, UnitaDurata.MESI))
+        assertEquals(null, Durata.mesiValidi(200_000_000, UnitaDurata.ANNI))
+        assertEquals(null, Durata.mesiValidi(0, UnitaDurata.MESI))
+    }
+
+    @Test
     fun conversioneRoundTrip() {
         listOf(6, 12, 60, 240, 7).forEach { mesi ->
             val (valore, unita) = Durata.daMesi(mesi)

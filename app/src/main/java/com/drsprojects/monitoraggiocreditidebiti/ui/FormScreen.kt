@@ -118,7 +118,7 @@ private fun FormContenuto(
     val capitaleNum = Formato.parseImporto(capitale)
     val tassoNum = Formato.parseTasso(tasso)
     val durataNum = durata.trim().toIntOrNull()?.takeIf { it > 0 }
-    val durataMesi = durataNum?.let { Durata.inMesi(it, unita) }
+    val durataMesi = durataNum?.let { Durata.mesiValidi(it, unita) }
     val data = LocalDate.ofEpochDay(dataErogazione)
 
     val valido = nome.isNotBlank() &&
@@ -220,9 +220,13 @@ private fun FormContenuto(
                         onValueChange = { durata = it },
                         label = { Text("Durata *") },
                         singleLine = true,
-                        isError = durata.isNotBlank() && durataNum == null,
+                        isError = durata.isNotBlank() && durataMesi == null,
                         supportingText = {
-                            durataMesi?.let { Text("$it mesi in totale") }
+                            if (durataMesi != null) {
+                                Text("$durataMesi mesi in totale")
+                            } else if (durata.isNotBlank()) {
+                                Text("Massimo ${Durata.MASSIMO_MESI} mesi (50 anni)")
+                            }
                         },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.weight(1f).testTag("durata"),

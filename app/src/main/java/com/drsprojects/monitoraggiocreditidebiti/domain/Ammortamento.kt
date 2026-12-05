@@ -40,7 +40,8 @@ object Ammortamento {
     }
 
     fun piano(p: Posizione): List<Rata> {
-        if (p.durataMesi <= 0 || p.capitale <= 0.0) return emptyList()
+        // Il limite protegge anche da posizioni già salvate con durate assurde.
+        if (p.durataMesi !in 1..Durata.MASSIMO_MESI || p.capitale <= 0.0) return emptyList()
         val tasso = p.tassoAnnuo / 100.0 / 12.0
         val rata = rataMensile(p.capitale, p.tassoAnnuo, p.durataMesi)
         var residuo = p.capitale
