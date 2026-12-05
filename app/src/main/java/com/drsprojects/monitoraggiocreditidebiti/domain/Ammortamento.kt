@@ -2,6 +2,8 @@ package com.drsprojects.monitoraggiocreditidebiti.domain
 
 import com.drsprojects.monitoraggiocreditidebiti.data.Pagamento
 import com.drsprojects.monitoraggiocreditidebiti.data.Posizione
+import java.math.BigDecimal
+import java.math.RoundingMode
 import java.time.LocalDate
 import kotlin.math.pow
 
@@ -29,14 +31,19 @@ data class RiepilogoPosizione(
 /** Ammortamento alla francese: rata costante, interessi calcolati sul debito residuo. */
 object Ammortamento {
 
+    /** Arrotonda un importo ai centesimi. */
+    fun centesimi(valore: Double): Double =
+        BigDecimal.valueOf(valore).setScale(2, RoundingMode.HALF_UP).toDouble()
+
     fun rataMensile(capitale: Double, tassoAnnuo: Double, mesi: Int): Double {
         if (mesi <= 0 || capitale <= 0.0) return 0.0
         val tasso = tassoAnnuo / 100.0 / 12.0
-        return if (tasso == 0.0) {
+        val esatta = if (tasso == 0.0) {
             capitale / mesi
         } else {
             capitale * tasso / (1 - (1 + tasso).pow(-mesi))
         }
+        return centesimi(esatta)
     }
 
     fun piano(p: Posizione): List<Rata> {
@@ -44,16 +51,20 @@ object Ammortamento {
         if (p.durataMesi !in 1..Durata.MASSIMO_MESI || p.capitale <= 0.0) return emptyList()
         val tasso = p.tassoAnnuo / 100.0 / 12.0
         val rata = rataMensile(p.capitale, p.tassoAnnuo, p.durataMesi)
-        var residuo = p.capitale
+        var residuo = centesimi(p.capitale)
         return (1..p.durataMesi).map { n ->
-            val interessi = residuo * tasso
+            val interessi = centesimi(residuo * tasso)
             // All'ultima rata si chiude il residuo, per compensare gli arrotondamenti.
-            val quotaCapitale = if (n == p.durataMesi) residuo else rata - interessi
-            residuo = (residuo - quotaCapitale).coerceAtLeast(0.0)
+            val quotaCapitale = if (n == p.durataMesi) {
+                residuo
+            } else {
+                centesimi((rata - interessi).coerceIn(0.0, residuo))
+            }
+            residuo = centesimi(residuo - quotaCapitale)
             Rata(
                 numero = n,
                 scadenza = p.dataInizio.plusMonths(n.toLong()),
-                importo = interessi + quotaCapitale,
+                importo = centesimi(interessi + quotaCapitale),
                 quotaCapitale = quotaCapitale,
                 quotaInteressi = interessi,
                 residuoDopo = residuo,

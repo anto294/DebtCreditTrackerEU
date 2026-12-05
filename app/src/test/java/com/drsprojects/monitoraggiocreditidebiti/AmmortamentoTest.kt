@@ -60,6 +60,17 @@ class AmmortamentoTest {
     }
 
     @Test
+    fun ogniImportoDelPianoEArrotondatoAiCentesimi() {
+        val piano = Ammortamento.piano(posizione(capitale = 10_000.0, tan = 5.0, mesi = 36))
+        piano.forEach {
+            assertEquals(Ammortamento.centesimi(it.importo), it.importo, 0.0)
+            assertEquals(Ammortamento.centesimi(it.quotaCapitale), it.quotaCapitale, 0.0)
+        }
+        assertEquals(299.71, piano.first().importo, 0.0)
+        assertEquals(10_000.0, piano.sumOf { it.quotaCapitale }, 0.001)
+    }
+
+    @Test
     fun scadenzaPrimaRataUnMeseDopoErogazione() {
         val piano = Ammortamento.piano(posizione(mesi = 3))
         assertEquals(LocalDate.of(2025, 2, 1), piano.first().scadenza)
