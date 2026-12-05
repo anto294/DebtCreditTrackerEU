@@ -46,6 +46,8 @@ fun PianoAmmortamentoDialog(posizione: Posizione, onChiudi: () -> Unit) {
     val totaleRate = piano.sumOf { it.importo }
     val totaleCapitale = piano.sumOf { it.quotaCapitale }
     val totaleInteressi = piano.sumOf { it.quotaInteressi }
+    val totaleSpese = piano.sumOf { it.spese }
+    val taeg = remember(posizione) { Ammortamento.taeg(posizione) }
 
     Dialog(
         onDismissRequest = onChiudi,
@@ -76,7 +78,7 @@ fun PianoAmmortamentoDialog(posizione: Posizione, onChiudi: () -> Unit) {
         ) { padding ->
             Column(Modifier.padding(padding).padding(horizontal = 8.dp)) {
                 Text(
-                    "Importi in euro. Ammortamento alla francese a TAN fisso; spese e TAEG escluse.",
+                    "Importi in euro. Ammortamento alla francese; la rata include le spese per rata.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
@@ -112,6 +114,12 @@ fun PianoAmmortamentoDialog(posizione: Posizione, onChiudi: () -> Unit) {
                         "Capitale ${Formato.euro(totaleCapitale)} · Interessi ${Formato.euro(totaleInteressi)}",
                         style = MaterialTheme.typography.bodyMedium,
                     )
+                    if (totaleSpese > 0) {
+                        Text("Spese sulle rate ${Formato.euro(totaleSpese)}", style = MaterialTheme.typography.bodyMedium)
+                    }
+                    if (taeg != null) {
+                        Text("TAEG stimato ${Formato.percentuale(taeg)}", style = MaterialTheme.typography.bodyMedium)
+                    }
                 }
             }
         }

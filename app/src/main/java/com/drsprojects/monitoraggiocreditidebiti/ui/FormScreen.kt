@@ -81,7 +81,7 @@ fun FormScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun FormContenuto(
+internal fun FormContenuto(
     tipo: TipoPosizione,
     esistente: Posizione?,
     onSalva: (Posizione) -> Unit,
@@ -100,40 +100,75 @@ private fun FormContenuto(
     }
     var durata by rememberSaveable { mutableStateOf(durataIniziale?.first?.toString() ?: "") }
     var unita by rememberSaveable { mutableStateOf(durataIniziale?.second ?: UnitaDurata.ANNI) }
-    // Data memorizzata come epochDay (Long) per poter essere salvata nel bundle.
+    var speseIniziali by rememberSaveable {
+        mutableStateOf(esistente?.speseIniziali?.takeIf { it > 0 }?.let(Formato::importoInput) ?: "")
+    }
+    var speseRata by rememberSaveable {
+        mutableStateOf(esistente?.speseRata?.takeIf { it > 0 }?.let(Formato::importoInput) ?: "")
+    }
+    // Date memorizzate come epochDay (Long) per poter essere salvate nel bundle.
     var dataErogazione by rememberSaveable {
         mutableStateOf(esistente?.dataInizio?.toEpochDay() ?: LocalDate.now().toEpochDay())
     }
+    var primaDiversa by rememberSaveable { mutableStateOf(esistente?.dataPrimaRata != null) }
+    var dataPrima by rememberSaveable {
+        mutableStateOf(
+            esistente?.dataPrimaRata?.toEpochDay()
+                ?: LocalDate.ofEpochDay(dataErogazione).plusMonths(1).toEpochDay(),
+        )
+    }
+    var note by rememberSaveable { mutableStateOf(esistente?.note ?: "") }
+    var automatico by rememberSaveable { mutableStateOf(esistente?.pagamentoAutomatico ?: false) }
     var mostraPiano by rememberSaveable { mutableStateOf(false) }
     // Impedisce che un doppio tocco su Salva crei due posizioni.
     var salvataggioInCorso by remember { mutableStateOf(false) }
-    var note by rememberSaveable { mutableStateOf(esistente?.note ?: "") }
-    var automatico by rememberSaveable { mutableStateOf(esistente?.pagamentoAutomatico ?: false) }
 
-    val capitaleNum = Formato.parseImporto(capitale)
+    val capitaleNum = Formato.parseImporto(capitale)?.takeIf { it > 0 }
     val tassoNum = Formato.parseTasso(tasso)
-    val durataNum = durata.trim().toIntOrNull()?.takeIf { it > 0 }
+    val durataNum = durata.trim().toIntOrNull()
     val durataMesi = durataNum?.let { Durata.mesiValidi(it, unita) }
+    val speseInizialiNum = if (speseIniziali.isBlank()) 0.0 else Formato.parseImporto(speseIniziali)
+    val speseRataNum = if (speseRata.isBlank()) 0.0 else Formato.parseImporto(speseRata)
     val data = LocalDate.ofEpochDay(dataErogazione)
+    val prima = LocalDate.ofEpochDay(dataPrima)
+    val primaValida = !primaDiversa || prima.isAfter(data)
 
-    val valido = nome.isNotBlank() &&
-        capitaleNum != null && capitaleNum > 0 &&
-        tassoNum != null && tassoNum >= 0 &&
-        durataMesi != null
-
-    // Campi obbligatori per calcolare il piano: il pulsante Salva si attiva solo quando sono completi.
-    val mancanti = buildList {
-        if (nome.isBlank()) add("Nome")
-        if (capitaleNum == null || capitaleNum <= 0) add("Importo")
-        if (tassoNum == null || tassoNum < 0) add("TAN")
-        if (durataMesi == null) add("Durata")
-    }
-
-    val anteprimaRata = if (capitaleNum != null && tassoNum != null && durataMesi != null && capitaleNum > 0) {
-        Ammortamento.rataMensile(capitaleNum, tassoNum, durataMesi)
+    // Posizione costruita dai campi numerici: serve per anteprima, piano e salvataggio.
+    val bozza = if (capitaleNum != null && tassoNum != null && durataMesi != null &&
+        speseInizialiNum != null && speseRataNum != null && primaValida
+    ) {
+        Posizione(
+            id = esistente?.id ?: 0L,
+            tipo = tipo,
+            nome = nome.trim(),
+            controparte = controparte.trim(),
+            capitale = capitaleNum,
+            tassoAnnuo = tassoNum,
+            durataMesi = durataMesi,
+            dataInizio = data,
+            note = note.trim(),
+            pagamentoAutomatico = automatico,
+            categoria = categoria,
+            dataPrimaRata = if (primaDiversa) prima else null,
+            speseIniziali = speseInizialiNum,
+            speseRata = speseRataNum,
+            variazioni = esistente?.variazioni.orEmpty(),
+            versamenti = esistente?.versamenti.orEmpty(),
+        )
     } else {
         null
     }
+
+    // Il pulsante Salva si attiva solo quando i dati sono completi e validi.
+    val mancanti = buildList {
+        if (nome.isBlank()) add("Nome")
+        if (capitaleNum == null) add("Importo")
+        if (tassoNum == null) add("TAN")
+        if (durataMesi == null) add("Durata")
+        if (speseInizialiNum == null || speseRataNum == null) add("Spese")
+        if (!primaValida) add("Data prima rata")
+    }
+    val valido = mancanti.isEmpty() && bozza != null
 
     Scaffold(
         topBar = {
@@ -175,7 +210,7 @@ private fun FormContenuto(
                     onValueChange = { nome = it },
                     label = { Text("Nome (es. Mutuo casa) *") },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().testTag("nome"),
                 )
                 SelettoreCategoria(categoria = categoria, onScegli = { categoria = it })
                 CampoControparte(
@@ -187,23 +222,19 @@ private fun FormContenuto(
             }
 
             Sezione("Condizioni economiche") {
-                OutlinedTextField(
-                    value = capitale,
-                    onValueChange = { capitale = it },
-                    label = { Text(if (isDebito) "Importo finanziato (€) *" else "Importo prestato (€) *") },
-                    singleLine = true,
-                    isError = capitale.isNotBlank() && capitaleNum == null,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    modifier = Modifier.fillMaxWidth(),
+                CampoNumero(
+                    valore = capitale,
+                    onValore = { capitale = it },
+                    label = if (isDebito) "Importo finanziato (€) *" else "Importo prestato (€) *",
+                    errore = capitale.isNotBlank() && capitaleNum == null,
+                    tag = "capitale",
                 )
-                OutlinedTextField(
-                    value = tasso,
-                    onValueChange = { tasso = it },
-                    label = { Text("TAN annuo (%) *") },
-                    singleLine = true,
-                    isError = tasso.isNotBlank() && tassoNum == null,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    modifier = Modifier.fillMaxWidth(),
+                CampoNumero(
+                    valore = tasso,
+                    onValore = { tasso = it },
+                    label = "TAN annuo (%) *",
+                    errore = tasso.isNotBlank() && tassoNum == null,
+                    tag = "tan",
                 )
                 Row(
                     Modifier.fillMaxWidth(),
@@ -238,7 +269,21 @@ private fun FormContenuto(
                         }
                     }
                 }
-                AnteprimaRata(anteprimaRata, durataMesi, onInfo = { mostraPiano = true })
+                CampoNumero(
+                    valore = speseIniziali,
+                    onValore = { speseIniziali = it },
+                    label = "Spese iniziali (€)",
+                    errore = speseInizialiNum == null,
+                    tag = "spese-iniziali",
+                )
+                CampoNumero(
+                    valore = speseRata,
+                    onValore = { speseRata = it },
+                    label = "Spese per rata (€)",
+                    errore = speseRataNum == null,
+                    tag = "spese-rata",
+                )
+                AnteprimaRata(bozza, onInfo = { mostraPiano = true })
             }
 
             Sezione("Date e note") {
@@ -248,8 +293,30 @@ private fun FormContenuto(
                     label = "Data erogazione *",
                     tag = "data-erogazione",
                 )
-                val pregresse = if (esistente == null && durataMesi != null) {
-                    Ammortamento.numeroScadute(data, durataMesi, LocalDate.now())
+                RigaInterruttore(
+                    titolo = "Prima rata in una data diversa",
+                    descrizione = "Altrimenti scade un mese dopo l'erogazione.",
+                    attivo = primaDiversa,
+                    onCambia = { primaDiversa = it },
+                    tag = "prima-diversa",
+                )
+                if (primaDiversa) {
+                    CampoData(
+                        data = prima,
+                        onData = { dataPrima = it.toEpochDay() },
+                        label = "Data prima rata *",
+                        tag = "data-prima-rata",
+                    )
+                    if (!primaValida) {
+                        Text(
+                            "La prima rata deve seguire l'erogazione.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                }
+                val pregresse = if (esistente == null && bozza != null) {
+                    Ammortamento.numeroScadute(bozza, LocalDate.now())
                 } else {
                     0
                 }
@@ -275,24 +342,13 @@ private fun FormContenuto(
             }
 
             Sezione("Automazione") {
-                Row(
-                    Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Registra rate automaticamente", style = MaterialTheme.typography.bodyLarge)
-                        Text(
-                            "Alla scadenza, ogni rata viene segnata come pagata.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Switch(
-                        checked = automatico,
-                        onCheckedChange = { automatico = it },
-                        modifier = Modifier.testTag("automatico"),
-                    )
-                }
+                RigaInterruttore(
+                    titolo = "Registra rate automaticamente",
+                    descrizione = "Alla scadenza, ogni rata viene segnata come pagata.",
+                    attivo = automatico,
+                    onCambia = { automatico = it },
+                    tag = "automatico",
+                )
             }
 
             if (mancanti.isNotEmpty()) {
@@ -306,44 +362,19 @@ private fun FormContenuto(
                 onClick = {
                     if (valido && !salvataggioInCorso) {
                         salvataggioInCorso = true
-                        onSalva(
-                            Posizione(
-                                id = esistente?.id ?: 0L,
-                                tipo = tipo,
-                                nome = nome.trim(),
-                                controparte = controparte.trim(),
-                                capitale = capitaleNum!!,
-                                tassoAnnuo = tassoNum!!,
-                                durataMesi = durataMesi!!,
-                                dataInizio = data,
-                                note = note.trim(),
-                                pagamentoAutomatico = automatico,
-                                categoria = categoria,
-                            ),
-                        )
+                        onSalva(bozza!!)
                     }
                 },
                 enabled = valido && !salvataggioInCorso,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag("salva"),
             ) {
                 Text("Salva")
             }
         }
     }
 
-    if (mostraPiano && anteprimaRata != null && capitaleNum != null && tassoNum != null && durataMesi != null) {
-        PianoAmmortamentoDialog(
-            posizione = Posizione(
-                tipo = tipo,
-                nome = nome,
-                controparte = controparte,
-                capitale = capitaleNum,
-                tassoAnnuo = tassoNum,
-                durataMesi = durataMesi,
-                dataInizio = data,
-            ),
-            onChiudi = { mostraPiano = false },
-        )
+    if (mostraPiano && bozza != null) {
+        PianoAmmortamentoDialog(posizione = bozza, onChiudi = { mostraPiano = false })
     }
 }
 
@@ -368,46 +399,86 @@ private fun Sezione(titolo: String, contenuto: @Composable ColumnScope.() -> Uni
     }
 }
 
+@Composable
+private fun CampoNumero(valore: String, onValore: (String) -> Unit, label: String, errore: Boolean, tag: String) {
+    OutlinedTextField(
+        value = valore,
+        onValueChange = onValore,
+        label = { Text(label) },
+        singleLine = true,
+        isError = errore,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        modifier = Modifier.fillMaxWidth().testTag(tag),
+    )
+}
+
+@Composable
+private fun RigaInterruttore(
+    titolo: String,
+    descrizione: String,
+    attivo: Boolean,
+    onCambia: (Boolean) -> Unit,
+    tag: String,
+) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(titolo, style = MaterialTheme.typography.bodyLarge)
+            Text(
+                descrizione,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Switch(checked = attivo, onCheckedChange = onCambia, modifier = Modifier.testTag(tag))
+    }
+}
+
 /** Riepilogo della rata stimata, mostrato dentro la sezione Condizioni. */
 @Composable
-private fun AnteprimaRata(rata: Double?, durataMesi: Int?, onInfo: () -> Unit) {
+private fun AnteprimaRata(bozza: Posizione?, onInfo: () -> Unit) {
+    val piano = remember(bozza) { bozza?.let(Ammortamento::piano).orEmpty() }
+    val taeg = remember(bozza) { bozza?.let(Ammortamento::taeg) }
+    val colore = MaterialTheme.colorScheme.onPrimaryContainer
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            if (rata != null && durataMesi != null) {
+            if (piano.isNotEmpty()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        "Rata mensile stimata: ${Formato.euro(rata)}",
+                        "Rata mensile stimata: ${Formato.euro(piano.first().importo)}",
                         style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        color = colore,
                         modifier = Modifier.weight(1f),
                     )
                     IconButton(onClick = onInfo, modifier = Modifier.testTag("info-piano")) {
-                        Icon(
-                            Icons.Default.Info,
-                            contentDescription = "Piano di ammortamento stimato",
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                        )
+                        Icon(Icons.Default.Info, contentDescription = "Piano di ammortamento stimato", tint = colore)
                     }
                 }
                 Text(
-                    "Totale rate: ${Formato.euro(rata * durataMesi)}",
+                    "Totale rate: ${Formato.euro(piano.sumOf { it.importo })}",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    color = colore,
                 )
+                if (taeg != null) {
+                    Text(
+                        "TAEG stimato: ${Formato.percentuale(taeg)}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colore,
+                    )
+                }
             } else {
                 Text(
                     "Compila importo, TAN e durata per vedere la rata.",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    color = colore,
                 )
             }
             Text(
-                "Ammortamento alla francese (rata costante). Spese e TAEG non inclusi.",
+                "Ammortamento alla francese (rata costante). Il TAEG considera solo le spese indicate.",
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                color = colore,
             )
         }
     }

@@ -19,6 +19,9 @@ object Formato {
 
     fun data(data: LocalDate): String = data.format(formatoData)
 
+    /** "5,12 %" */
+    fun percentuale(valore: Double): String = "${cifra(valore)} %"
+
     private val formatoDataBreve = DateTimeFormatter.ofPattern("dd/MM/yy")
 
     fun dataBreve(data: LocalDate): String = data.format(formatoDataBreve)

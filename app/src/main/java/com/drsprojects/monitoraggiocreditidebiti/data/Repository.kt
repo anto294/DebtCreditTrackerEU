@@ -30,7 +30,9 @@ class MonitoraggioRepository(private val dao: MonitoraggioDao) {
             val esito = Ammortamento.riconcilia(posizione, dao.pagamentiDi(posizione.id), oggi)
             esito.daEliminare.forEach { dao.eliminaPagamento(posizione.id, it) }
             registraTutti(esito.daAggiornare)
-            if (precedente.dataInizio != posizione.dataInizio) {
+            if (precedente.dataInizio != posizione.dataInizio ||
+                precedente.dataPrimaRata != posizione.dataPrimaRata
+            ) {
                 val esistenti = dao.pagamentiDi(posizione.id)
                 registraTutti(Ammortamento.pagamentiPregressi(posizione, esistenti, oggi, precedente))
             }
