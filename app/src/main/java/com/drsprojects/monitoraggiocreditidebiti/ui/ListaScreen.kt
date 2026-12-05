@@ -272,7 +272,7 @@ private fun NessunaPosizione(tipo: TipoPosizione) {
                 style = MaterialTheme.typography.titleMedium,
             )
             Text(
-                "Premi Nuova per aggiungerne uno.",
+                "Premi + per aggiungerne uno.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
