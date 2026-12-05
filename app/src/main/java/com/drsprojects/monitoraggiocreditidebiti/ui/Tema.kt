@@ -1,6 +1,8 @@
 package com.drsprojects.monitoraggiocreditidebiti.ui
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
@@ -8,33 +10,75 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.shape.RoundedCornerShape
 
-private val Chiaro = lightColorScheme(
-    primary = Color(0xFF00675B),
-    onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFA3F3E4),
-    onPrimaryContainer = Color(0xFF00201C),
-    secondary = Color(0xFF4A6360),
-    secondaryContainer = Color(0xFFCCE8E4),
-    onSecondaryContainer = Color(0xFF05201E),
-    background = Color(0xFFF4FAF8),
-    surface = Color(0xFFF4FAF8),
-    surfaceContainer = Color(0xFFE8F1EE),
+enum class ModalitaTema(val etichetta: String) {
+    SISTEMA("Sistema"),
+    CHIARO("Chiaro"),
+    SCURO("Scuro");
+
+    /** Vero se il tema da usare è quello scuro, dato lo stato del sistema. */
+    fun scuro(sistemaScuro: Boolean): Boolean = when (this) {
+        SISTEMA -> sistemaScuro
+        CHIARO -> false
+        SCURO -> true
+    }
+}
+
+/**
+ * Palette di colori principali. Ogni palette ha colori per il tema chiaro e scuro.
+ * I valori sono Long esadecimali ARGB, es. 0xFF00675B.
+ */
+enum class PaletteColore(
+    val etichetta: String,
+    private val primaryChiaro: Long,
+    private val contenitoreChiaro: Long,
+    private val suContenitoreChiaro: Long,
+    private val primaryScuro: Long,
+    private val contenitoreScuro: Long,
+    private val suContenitoreScuro: Long,
+    private val suPrimaryScuro: Long,
+) {
+    VERDE("Verde", 0xFF00675B, 0xFFA3F3E4, 0xFF00201C, 0xFF88D6C9, 0xFF005047, 0xFFA3F3E4, 0xFF003731),
+    BLU("Blu", 0xFF1F5FAD, 0xFFD3E3FF, 0xFF001C3B, 0xFFA8C8FF, 0xFF00468A, 0xFFD3E3FF, 0xFF00315F),
+    VIOLA("Viola", 0xFF6750A4, 0xFFEADDFF, 0xFF21005D, 0xFFD0BCFF, 0xFF4F378B, 0xFFEADDFF, 0xFF381E72),
+    ARANCIO("Arancio", 0xFF9A4B00, 0xFFFFDBC7, 0xFF331200, 0xFFFFB68A, 0xFF733700, 0xFFFFDBC7, 0xFF552000);
+
+    /** Colore con cui mostrare la palette nel selettore. */
+    fun coloreAnteprima(): Color = Color(primaryChiaro)
+
+    fun schema(scuro: Boolean): ColorScheme =
+        if (scuro) {
+            darkColorScheme(
+                primary = Color(primaryScuro),
+                onPrimary = Color(suPrimaryScuro),
+                primaryContainer = Color(contenitoreScuro),
+                onPrimaryContainer = Color(suContenitoreScuro),
+                background = SfondoScuro,
+                surface = SfondoScuro,
+                surfaceContainer = SuperficieScuro,
+            )
+        } else {
+            lightColorScheme(
+                primary = Color(primaryChiaro),
+                onPrimary = Color(0xFFFFFFFF),
+                primaryContainer = Color(contenitoreChiaro),
+                onPrimaryContainer = Color(suContenitoreChiaro),
+                background = SfondoChiaro,
+                surface = SfondoChiaro,
+                surfaceContainer = SuperficieChiara,
+            )
+        }
+}
+
+data class ImpostazioniTema(
+    val modalita: ModalitaTema = ModalitaTema.SISTEMA,
+    val palette: PaletteColore = PaletteColore.VERDE,
 )
 
-private val Scuro = darkColorScheme(
-    primary = Color(0xFF88D6C9),
-    onPrimary = Color(0xFF003731),
-    primaryContainer = Color(0xFF005047),
-    onPrimaryContainer = Color(0xFFA3F3E4),
-    secondary = Color(0xFFB1CCC8),
-    secondaryContainer = Color(0xFF334B48),
-    onSecondaryContainer = Color(0xFFCCE8E4),
-    background = Color(0xFF0E1514),
-    surface = Color(0xFF0E1514),
-    surfaceContainer = Color(0xFF1A2322),
-)
+private val SfondoChiaro = Color(0xFFF8FAF9)
+private val SuperficieChiara = Color(0xFFE9EFED)
+private val SfondoScuro = Color(0xFF101414)
+private val SuperficieScuro = Color(0xFF1C2422)
 
 /** Angoli arrotondati su tutti i componenti: campi, card, pannelli. */
 private val Forme = Shapes(
@@ -45,11 +89,12 @@ private val Forme = Shapes(
     extraLarge = RoundedCornerShape(32.dp),
 )
 
-/** Tema unico dell'app: stessi colori, forme e spaziature ovunque. */
+/** Tema unico dell'app: colori dalle impostazioni, stesse forme ovunque. */
 @Composable
-fun MonitoraggioTheme(content: @Composable () -> Unit) {
+fun MonitoraggioTheme(impostazioni: ImpostazioniTema, content: @Composable () -> Unit) {
+    val scuro = impostazioni.modalita.scuro(isSystemInDarkTheme())
     MaterialTheme(
-        colorScheme = if (isSystemInDarkTheme()) Scuro else Chiaro,
+        colorScheme = impostazioni.palette.schema(scuro),
         shapes = Forme,
         content = content,
     )

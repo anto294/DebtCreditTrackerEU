@@ -13,6 +13,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -45,6 +47,7 @@ fun ListaScreen(
     onApri: (Long) -> Unit,
     onNuova: () -> Unit,
     onCambiaTipo: (TipoPosizione) -> Unit,
+    onImpostazioni: () -> Unit,
 ) {
     val oggi = LocalDate.now()
     val voci = posizioni.filter { it.tipo == tipo }
@@ -56,7 +59,16 @@ fun ListaScreen(
     val scadute = aperte.sumOf { it.rateScadute }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Monitoraggio Crediti Debiti") }) },
+        topBar = {
+            TopAppBar(
+                title = { Text("Monitoraggio Crediti Debiti") },
+                actions = {
+                    IconButton(onClick = onImpostazioni) {
+                        Icon(Icons.Default.Settings, contentDescription = "Impostazioni")
+                    }
+                },
+            )
+        },
         floatingActionButton = {
             FloatingActionButton(onClick = onNuova) {
                 Icon(Icons.Default.Add, contentDescription = "Nuova posizione")

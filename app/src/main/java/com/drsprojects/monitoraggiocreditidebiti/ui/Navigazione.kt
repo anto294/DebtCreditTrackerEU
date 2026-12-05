@@ -15,8 +15,18 @@ fun AppNavigazione(vm: MonitoraggioViewModel) {
     val nav = rememberNavController()
     val posizioni by vm.posizioni.collectAsState()
     val pagamenti by vm.pagamenti.collectAsState()
+    val impostazioni by vm.impostazioni.collectAsState()
 
     NavHost(navController = nav, startDestination = "lista/${TipoPosizione.DEBITO.name}") {
+
+        composable("impostazioni") {
+            ImpostazioniScreen(
+                impostazioni = impostazioni,
+                onModalita = { vm.impostaModalita(it) },
+                onPalette = { vm.impostaPalette(it) },
+                onIndietro = { nav.popBackStack() },
+            )
+        }
 
         composable("lista/{tipo}") { entry ->
             val tipo = TipoPosizione.valueOf(entry.arguments?.getString("tipo") ?: TipoPosizione.DEBITO.name)
@@ -26,6 +36,7 @@ fun AppNavigazione(vm: MonitoraggioViewModel) {
                 pagamenti = pagamenti,
                 onApri = { id -> nav.navigate("dettaglio/$id") },
                 onNuova = { nav.navigate("form/${tipo.name}/0") },
+                onImpostazioni = { nav.navigate("impostazioni") },
                 onCambiaTipo = { nuovo ->
                     nav.navigate("lista/${nuovo.name}") {
                         popUpTo("lista/{tipo}") { inclusive = true }

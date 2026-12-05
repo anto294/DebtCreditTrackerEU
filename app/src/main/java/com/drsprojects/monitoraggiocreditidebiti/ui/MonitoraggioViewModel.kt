@@ -9,8 +9,10 @@ import com.drsprojects.monitoraggiocreditidebiti.data.Pagamento
 import com.drsprojects.monitoraggiocreditidebiti.data.Posizione
 import com.drsprojects.monitoraggiocreditidebiti.domain.Rata
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -18,6 +20,10 @@ import java.time.LocalDate
 class MonitoraggioViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repo = MonitoraggioRepository(AppDatabase.ottieni(application).dao())
+
+    private val preferenzeTema = PreferenzeTema(application)
+    private val _impostazioni = MutableStateFlow(preferenzeTema.leggi())
+    val impostazioni: StateFlow<ImpostazioniTema> = _impostazioni.asStateFlow()
 
     val posizioni: StateFlow<List<Posizione>> = repo.posizioni
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
@@ -28,6 +34,17 @@ class MonitoraggioViewModel(application: Application) : AndroidViewModel(applica
     init {
         // All'apertura registra le rate scadute delle posizioni con pagamento automatico.
         viewModelScope.launch { repo.sincronizzaScadenze() }
+    }
+
+    fun impostaModalita(modalita: ModalitaTema) =
+        aggiornaImpostazioni(_impostazioni.value.copy(modalita = modalita))
+
+    fun impostaPalette(palette: PaletteColore) =
+        aggiornaImpostazioni(_impostazioni.value.copy(palette = palette))
+
+    private fun aggiornaImpostazioni(nuove: ImpostazioniTema) {
+        _impostazioni.value = nuove
+        preferenzeTema.salva(nuove)
     }
 
     fun osservaPosizione(id: Long): Flow<Posizione?> = repo.osservaPosizione(id)
