@@ -2,6 +2,9 @@ package com.drsprojects.monitoraggiocreditidebiti.ui
 
 import android.app.Application
 import android.net.Uri
+import com.drsprojects.monitoraggiocreditidebiti.notifiche.ImpostazioniNotifiche
+import com.drsprojects.monitoraggiocreditidebiti.notifiche.PreferenzeNotifiche
+import com.drsprojects.monitoraggiocreditidebiti.notifiche.PromemoriaWorker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.lifecycle.AndroidViewModel
@@ -42,6 +45,16 @@ class MonitoraggioViewModel(application: Application) : AndroidViewModel(applica
     fun alRitornoInPrimoPiano() {
         _oggi.value = LocalDate.now()
         viewModelScope.launch { repo.sincronizzaScadenze() }
+    }
+
+    private val preferenzeNotifiche = PreferenzeNotifiche(application)
+    private val _notifiche = MutableStateFlow(preferenzeNotifiche.leggi())
+    val notifiche: StateFlow<ImpostazioniNotifiche> = _notifiche.asStateFlow()
+
+    fun impostaNotifiche(nuove: ImpostazioniNotifiche) {
+        _notifiche.value = nuove
+        preferenzeNotifiche.salva(nuove)
+        PromemoriaWorker.pianifica(getApplication(), nuove.attive)
     }
 
     private val _messaggio = MutableStateFlow<String?>(null)

@@ -43,6 +43,8 @@ fun AppNavigazione(vm: MonitoraggioViewModel) {
             val messaggio by vm.messaggio.collectAsState()
             ImpostazioniScreen(
                 sezioni = {
+                    val notifiche by vm.notifiche.collectAsState()
+                    SezioneNotifiche(notifiche, onCambia = vm::impostaNotifiche)
                     SezioneBackup(
                         messaggio = messaggio,
                         onEsporta = vm::esportaBackup,
