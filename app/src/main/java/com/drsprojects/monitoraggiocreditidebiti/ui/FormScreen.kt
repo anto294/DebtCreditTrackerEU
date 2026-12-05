@@ -112,6 +112,8 @@ private fun FormContenuto(
         mutableStateOf(esistente?.dataInizio?.toEpochDay() ?: LocalDate.now().toEpochDay())
     }
     var mostraCalendario by rememberSaveable { mutableStateOf(false) }
+    // Impedisce che un doppio tocco su Salva crei due posizioni.
+    var salvataggioInCorso by remember { mutableStateOf(false) }
     var note by rememberSaveable { mutableStateOf(esistente?.note ?: "") }
     var automatico by rememberSaveable { mutableStateOf(esistente?.pagamentoAutomatico ?: false) }
 
@@ -299,7 +301,8 @@ private fun FormContenuto(
             }
             Button(
                 onClick = {
-                    if (valido) {
+                    if (valido && !salvataggioInCorso) {
+                        salvataggioInCorso = true
                         onSalva(
                             Posizione(
                                 id = esistente?.id ?: 0L,
@@ -317,7 +320,7 @@ private fun FormContenuto(
                         )
                     }
                 },
-                enabled = valido,
+                enabled = valido && !salvataggioInCorso,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text("Salva")

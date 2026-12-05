@@ -2,6 +2,7 @@ package com.drsprojects.monitoraggiocreditidebiti.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -17,14 +18,22 @@ fun AppNavigazione(vm: MonitoraggioViewModel) {
     val pagamenti by vm.pagamenti.collectAsState()
     val impostazioni by vm.impostazioni.collectAsState()
 
+    // Chiude la schermata solo se è ancora quella corrente: un doppio tocco non svuota la pila.
+    fun chiudi(entry: NavBackStackEntry) {
+        if (nav.currentBackStackEntry?.id == entry.id) nav.popBackStack()
+    }
+
+    // Un doppio tocco non deve aprire due volte la stessa schermata.
+    fun apri(rotta: String) = nav.navigate(rotta) { launchSingleTop = true }
+
     NavHost(navController = nav, startDestination = "lista/${TipoPosizione.DEBITO.name}") {
 
-        composable("impostazioni") {
+        composable("impostazioni") { entry ->
             ImpostazioniScreen(
                 impostazioni = impostazioni,
                 onModalita = { vm.impostaModalita(it) },
                 onPalette = { vm.impostaPalette(it) },
-                onIndietro = { nav.popBackStack() },
+                onIndietro = { chiudi(entry) },
             )
         }
 
@@ -34,9 +43,9 @@ fun AppNavigazione(vm: MonitoraggioViewModel) {
                 tipo = tipo,
                 posizioni = posizioni,
                 pagamenti = pagamenti,
-                onApri = { id -> nav.navigate("dettaglio/$id") },
-                onNuova = { nav.navigate("form/${tipo.name}/0") },
-                onImpostazioni = { nav.navigate("impostazioni") },
+                onApri = { id -> apri("dettaglio/$id") },
+                onNuova = { apri("form/${tipo.name}/0") },
+                onImpostazioni = { apri("impostazioni") },
                 onCambiaTipo = { nuovo ->
                     nav.navigate("lista/${nuovo.name}") {
                         popUpTo("lista/{tipo}") { inclusive = true }
@@ -54,8 +63,8 @@ fun AppNavigazione(vm: MonitoraggioViewModel) {
                 id = id,
                 vm = vm,
                 pagamenti = pagamenti,
-                onIndietro = { nav.popBackStack() },
-                onModifica = { p -> nav.navigate("form/${p.tipo.name}/${p.id}") },
+                onIndietro = { chiudi(entry) },
+                onModifica = { p -> apri("form/${p.tipo.name}/${p.id}") },
             )
         }
 
@@ -69,7 +78,7 @@ fun AppNavigazione(vm: MonitoraggioViewModel) {
                 tipo = tipo,
                 id = id,
                 vm = vm,
-                onFatto = { nav.popBackStack() },
+                onFatto = { chiudi(entry) },
             )
         }
     }
