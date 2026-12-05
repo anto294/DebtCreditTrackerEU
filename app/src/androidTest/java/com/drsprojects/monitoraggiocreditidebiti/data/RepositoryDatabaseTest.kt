@@ -106,7 +106,38 @@ class RepositoryDatabaseTest {
 
         repo.annullaPagamento(id, 1)
 
-        assertEquals(listOf(2), db.dao().pagamentiOnce().map { it.numeroRata })
+        assertEquals(listOf(2), repo.pagamenti.first().map { it.numeroRata })
+    }
+
+    @Test
+    fun unaRataAnnullataNonTornaPagataAllaSincronizzazione() = runBlocking {
+        repo.salva(posizione(automatico = true), oggi = LocalDate.of(2025, 4, 15))
+        val id = db.dao().posizioniOnce().single().id
+
+        repo.annullaPagamento(id, 2)
+        repo.sincronizzaScadenze(LocalDate.of(2025, 4, 15))
+
+        assertEquals(listOf(1, 3), repo.pagamenti.first().map { it.numeroRata }.sorted())
+    }
+
+    @Test
+    fun modificareIlCapitaleAggiornaIPagamentiAutomatici() = runBlocking {
+        val oggi = LocalDate.of(2025, 4, 15)
+        repo.salva(posizione(automatico = true), oggi = oggi)
+        val p = db.dao().posizioniOnce().single()
+
+        repo.salva(p.copy(capitale = 2400.0), oggi = oggi)
+
+        val pagamenti = repo.pagamenti.first()
+        assertEquals(3, pagamenti.size)
+        assertTrue(pagamenti.all { it.importo == 200.0 })
+    }
+
+    @Test
+    fun unImportoInferioreAllaRataEUnAcconto() = runBlocking {
+        val id = db.dao().salva(posizione(automatico = false))
+        repo.registraPagamento(id, 1, 1.0, LocalDate.of(2025, 2, 1))
+        assertTrue(repo.pagamenti.first().single().parziale)
     }
 
     @Test

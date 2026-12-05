@@ -147,11 +147,39 @@ class AmmortamentoTest {
     }
 
     @Test
-    fun rataPagataConImportoDiversoContaComePagata() {
-        val p = posizione()
-        val r = Ammortamento.riepilogo(p, listOf(pagamento(1, importo = 5.0)), LocalDate.of(2025, 2, 10))
-        assertEquals(1, r.pagate)
-        assertEquals(2, r.prossimaRata!!.numero)
+    fun unAccontoLasciaLaRataApertaERiduceSoloIlCapitaleVersato() {
+        val p = posizione() // rata da 100, tasso zero
+        val acconto = pagamento(1, importo = 1.0).copy(parziale = true)
+        val r = Ammortamento.riepilogo(p, listOf(acconto), LocalDate.of(2025, 2, 10))
+        assertEquals(0, r.pagate)
+        assertEquals(1, r.prossimaRata!!.numero)
+        assertEquals(1, r.rateScadute)
+        assertEquals(1199.0, r.residuo, 1e-9)
+    }
+
+    @Test
+    fun unaRataAnnullataNonContaENonVieneRiRegistrata() {
+        val p = posizione(automatico = true)
+        val annullata = pagamento(1, importo = 0.0).copy(annullato = true)
+        val oggi = LocalDate.of(2025, 3, 15)
+        assertEquals(listOf(2), Ammortamento.pagamentiAutomatici(p, listOf(annullata), oggi).map { it.numeroRata })
+        assertEquals(0, Ammortamento.riepilogo(p, listOf(annullata), oggi).pagate)
+    }
+
+    @Test
+    fun cambiareIlPianoRiallineaSoloIPagamentiAutomatici() {
+        val prima = posizione(automatico = true)
+        val automatici = Ammortamento.pagamentiAutomatici(prima, emptyList(), LocalDate.of(2025, 4, 15))
+        val manuale = pagamento(4, importo = 100.0)
+        val dopo = prima.copy(capitale = 2400.0, dataInizio = LocalDate.of(2025, 2, 1))
+
+        val esito = Ammortamento.riconcilia(dopo, automatici + manuale, LocalDate.of(2025, 4, 15))
+
+        // Le nuove scadenze sono 1 mar e 1 apr: la terza rata non è più scaduta.
+        assertEquals(listOf(3), esito.daEliminare)
+        assertEquals(listOf(1, 2), esito.daAggiornare.map { it.numeroRata })
+        assertTrue(esito.daAggiornare.all { it.importo == 200.0 })
+        assertTrue(Ammortamento.pianoCambiato(prima, dopo))
     }
 
     @Test

@@ -40,6 +40,33 @@ class MigrazioneTest {
     }
 
     @Test
+    fun migrazione3Su4ConservaIPagamentiComeManualiECompleti() {
+        val nome = "migrazione-3-4.db"
+        helper.createDatabase(nome, 3).apply {
+            execSQL(
+                "INSERT INTO posizioni (id, tipo, nome, controparte, capitale, tassoAnnuo, durataMesi, dataInizio, note, pagamentoAutomatico, categoria) " +
+                    "VALUES (1, 'DEBITO', 'Prestito', 'Banca', 5000.0, 6.0, 60, 19000, '', 0, 'ALTRO')"
+            )
+            execSQL(
+                "INSERT INTO pagamenti (id, posizioneId, numeroRata, dataPagamento, importo) " +
+                    "VALUES (1, 1, 1, 19030, 96.66)"
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(nome, 4, true)
+
+        db.query("SELECT importo, automatico, parziale, annullato FROM pagamenti").use { c ->
+            assertEquals(true, c.moveToFirst())
+            assertEquals(96.66, c.getDouble(0), 1e-9)
+            assertEquals(0, c.getInt(1))
+            assertEquals(0, c.getInt(2))
+            assertEquals(0, c.getInt(3))
+        }
+        db.close()
+    }
+
+    @Test
     fun migrazione2Su3ImpostaCategoriaAltroSulleEsistenti() {
         val nome = "migrazione-2-3.db"
         helper.createDatabase(nome, 2).apply {

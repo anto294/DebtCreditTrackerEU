@@ -207,7 +207,8 @@ private fun RigaRata(
     onToggle: (Boolean) -> Unit,
     onRegistra: () -> Unit,
 ) {
-    val scaduta = pagamento == null && rata.scadenza.isBefore(oggi)
+    val saldata = pagamento != null && !pagamento.parziale
+    val scaduta = !saldata && rata.scadenza.isBefore(oggi)
     Card(
         Modifier.fillMaxWidth().testTag("rata-${rata.numero}"),
         colors = if (scaduta) {
@@ -234,11 +235,13 @@ private fun RigaRata(
                     style = MaterialTheme.typography.bodySmall,
                 )
                 if (pagamento != null) {
+                    val stato = if (pagamento.parziale) "Acconto" else "Pagata"
                     Text(
-                        "Pagata il ${Formato.data(pagamento.dataPagamento)} · ${Formato.euro(pagamento.importo)}",
+                        "$stato il ${Formato.data(pagamento.dataPagamento)} · ${Formato.euro(pagamento.importo)}",
                         style = MaterialTheme.typography.bodySmall,
                     )
-                } else if (scaduta) {
+                }
+                if (scaduta) {
                     Text(
                         "Scaduta",
                         style = MaterialTheme.typography.bodySmall,
@@ -248,7 +251,7 @@ private fun RigaRata(
             }
             Text(Formato.euro(rata.importo), style = MaterialTheme.typography.bodyLarge)
             Checkbox(
-                checked = pagamento != null,
+                checked = saldata,
                 onCheckedChange = onToggle,
                 modifier = Modifier.testTag("check-${rata.numero}"),
             )
@@ -285,6 +288,13 @@ internal fun RegistraPagamentoDialog(
                     value = importo,
                     onValueChange = { importo = it },
                     label = { Text("Importo pagato (€)") },
+                    supportingText = {
+                        if (importoNum != null && importoNum > 0 && importoNum < rata.importo) {
+                            Text("Acconto: la rata resta aperta.")
+                        } else if (importoNum != null && importoNum > rata.importo) {
+                            Text("L'eccedenza non ricalcola il piano.")
+                        }
+                    },
                     singleLine = true,
                     isError = importo.isNotBlank() && importoNum == null,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),

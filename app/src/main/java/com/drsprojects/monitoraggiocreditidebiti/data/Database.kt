@@ -29,6 +29,12 @@ interface MonitoraggioDao {
     @Query("SELECT * FROM posizioni")
     suspend fun posizioniOnce(): List<Posizione>
 
+    @Query("SELECT * FROM posizioni WHERE id = :id")
+    suspend fun posizioneOnce(id: Long): Posizione?
+
+    @Query("SELECT * FROM pagamenti WHERE posizioneId = :posizioneId")
+    suspend fun pagamentiDi(posizioneId: Long): List<Pagamento>
+
     @Query("SELECT * FROM pagamenti")
     suspend fun pagamentiOnce(): List<Pagamento>
 
@@ -46,16 +52,17 @@ interface MonitoraggioDao {
     suspend fun registraPagamento(pagamento: Pagamento)
 
     @Query("DELETE FROM pagamenti WHERE posizioneId = :posizioneId AND numeroRata = :numeroRata")
-    suspend fun annullaPagamento(posizioneId: Long, numeroRata: Int)
+    suspend fun eliminaPagamento(posizioneId: Long, numeroRata: Int)
 }
 
 @Database(
     entities = [Posizione::class, Pagamento::class],
-    version = 3,
+    version = 4,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
+        AutoMigration(from = 3, to = 4),
     ],
 )
 @TypeConverters(Convertitori::class)

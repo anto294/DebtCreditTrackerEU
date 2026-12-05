@@ -41,7 +41,7 @@ data class Posizione(
     @ColumnInfo(defaultValue = "ALTRO") val categoria: CategoriaPosizione = CategoriaPosizione.ALTRO,
 )
 
-/** Una rata segnata come pagata (debito) o incassata (credito). */
+/** Stato registrato di una rata: pagata (debito) o incassata (credito), parziale o annullata. */
 @Entity(
     tableName = "pagamenti",
     foreignKeys = [
@@ -60,6 +60,12 @@ data class Pagamento(
     val numeroRata: Int,
     val dataPagamento: LocalDate,
     val importo: Double,
+    /** Registrato dall'app alla scadenza, non dall'utente. */
+    @ColumnInfo(defaultValue = "0") val automatico: Boolean = false,
+    /** Importo inferiore alla rata: la rata resta aperta. */
+    @ColumnInfo(defaultValue = "0") val parziale: Boolean = false,
+    /** L'utente ha segnato la rata come non pagata: la registrazione automatica la rispetta. */
+    @ColumnInfo(defaultValue = "0") val annullato: Boolean = false,
 )
 
 class Convertitori {

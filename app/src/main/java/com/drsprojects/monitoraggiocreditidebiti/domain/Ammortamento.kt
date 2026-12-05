@@ -28,6 +28,12 @@ data class RiepilogoPosizione(
     val rateScadute: Int,
 )
 
+/** Modifiche ai pagamenti necessarie dopo un cambio del piano. */
+data class Riconciliazione(
+    val daAggiornare: List<Pagamento>,
+    val daEliminare: List<Int>,
+)
+
 /** Ammortamento alla francese: rata costante, interessi calcolati sul debito residuo. */
 object Ammortamento {
 
@@ -87,20 +93,58 @@ object Ammortamento {
                     numeroRata = it.numero,
                     dataPagamento = it.scadenza,
                     importo = it.importo,
+                    automatico = true,
                 )
             }
     }
 
+    /** Vero se l'importo non copre la rata. */
+    fun eParziale(importo: Double, rata: Rata): Boolean = centesimi(importo) < rata.importo
+
+    /** Vero se cambiano i dati da cui dipendono importi e scadenze. */
+    fun pianoCambiato(prima: Posizione, dopo: Posizione): Boolean =
+        prima.capitale != dopo.capitale ||
+            prima.tassoAnnuo != dopo.tassoAnnuo ||
+            prima.durataMesi != dopo.durataMesi ||
+            prima.dataInizio != dopo.dataInizio
+
+    /**
+     * Riallinea al nuovo piano i soli pagamenti automatici: aggiorna importo e data,
+     * elimina quelli non più scaduti o fuori durata. I pagamenti inseriti dall'utente
+     * e le rate annullate restano invariati.
+     */
+    fun riconcilia(p: Posizione, esistenti: List<Pagamento>, oggi: LocalDate): Riconciliazione {
+        val rate = piano(p).associateBy { it.numero }
+        val aggiornati = mutableListOf<Pagamento>()
+        val eliminati = mutableListOf<Int>()
+        for (pagamento in esistenti.filter { it.automatico && !it.annullato }) {
+            val rata = rate[pagamento.numeroRata]
+            if (rata == null || rata.scadenza.isAfter(oggi)) {
+                eliminati += pagamento.numeroRata
+            } else {
+                val nuovo = pagamento.copy(importo = rata.importo, dataPagamento = rata.scadenza)
+                if (nuovo != pagamento) aggiornati += nuovo
+            }
+        }
+        return Riconciliazione(aggiornati, eliminati)
+    }
+
     fun riepilogo(p: Posizione, pagamenti: List<Pagamento>, oggi: LocalDate): RiepilogoPosizione {
         val piano = piano(p)
-        val numeriPagati = pagamenti.map { it.numeroRata }.toSet()
-        val pagate = piano.filter { it.numero in numeriPagati }
-        val aperte = piano.filter { it.numero !in numeriPagati }
+        val registrati = pagamenti.filterNot { it.annullato }.associateBy { it.numeroRata }
+        val (pagate, aperte) = piano.partition { registrati[it.numero]?.parziale == false }
+        // Un acconto copre prima gli interessi della rata, poi il capitale.
+        val capitaleDaAcconti = aperte.sumOf { rata ->
+            registrati[rata.numero]
+                ?.let { (it.importo - rata.quotaInteressi).coerceIn(0.0, rata.quotaCapitale) }
+                ?: 0.0
+        }
+        val capitaleRestituito = pagate.sumOf { it.quotaCapitale } + capitaleDaAcconti
         return RiepilogoPosizione(
             rataMensile = rataMensile(p.capitale, p.tassoAnnuo, p.durataMesi),
             pagate = pagate.size,
             totale = piano.size,
-            residuo = (p.capitale - pagate.sumOf { it.quotaCapitale }).coerceAtLeast(0.0),
+            residuo = centesimi(p.capitale - capitaleRestituito).coerceAtLeast(0.0),
             interessiTotali = piano.sumOf { it.quotaInteressi },
             prossimaRata = aperte.firstOrNull(),
             rateScadute = aperte.count { it.scadenza.isBefore(oggi) },
