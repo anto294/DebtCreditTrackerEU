@@ -1,0 +1,243 @@
+package com.drsprojects.monitoraggiocreditidebiti.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.unit.dp
+import com.drsprojects.monitoraggiocreditidebiti.data.Posizione
+import com.drsprojects.monitoraggiocreditidebiti.data.TipoPosizione
+import com.drsprojects.monitoraggiocreditidebiti.domain.Ammortamento
+import kotlinx.coroutines.flow.flowOf
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun FormScreen(
+    tipo: TipoPosizione,
+    id: Long,
+    vm: MonitoraggioViewModel,
+    onFatto: () -> Unit,
+) {
+    val esistente by remember(id) {
+        if (id == 0L) flowOf<Posizione?>(null) else vm.osservaPosizione(id)
+    }.collectAsState(initial = null)
+
+    if (id != 0L && esistente == null) {
+        Scaffold(topBar = { TopAppBar(title = { Text("Caricamento…") }) }) { padding ->
+            Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
+            }
+        }
+    } else {
+        FormContenuto(
+            tipo = tipo,
+            esistente = esistente,
+            onSalva = { posizione -> vm.salva(posizione, onFatto) },
+            onIndietro = onFatto,
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun FormContenuto(
+    tipo: TipoPosizione,
+    esistente: Posizione?,
+    onSalva: (Posizione) -> Unit,
+    onIndietro: () -> Unit,
+) {
+    val isDebito = tipo == TipoPosizione.DEBITO
+    var nome by rememberSaveable { mutableStateOf(esistente?.nome ?: "") }
+    var controparte by rememberSaveable { mutableStateOf(esistente?.controparte ?: "") }
+    var capitale by rememberSaveable {
+        mutableStateOf(esistente?.let { Formato.numeroInput(it.capitale) } ?: "")
+    }
+    var tasso by rememberSaveable {
+        mutableStateOf(esistente?.let { Formato.numeroInput(it.tassoAnnuo) } ?: "")
+    }
+    var durata by rememberSaveable { mutableStateOf(esistente?.durataMesi?.toString() ?: "") }
+    var dataInizio by rememberSaveable {
+        mutableStateOf(esistente?.let { Formato.data(it.dataInizio) } ?: "")
+    }
+    var note by rememberSaveable { mutableStateOf(esistente?.note ?: "") }
+
+    val capitaleNum = Formato.parseNumero(capitale)
+    val tassoNum = Formato.parseNumero(tasso)
+    val durataNum = durata.trim().toIntOrNull()
+    val dataNum = Formato.parseData(dataInizio)
+
+    val valido = nome.isNotBlank() &&
+        capitaleNum != null && capitaleNum > 0 &&
+        tassoNum != null && tassoNum >= 0 &&
+        durataNum != null && durataNum > 0 &&
+        dataNum != null
+
+    val anteprimaRata = if (capitaleNum != null && tassoNum != null && durataNum != null && durataNum > 0 && capitaleNum > 0) {
+        Ammortamento.rataMensile(capitaleNum, tassoNum, durataNum)
+    } else {
+        null
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(
+                        when {
+                            esistente != null -> "Modifica"
+                            isDebito -> "Nuovo debito"
+                            else -> "Nuovo credito"
+                        },
+                    )
+                },
+                navigationIcon = {
+                    IconButton(onClick = onIndietro) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Indietro")
+                    }
+                },
+            )
+        },
+    ) { padding ->
+        Column(
+            Modifier
+                .padding(padding)
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            OutlinedTextField(
+                value = nome,
+                onValueChange = { nome = it },
+                label = { Text("Nome (es. Mutuo casa)") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            OutlinedTextField(
+                value = controparte,
+                onValueChange = { controparte = it },
+                label = { Text(if (isDebito) "Banca / finanziaria" else "Debitore") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            OutlinedTextField(
+                value = capitale,
+                onValueChange = { capitale = it },
+                label = { Text(if (isDebito) "Importo finanziato (€)" else "Importo prestato (€)") },
+                singleLine = true,
+                isError = capitale.isNotBlank() && capitaleNum == null,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            OutlinedTextField(
+                value = tasso,
+                onValueChange = { tasso = it },
+                label = { Text("TAN annuo (%)") },
+                singleLine = true,
+                isError = tasso.isNotBlank() && tassoNum == null,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            OutlinedTextField(
+                value = durata,
+                onValueChange = { durata = it },
+                label = { Text("Durata (mesi)") },
+                singleLine = true,
+                isError = durata.isNotBlank() && durataNum == null,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            OutlinedTextField(
+                value = dataInizio,
+                onValueChange = { dataInizio = it },
+                label = { Text("Data erogazione (gg/mm/aaaa)") },
+                singleLine = true,
+                isError = dataInizio.isNotBlank() && dataNum == null,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            OutlinedTextField(
+                value = note,
+                onValueChange = { note = it },
+                label = { Text("Note") },
+                minLines = 2,
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (anteprimaRata != null && durataNum != null) {
+                        Text(
+                            "Rata mensile stimata: ${Formato.euro(anteprimaRata)}",
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                        Text(
+                            "Totale rate: ${Formato.euro(anteprimaRata * durataNum)}",
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    } else {
+                        Text(
+                            "Compila importo, TAN e durata per vedere la rata.",
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
+                    Text(
+                        "Calcolo con ammortamento alla francese (rata costante). Spese e TAEG non inclusi.",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+            }
+
+            Button(
+                onClick = {
+                    if (valido) {
+                        onSalva(
+                            Posizione(
+                                id = esistente?.id ?: 0L,
+                                tipo = tipo,
+                                nome = nome.trim(),
+                                controparte = controparte.trim(),
+                                capitale = capitaleNum!!,
+                                tassoAnnuo = tassoNum!!,
+                                durataMesi = durataNum!!,
+                                dataInizio = dataNum!!,
+                                note = note.trim(),
+                            ),
+                        )
+                    }
+                },
+                enabled = valido,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text("Salva")
+            }
+        }
+    }
+}
