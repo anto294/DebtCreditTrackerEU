@@ -120,6 +120,7 @@ fun DettaglioScreen(
             ) {
                 item { Avanzamento(p, riepilogo) }
                 item { DatiPosizione(p, riepilogo, onInfo = { mostraPiano = true }) }
+                item { ModifichePiano(p, riepilogo, oggi, onSalva = { vm.salva(it) {} }) }
                 item {
                     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(top = 8.dp)) {
                         SegmentedButton(
@@ -297,6 +298,11 @@ private fun DatiPosizione(p: Posizione, r: RiepilogoPosizione, onInfo: () -> Uni
             Riga("Data erogazione", Formato.data(p.dataInizio))
             Riga("Rata mensile", Formato.euro(r.rataMensile))
             Riga("Interessi totali", Formato.euro(r.interessiTotali))
+            p.dataPrimaRata?.let { Riga("Prima rata", Formato.data(it)) }
+            if (p.speseIniziali > 0) Riga("Spese iniziali", Formato.euro(p.speseIniziali))
+            if (p.speseRata > 0) Riga("Spese per rata", Formato.euro(p.speseRata))
+            val taeg = remember(p) { Ammortamento.taeg(p) }
+            if (taeg != null) Riga("TAEG stimato", Formato.percentuale(taeg))
             Riga("Registrazione automatica", if (p.pagamentoAutomatico) "Sì" else "No")
             if (p.note.isNotBlank()) {
                 Text(p.note, style = MaterialTheme.typography.bodySmall)
