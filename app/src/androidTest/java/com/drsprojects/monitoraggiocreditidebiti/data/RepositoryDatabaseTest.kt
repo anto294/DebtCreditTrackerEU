@@ -67,9 +67,9 @@ class RepositoryDatabaseTest {
     }
 
     @Test
-    fun disattivareIlAutomaticoNonRegistraNulla() = runBlocking {
-        repo.salva(posizione(automatico = false), oggi = LocalDate.of(2025, 6, 1))
-        assertTrue(db.dao().pagamentiOnce().isEmpty())
+    fun nuovaPosizioneConDataPassataHaLeRateScadutePagate() = runBlocking {
+        repo.salva(posizione(automatico = false), oggi = LocalDate.of(2025, 4, 15))
+        assertEquals(listOf(1, 2, 3), db.dao().pagamentiOnce().map { it.numeroRata }.sorted())
     }
 
     @Test

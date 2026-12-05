@@ -17,18 +17,29 @@ class MonitoraggioRepository(private val dao: MonitoraggioDao) {
     fun osservaPosizione(id: Long): Flow<Posizione?> = dao.osservaPosizione(id)
 
     /**
-     * Salva la posizione. Se cambia il piano, riallinea i pagamenti automatici;
-     * poi registra quelli già scaduti.
+     * Salva la posizione. Le rate già scadute di una posizione nuova si presumono pagate.
+     * Se cambia il piano, riallinea i pagamenti automatici; poi registra quelli scaduti.
      */
     suspend fun salva(posizione: Posizione, oggi: LocalDate = LocalDate.now()) {
         val precedente = if (posizione.id != 0L) dao.posizioneOnce(posizione.id) else null
-        dao.salva(posizione)
-        if (precedente != null && Ammortamento.pianoCambiato(precedente, posizione)) {
+        val nuovoId = dao.salva(posizione)
+        if (precedente == null) {
+            val salvata = if (posizione.id == 0L) posizione.copy(id = nuovoId) else posizione
+            registraTutti(Ammortamento.pagamentiPregressi(salvata, emptyList(), oggi))
+        } else if (Ammortamento.pianoCambiato(precedente, posizione)) {
             val esito = Ammortamento.riconcilia(posizione, dao.pagamentiDi(posizione.id), oggi)
             esito.daEliminare.forEach { dao.eliminaPagamento(posizione.id, it) }
-            esito.daAggiornare.forEach { dao.registraPagamento(it) }
+            registraTutti(esito.daAggiornare)
+            if (precedente.dataInizio != posizione.dataInizio) {
+                val esistenti = dao.pagamentiDi(posizione.id)
+                registraTutti(Ammortamento.pagamentiPregressi(posizione, esistenti, oggi, precedente))
+            }
         }
         sincronizzaScadenze(oggi)
+    }
+
+    private suspend fun registraTutti(pagamenti: List<Pagamento>) {
+        pagamenti.forEach { dao.registraPagamento(it) }
     }
 
     suspend fun elimina(posizione: Posizione) {

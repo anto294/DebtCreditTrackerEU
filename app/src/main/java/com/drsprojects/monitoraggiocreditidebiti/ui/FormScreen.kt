@@ -262,6 +262,23 @@ private fun FormContenuto(
                     // Area sopra il campo che apre il calendario.
                     Box(Modifier.matchParentSize().clickable { mostraCalendario = true })
                 }
+                val pregresse = if (esistente == null && durataMesi != null) {
+                    Ammortamento.numeroScadute(data, durataMesi, LocalDate.now())
+                } else {
+                    0
+                }
+                if (pregresse > 0) {
+                    val verbo = if (isDebito) "pagat" else "incassat"
+                    Text(
+                        if (pregresse == 1) {
+                            "1 rata già scaduta sarà segnata come ${verbo}a."
+                        } else {
+                            "$pregresse rate già scadute saranno segnate come ${verbo}e."
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
                 OutlinedTextField(
                     value = note,
                     onValueChange = { note = it },

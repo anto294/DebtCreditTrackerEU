@@ -82,8 +82,32 @@ object Ammortamento {
      * Pagamenti da registrare automaticamente: rate con scadenza non successiva a [oggi],
      * non ancora registrate. Vuoto se la posizione non ha il pagamento automatico.
      */
-    fun pagamentiAutomatici(p: Posizione, esistenti: List<Pagamento>, oggi: LocalDate): List<Pagamento> {
-        if (!p.pagamentoAutomatico) return emptyList()
+    fun pagamentiAutomatici(p: Posizione, esistenti: List<Pagamento>, oggi: LocalDate): List<Pagamento> =
+        if (p.pagamentoAutomatico) scaduteNonRegistrate(p, esistenti, oggi) else emptyList()
+
+    /**
+     * Rate che si presumono già pagate quando si inserisce una data passata: scadute fino a [oggi].
+     * Modificando una posizione ([precedente]) valgono solo quelle che prima non erano ancora scadute,
+     * così le rate già arretrate restano tali.
+     */
+    fun pagamentiPregressi(
+        p: Posizione,
+        esistenti: List<Pagamento>,
+        oggi: LocalDate,
+        precedente: Posizione? = null,
+    ): List<Pagamento> {
+        val giaScadutePrima = precedente
+            ?.let { numeroScadute(it.dataInizio, it.durataMesi, oggi) }
+            ?: 0
+        return scaduteNonRegistrate(p, esistenti, oggi).filter { it.numeroRata > giaScadutePrima }
+    }
+
+    /** Quante rate hanno scadenza non successiva a [oggi]. */
+    fun numeroScadute(dataInizio: LocalDate, durataMesi: Int, oggi: LocalDate): Int =
+        (1..durataMesi.coerceIn(0, Durata.MASSIMO_MESI))
+            .count { !dataInizio.plusMonths(it.toLong()).isAfter(oggi) }
+
+    private fun scaduteNonRegistrate(p: Posizione, esistenti: List<Pagamento>, oggi: LocalDate): List<Pagamento> {
         val giaPagate = esistenti.map { it.numeroRata }.toSet()
         return piano(p)
             .filter { it.numero !in giaPagate && !it.scadenza.isAfter(oggi) }
