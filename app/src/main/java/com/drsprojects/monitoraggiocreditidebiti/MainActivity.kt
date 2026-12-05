@@ -5,12 +5,12 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.drsprojects.monitoraggiocreditidebiti.ui.AppNavigazione
+import com.drsprojects.monitoraggiocreditidebiti.ui.MonitoraggioTheme
 import com.drsprojects.monitoraggiocreditidebiti.ui.MonitoraggioViewModel
 
 class MainActivity : ComponentActivity() {
@@ -19,7 +19,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            MaterialTheme {
+            MonitoraggioTheme {
                 Surface(Modifier.fillMaxSize()) {
                     AppRoot()
                 }
