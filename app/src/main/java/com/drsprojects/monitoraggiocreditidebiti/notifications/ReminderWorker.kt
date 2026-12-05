@@ -34,8 +34,8 @@ open class ReminderWorker(context: Context, parameters: WorkerParameters) : Coro
     }
 
     companion object {
-        private const val PERIODIC = "promemoria"
-        private const val IMMEDIATE = "promemoria-subito"
+        private const val PERIODIC = "reminders"
+        private const val IMMEDIATE = "reminders-immediate"
 
         fun schedule(context: Context, enabled: Boolean) {
             val manager = WorkManager.getInstance(context)

@@ -61,34 +61,31 @@ object Backup {
     /** @throws IllegalArgumentException if file is not a valid backup. */
     fun import(text: String): Content = try {
         val root = JSONObject(text)
-        require(root.optInt("version", root.optInt("versione", -1)) == VERSION) { "Unsupported backup version" }
+        require(root.optInt("version", -1) == VERSION) { "Unsupported backup version" }
         val converters = Converters()
-        val positions = root.getJSONArray(if (root.has("positions")) "positions" else "posizioni").objects().map { o ->
+        val positions = root.getJSONArray("positions").objects().map { o ->
             Position(
                 id = o.getLong("id"),
-                type = positionType(o.optString("type", o.optString("tipo"))),
-                name = o.optString("name", o.optString("nome")),
-                counterparty = o.optString("counterparty", o.optString("controparte")),
-                principal = if (o.has("principal")) o.getDouble("principal") else o.getDouble("capitale"),
-                annualRate = if (o.has("annualRate")) o.getDouble("annualRate") else o.getDouble("tassoAnnuo"),
-                termMonths = if (o.has("termMonths")) o.getInt("termMonths") else o.getInt("durataMesi"),
-                startDate = LocalDate.parse(o.optString("startDate", o.optString("dataInizio"))),
-                notes = o.optString("notes", o.optString("note")),
-                autoPay = o.optBoolean("autoPay", o.optBoolean("pagamentoAutomatico")),
-                category = category(o.optString("category", o.optString("categoria", "OTHER"))),
-                firstDueDate = let {
-                    val key = if (o.has("firstDueDate")) "firstDueDate" else "dataPrimaRata"
-                    if (o.isNull(key) || !o.has(key)) null else LocalDate.parse(o.getString(key))
+                type = PositionType.valueOf(o.getString("type")),
+                name = o.getString("name"),
+                counterparty = o.optString("counterparty"),
+                principal = o.getDouble("principal"),
+                annualRate = o.getDouble("annualRate"),
+                termMonths = o.getInt("termMonths"),
+                startDate = LocalDate.parse(o.getString("startDate")),
+                notes = o.optString("notes"),
+                autoPay = o.optBoolean("autoPay"),
+                category = Category.valueOf(o.optString("category", "OTHER")),
+                firstDueDate = if (o.isNull("firstDueDate")) {
+                    null
+                } else {
+                    LocalDate.parse(o.getString("firstDueDate"))
                 },
-                upfrontFees = o.optDouble("upfrontFees", o.optDouble("speseIniziali", 0.0)),
-                installmentFee = o.optDouble("installmentFee", o.optDouble("speseRata", 0.0)),
-                rateChanges = converters.textToRateChanges(o.optString("rateChanges", o.optString("variazioni"))),
-                prepayments = converters.textToPrepayments(
-                    o.optString("prepayments", o.optString("versamenti"))
-                        .replace(":RIDUCI_DURATA", ":REDUCE_TERM")
-                        .replace(":RIDUCI_RATA", ":REDUCE_PAYMENT"),
-                ),
-                archived = o.optBoolean("archived", o.optBoolean("archiviata")),
+                upfrontFees = o.optDouble("upfrontFees", 0.0),
+                installmentFee = o.optDouble("installmentFee", 0.0),
+                rateChanges = converters.textToRateChanges(o.optString("rateChanges", "")),
+                prepayments = converters.textToPrepayments(o.optString("prepayments", "")),
+                archived = o.optBoolean("archived"),
             )
         }
         positions.forEach {
@@ -98,15 +95,15 @@ object Backup {
         }
         val ids = positions.map { it.id }.toSet()
         require(ids.size == positions.size) { "Duplicate position IDs" }
-        val payments = root.getJSONArray(if (root.has("payments")) "payments" else "pagamenti").objects().map { o ->
+        val payments = root.getJSONArray("payments").objects().map { o ->
             Payment(
-                positionId = if (o.has("positionId")) o.getLong("positionId") else o.getLong("posizioneId"),
-                installmentNumber = if (o.has("installmentNumber")) o.getInt("installmentNumber") else o.getInt("numeroRata"),
-                paidOn = LocalDate.parse(o.optString("paidOn", o.optString("dataPagamento"))),
-                amount = if (o.has("amount")) o.getDouble("amount") else o.getDouble("importo"),
-                automatic = o.optBoolean("automatic", o.optBoolean("automatico")),
-                partial = o.optBoolean("partial", o.optBoolean("parziale")),
-                voided = o.optBoolean("voided", o.optBoolean("annullato")),
+                positionId = o.getLong("positionId"),
+                installmentNumber = o.getInt("installmentNumber"),
+                paidOn = LocalDate.parse(o.getString("paidOn")),
+                amount = o.getDouble("amount"),
+                automatic = o.optBoolean("automatic"),
+                partial = o.optBoolean("partial"),
+                voided = o.optBoolean("voided"),
             )
         }
         require(payments.all { it.positionId in ids && it.installmentNumber >= 1 }) { "Invalid payments" }
@@ -115,22 +112,6 @@ object Backup {
         throw e
     } catch (e: Exception) {
         throw IllegalArgumentException("File is not a valid backup", e)
-    }
-
-    // Version 1 backups made before the English refactor used Italian enum names as well as keys.
-    private fun positionType(name: String): PositionType = when (name) {
-        "DEBITO" -> PositionType.DEBT
-        "CREDITO" -> PositionType.CREDIT
-        else -> PositionType.valueOf(name)
-    }
-
-    private fun category(name: String): Category = when (name) {
-        "MUTUO" -> Category.MORTGAGE
-        "PRESTITO_PERSONALE" -> Category.PERSONAL_LOAN
-        "ACQUISTO_RATEALE" -> Category.INSTALLMENT_PURCHASE
-        "PRESTITO_FAMILIARE" -> Category.FAMILY_LOAN
-        "ALTRO" -> Category.OTHER
-        else -> Category.valueOf(name)
     }
 
     private fun JSONArray.objects(): List<JSONObject> = (0 until length()).map { getJSONObject(it) }

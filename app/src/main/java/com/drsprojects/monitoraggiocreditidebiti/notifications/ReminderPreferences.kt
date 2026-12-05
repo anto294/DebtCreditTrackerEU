@@ -10,24 +10,24 @@ data class ReminderSettings(val enabled: Boolean = false, val leadDays: Int = 3)
 
 class ReminderPreferences(context: Context) {
 
-    private val prefs = context.applicationContext.getSharedPreferences("notifiche", Context.MODE_PRIVATE)
+    private val prefs = context.applicationContext.getSharedPreferences("reminders", Context.MODE_PRIVATE)
 
     fun load() = ReminderSettings(
-        enabled = prefs.getBoolean("attive", false),
-        leadDays = prefs.getInt("preavviso", 3),
+        enabled = prefs.getBoolean("enabled", false),
+        leadDays = prefs.getInt("leadDays", 3),
     )
 
     fun save(settings: ReminderSettings) {
         prefs.edit()
-            .putBoolean("attive", settings.enabled)
-            .putInt("preavviso", settings.leadDays)
+            .putBoolean("enabled", settings.enabled)
+            .putInt("leadDays", settings.leadDays)
             .apply()
     }
 
     /** Keys of the reminders already shown. */
-    fun shownKeys(): Set<String> = prefs.getStringSet("mostrati", emptySet()).orEmpty().toSet()
+    fun shownKeys(): Set<String> = prefs.getStringSet("shown", emptySet()).orEmpty().toSet()
 
     fun markShown(keys: Set<String>) {
-        prefs.edit().putStringSet("mostrati", keys).apply()
+        prefs.edit().putStringSet("shown", keys).apply()
     }
 }

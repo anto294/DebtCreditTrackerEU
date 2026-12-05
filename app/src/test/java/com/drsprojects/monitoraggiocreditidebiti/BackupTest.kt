@@ -1,7 +1,6 @@
 package com.drsprojects.monitoraggiocreditidebiti
 
 import com.drsprojects.monitoraggiocreditidebiti.data.Backup
-import com.drsprojects.monitoraggiocreditidebiti.data.Category
 import com.drsprojects.monitoraggiocreditidebiti.data.Payment
 import com.drsprojects.monitoraggiocreditidebiti.data.Position
 import com.drsprojects.monitoraggiocreditidebiti.data.PositionType
@@ -44,60 +43,9 @@ class BackupTest {
     }
 
     @Test
-    fun importsItalianVersionOneBackups() {
-        val json = """
-            {
-              "versione": 1,
-              "posizioni": [
-                {
-                  "id": 7, "tipo": "CREDITO", "nome": "Prestito", "controparte": "Marco",
-                  "capitale": 1200.0, "tassoAnnuo": 2.5, "durataMesi": 12, "dataInizio": "2025-01-01",
-                  "note": "old backup", "pagamentoAutomatico": true, "categoria": "PRESTITO_FAMILIARE",
-                  "dataPrimaRata": "2025-03-05", "speseIniziali": 20.0, "speseRata": 1.5,
-                  "variazioni": "4:3.0", "versamenti": "19000:100.0:RIDUCI_RATA;19001:200.0:RIDUCI_DURATA",
-                  "archiviata": true
-                },
-                {
-                  "id": 8, "tipo": "DEBITO", "nome": "Mutuo", "controparte": "Banca",
-                  "capitale": 5000.0, "tassoAnnuo": 3.0, "durataMesi": 24, "dataInizio": "2025-02-01"
-                }
-              ],
-              "pagamenti": [
-                {
-                  "posizioneId": 7, "numeroRata": 1, "dataPagamento": "2025-03-05", "importo": 50.0,
-                  "automatico": false, "parziale": true, "annullato": false
-                }
-              ]
-            }
-        """.trimIndent()
-
-        val restored = Backup.import(json)
-
-        assertEquals(2, restored.positions.size)
-        assertEquals(
-            position.copy(
-                name = "Prestito",
-                notes = "old backup",
-                autoPay = true,
-                category = Category.FAMILY_LOAN,
-                upfrontFees = 20.0,
-                prepayments = listOf(
-                    Prepayment(LocalDate.ofEpochDay(19000), 100.0, PrepaymentEffect.REDUCE_PAYMENT),
-                    Prepayment(LocalDate.ofEpochDay(19001), 200.0, PrepaymentEffect.REDUCE_TERM),
-                ),
-                archived = true,
-            ),
-            restored.positions.first(),
-        )
-        assertEquals(PositionType.DEBT, restored.positions.last().type)
-        assertEquals(Category.OTHER, restored.positions.last().category)
-        assertEquals(listOf(payment), restored.payments)
-    }
-
-    @Test
     fun rejectsInvalidBackups() {
         assertThrows(IllegalArgumentException::class.java) { Backup.import("ciao") }
-        assertThrows(IllegalArgumentException::class.java) { Backup.import("{\"versione\":99}") }
+        assertThrows(IllegalArgumentException::class.java) { Backup.import("{\"version\":99}") }
         val orphanedPayment = Backup.export(emptyList(), listOf(payment))
         assertThrows(IllegalArgumentException::class.java) { Backup.import(orphanedPayment) }
         val excessiveTerm = Backup.export(listOf(position.copy(termMonths = 100_000)), emptyList())

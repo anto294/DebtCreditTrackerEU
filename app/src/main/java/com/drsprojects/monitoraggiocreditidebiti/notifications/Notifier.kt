@@ -20,7 +20,7 @@ import com.drsprojects.monitoraggiocreditidebiti.ui.Format
 
 object Notifier {
 
-    private const val CHANNEL = "scadenze"
+    private const val CHANNEL = "due_dates"
 
     fun hasPermission(context: Context): Boolean =
         Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
