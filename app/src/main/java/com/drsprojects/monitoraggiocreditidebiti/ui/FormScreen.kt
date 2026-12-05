@@ -3,10 +3,12 @@ package com.drsprojects.monitoraggiocreditidebiti.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -19,26 +21,29 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
-import androidx.compose.foundation.layout.Row
-import androidx.compose.ui.platform.testTag
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import com.drsprojects.monitoraggiocreditidebiti.data.Posizione
 import com.drsprojects.monitoraggiocreditidebiti.data.TipoPosizione
 import com.drsprojects.monitoraggiocreditidebiti.domain.Ammortamento
+import com.drsprojects.monitoraggiocreditidebiti.domain.Durata
+import com.drsprojects.monitoraggiocreditidebiti.domain.UnitaDurata
 import kotlinx.coroutines.flow.flowOf
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -78,6 +83,7 @@ private fun FormContenuto(
     onIndietro: () -> Unit,
 ) {
     val isDebito = tipo == TipoPosizione.DEBITO
+    val durataIniziale = esistente?.let { Durata.daMesi(it.durataMesi) }
     var nome by rememberSaveable { mutableStateOf(esistente?.nome ?: "") }
     var controparte by rememberSaveable { mutableStateOf(esistente?.controparte ?: "") }
     var capitale by rememberSaveable {
@@ -86,7 +92,8 @@ private fun FormContenuto(
     var tasso by rememberSaveable {
         mutableStateOf(esistente?.let { Formato.numeroInput(it.tassoAnnuo) } ?: "")
     }
-    var durata by rememberSaveable { mutableStateOf(esistente?.durataMesi?.toString() ?: "") }
+    var durata by rememberSaveable { mutableStateOf(durataIniziale?.first?.toString() ?: "") }
+    var unita by rememberSaveable { mutableStateOf(durataIniziale?.second ?: UnitaDurata.ANNI) }
     var dataInizio by rememberSaveable {
         mutableStateOf(esistente?.let { Formato.data(it.dataInizio) } ?: "")
     }
@@ -95,17 +102,18 @@ private fun FormContenuto(
 
     val capitaleNum = Formato.parseNumero(capitale)
     val tassoNum = Formato.parseNumero(tasso)
-    val durataNum = durata.trim().toIntOrNull()
+    val durataNum = durata.trim().toIntOrNull()?.takeIf { it > 0 }
+    val durataMesi = durataNum?.let { Durata.inMesi(it, unita) }
     val dataNum = Formato.parseData(dataInizio)
 
     val valido = nome.isNotBlank() &&
         capitaleNum != null && capitaleNum > 0 &&
         tassoNum != null && tassoNum >= 0 &&
-        durataNum != null && durataNum > 0 &&
+        durataMesi != null &&
         dataNum != null
 
-    val anteprimaRata = if (capitaleNum != null && tassoNum != null && durataNum != null && durataNum > 0 && capitaleNum > 0) {
-        Ammortamento.rataMensile(capitaleNum, tassoNum, durataNum)
+    val anteprimaRata = if (capitaleNum != null && tassoNum != null && durataMesi != null && capitaleNum > 0) {
+        Ammortamento.rataMensile(capitaleNum, tassoNum, durataMesi)
     } else {
         null
     }
@@ -170,15 +178,38 @@ private fun FormContenuto(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier.fillMaxWidth(),
             )
-            OutlinedTextField(
-                value = durata,
-                onValueChange = { durata = it },
-                label = { Text("Durata (mesi)") },
-                singleLine = true,
-                isError = durata.isNotBlank() && durataNum == null,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                modifier = Modifier.fillMaxWidth(),
-            )
+
+            // Durata: numero + selettore Mesi/Anni, con il totale in mesi sotto il campo.
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                OutlinedTextField(
+                    value = durata,
+                    onValueChange = { durata = it },
+                    label = { Text("Durata") },
+                    singleLine = true,
+                    isError = durata.isNotBlank() && durataNum == null,
+                    supportingText = {
+                        durataMesi?.let { Text("$it mesi in totale") }
+                    },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.weight(1f).testTag("durata"),
+                )
+                SingleChoiceSegmentedButtonRow(Modifier.weight(1f)) {
+                    UnitaDurata.entries.forEachIndexed { indice, u ->
+                        SegmentedButton(
+                            selected = unita == u,
+                            onClick = { unita = u },
+                            shape = SegmentedButtonDefaults.itemShape(indice, UnitaDurata.entries.size),
+                            modifier = Modifier.testTag("unita-${u.name}"),
+                            label = { Text(u.etichetta) },
+                        )
+                    }
+                }
+            }
+
             OutlinedTextField(
                 value = dataInizio,
                 onValueChange = { dataInizio = it },
@@ -215,13 +246,13 @@ private fun FormContenuto(
 
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    if (anteprimaRata != null && durataNum != null) {
+                    if (anteprimaRata != null && durataMesi != null) {
                         Text(
                             "Rata mensile stimata: ${Formato.euro(anteprimaRata)}",
                             style = MaterialTheme.typography.titleSmall,
                         )
                         Text(
-                            "Totale rate: ${Formato.euro(anteprimaRata * durataNum)}",
+                            "Totale rate: ${Formato.euro(anteprimaRata * durataMesi)}",
                             style = MaterialTheme.typography.bodyMedium,
                         )
                     } else {
@@ -248,7 +279,7 @@ private fun FormContenuto(
                                 controparte = controparte.trim(),
                                 capitale = capitaleNum!!,
                                 tassoAnnuo = tassoNum!!,
-                                durataMesi = durataNum!!,
+                                durataMesi = durataMesi!!,
                                 dataInizio = dataNum!!,
                                 note = note.trim(),
                                 pagamentoAutomatico = automatico,
