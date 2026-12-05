@@ -1,5 +1,6 @@
 package com.drsprojects.monitoraggiocreditidebiti.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -27,6 +28,8 @@ data class Posizione(
     /** Data di erogazione: la prima rata scade un mese dopo. */
     val dataInizio: LocalDate,
     val note: String = "",
+    /** Se vero, le rate scadute vengono registrate come pagate automaticamente. */
+    @ColumnInfo(defaultValue = "0") val pagamentoAutomatico: Boolean = false,
 )
 
 /** Una rata segnata come pagata (debito) o incassata (credito). */

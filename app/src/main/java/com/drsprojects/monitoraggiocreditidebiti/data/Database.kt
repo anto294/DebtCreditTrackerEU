@@ -1,6 +1,7 @@
 package com.drsprojects.monitoraggiocreditidebiti.data
 
 import android.content.Context
+import androidx.room.AutoMigration
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Delete
@@ -25,6 +26,12 @@ interface MonitoraggioDao {
     @Query("SELECT * FROM pagamenti")
     fun osservaPagamenti(): Flow<List<Pagamento>>
 
+    @Query("SELECT * FROM posizioni")
+    suspend fun posizioniOnce(): List<Posizione>
+
+    @Query("SELECT * FROM pagamenti")
+    suspend fun pagamentiOnce(): List<Pagamento>
+
     @Upsert
     suspend fun salva(posizione: Posizione): Long
 
@@ -34,6 +41,7 @@ interface MonitoraggioDao {
     @Query("DELETE FROM pagamenti WHERE posizioneId = :posizioneId")
     suspend fun cancellaPagamenti(posizioneId: Long)
 
+    /** Inserisce o sostituisce il pagamento della rata (una sola registrazione per rata). */
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun registraPagamento(pagamento: Pagamento)
 
@@ -41,7 +49,12 @@ interface MonitoraggioDao {
     suspend fun annullaPagamento(posizioneId: Long, numeroRata: Int)
 }
 
-@Database(entities = [Posizione::class, Pagamento::class], version = 1, exportSchema = true)
+@Database(
+    entities = [Posizione::class, Pagamento::class],
+    version = 2,
+    exportSchema = true,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
+)
 @TypeConverters(Convertitori::class)
 abstract class AppDatabase : RoomDatabase() {
 

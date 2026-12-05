@@ -60,6 +60,25 @@ object Ammortamento {
         }
     }
 
+    /**
+     * Pagamenti da registrare automaticamente: rate con scadenza non successiva a [oggi],
+     * non ancora registrate. Vuoto se la posizione non ha il pagamento automatico.
+     */
+    fun pagamentiAutomatici(p: Posizione, esistenti: List<Pagamento>, oggi: LocalDate): List<Pagamento> {
+        if (!p.pagamentoAutomatico) return emptyList()
+        val giaPagate = esistenti.map { it.numeroRata }.toSet()
+        return piano(p)
+            .filter { it.numero !in giaPagate && !it.scadenza.isAfter(oggi) }
+            .map {
+                Pagamento(
+                    posizioneId = p.id,
+                    numeroRata = it.numero,
+                    dataPagamento = it.scadenza,
+                    importo = it.importo,
+                )
+            }
+    }
+
     fun riepilogo(p: Posizione, pagamenti: List<Pagamento>, oggi: LocalDate): RiepilogoPosizione {
         val piano = piano(p)
         val numeriPagati = pagamenti.map { it.numeroRata }.toSet()
