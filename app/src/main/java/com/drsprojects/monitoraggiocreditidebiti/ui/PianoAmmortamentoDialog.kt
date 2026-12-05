@@ -1,6 +1,14 @@
 package com.drsprojects.monitoraggiocreditidebiti.ui
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalContext
+import com.drsprojects.monitoraggiocreditidebiti.domain.Csv
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -49,6 +57,20 @@ fun PianoAmmortamentoDialog(posizione: Posizione, onChiudi: () -> Unit) {
     val totaleSpese = piano.sumOf { it.spese }
     val taeg = remember(posizione) { Ammortamento.taeg(posizione) }
 
+    val contesto = LocalContext.current
+    val ambito = rememberCoroutineScope()
+    val esporta = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
+        if (uri != null) {
+            ambito.launch(Dispatchers.IO) {
+                runCatching {
+                    contesto.contentResolver.openOutputStream(uri, "wt")?.use {
+                        it.write(Csv.piano(piano).toByteArray())
+                    }
+                }
+            }
+        }
+    }
+
     Dialog(
         onDismissRequest = onChiudi,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
@@ -68,6 +90,9 @@ fun PianoAmmortamentoDialog(posizione: Posizione, onChiudi: () -> Unit) {
             topBar = {
                 TopAppBar(
                     title = { Text("Piano stimato") },
+                    actions = {
+                        TextButton(onClick = { esporta.launch("piano-ammortamento.csv") }) { Text("CSV") }
+                    },
                     navigationIcon = {
                         IconButton(onClick = onChiudi) {
                             Icon(Icons.Default.Close, contentDescription = "Chiudi")

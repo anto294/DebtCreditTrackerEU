@@ -1,6 +1,8 @@
 package com.drsprojects.monitoraggiocreditidebiti.ui
 
 import android.os.Build
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -42,6 +44,7 @@ fun ImpostazioniScreen(
     onModalita: (ModalitaTema) -> Unit,
     onPalette: (PaletteColore) -> Unit,
     onIndietro: () -> Unit,
+    sezioni: @Composable () -> Unit = {},
 ) {
     Scaffold(
         topBar = {
@@ -56,7 +59,7 @@ fun ImpostazioniScreen(
         },
     ) { padding ->
         Column(
-            Modifier.padding(padding).padding(16.dp),
+            Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text("Modalità", style = MaterialTheme.typography.titleMedium)
@@ -87,6 +90,7 @@ fun ImpostazioniScreen(
                     )
                 }
             }
+            sezioni()
         }
     }
 }

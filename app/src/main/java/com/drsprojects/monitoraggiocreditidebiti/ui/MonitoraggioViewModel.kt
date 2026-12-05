@@ -1,6 +1,9 @@
 package com.drsprojects.monitoraggiocreditidebiti.ui
 
 import android.app.Application
+import android.net.Uri
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.drsprojects.monitoraggiocreditidebiti.data.AppDatabase
@@ -39,6 +42,36 @@ class MonitoraggioViewModel(application: Application) : AndroidViewModel(applica
     fun alRitornoInPrimoPiano() {
         _oggi.value = LocalDate.now()
         viewModelScope.launch { repo.sincronizzaScadenze() }
+    }
+
+    private val _messaggio = MutableStateFlow<String?>(null)
+    /** Esito dell'ultima operazione di backup. */
+    val messaggio: StateFlow<String?> = _messaggio.asStateFlow()
+
+    fun esportaBackup(destinazione: Uri) {
+        viewModelScope.launch {
+            _messaggio.value = runCatching {
+                val testo = repo.esportaBackup()
+                withContext(Dispatchers.IO) {
+                    val resolver = getApplication<Application>().contentResolver
+                    checkNotNull(resolver.openOutputStream(destinazione, "wt"))
+                        .use { it.write(testo.toByteArray()) }
+                }
+                "Backup salvato."
+            }.getOrElse { "Salvataggio non riuscito." }
+        }
+    }
+
+    fun importaBackup(origine: Uri) {
+        viewModelScope.launch {
+            _messaggio.value = runCatching {
+                val testo = withContext(Dispatchers.IO) {
+                    val resolver = getApplication<Application>().contentResolver
+                    checkNotNull(resolver.openInputStream(origine)).use { it.readBytes().decodeToString() }
+                }
+                "Ripristinate ${repo.importaBackup(testo)} posizioni."
+            }.getOrElse { "Importazione non riuscita: il file non è un backup valido." }
+        }
     }
 
     fun impostaModalita(modalita: ModalitaTema) =

@@ -10,6 +10,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.Transaction
 import androidx.room.TypeConverters
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
@@ -46,6 +47,21 @@ interface MonitoraggioDao {
 
     @Query("DELETE FROM pagamenti WHERE posizioneId = :posizioneId")
     suspend fun cancellaPagamenti(posizioneId: Long)
+
+    @Query("DELETE FROM pagamenti")
+    suspend fun cancellaTuttiPagamenti()
+
+    @Query("DELETE FROM posizioni")
+    suspend fun cancellaPosizioni()
+
+    /** Sostituisce tutti i dati in un'unica transazione (ripristino di un backup). */
+    @Transaction
+    suspend fun sostituisci(posizioni: List<Posizione>, pagamenti: List<Pagamento>) {
+        cancellaTuttiPagamenti()
+        cancellaPosizioni()
+        posizioni.forEach { salva(it) }
+        pagamenti.forEach { registraPagamento(it) }
+    }
 
     /** Inserisce o sostituisce il pagamento della rata (una sola registrazione per rata). */
     @Insert(onConflict = OnConflictStrategy.REPLACE)

@@ -41,6 +41,10 @@ private class DaoFinto : MonitoraggioDao {
         pagamenti.keys.removeAll { it.first == posizioneId }
     }
 
+    override suspend fun cancellaTuttiPagamenti() = pagamenti.clear()
+
+    override suspend fun cancellaPosizioni() = posizioni.clear()
+
     override suspend fun registraPagamento(pagamento: Pagamento) {
         pagamenti[pagamento.posizioneId to pagamento.numeroRata] = pagamento
     }

@@ -40,7 +40,15 @@ fun AppNavigazione(vm: MonitoraggioViewModel) {
         }
 
         composable("impostazioni") { entry ->
+            val messaggio by vm.messaggio.collectAsState()
             ImpostazioniScreen(
+                sezioni = {
+                    SezioneBackup(
+                        messaggio = messaggio,
+                        onEsporta = vm::esportaBackup,
+                        onImporta = vm::importaBackup,
+                    )
+                },
                 impostazioni = impostazioni,
                 onModalita = { vm.impostaModalita(it) },
                 onPalette = { vm.impostaPalette(it) },

@@ -40,6 +40,16 @@ class MonitoraggioRepository(private val dao: MonitoraggioDao) {
         sincronizzaScadenze(oggi)
     }
 
+    suspend fun esportaBackup(): String = Backup.esporta(dao.posizioniOnce(), dao.pagamentiOnce())
+
+    /** Sostituisce tutti i dati con quelli del backup. Se il file non è valido non cambia nulla. */
+    suspend fun importaBackup(testo: String): Int {
+        val contenuto = Backup.importa(testo)
+        dao.sostituisci(contenuto.posizioni, contenuto.pagamenti)
+        sincronizzaScadenze()
+        return contenuto.posizioni.size
+    }
+
     private suspend fun registraTutti(pagamenti: List<Pagamento>) {
         pagamenti.forEach { dao.registraPagamento(it) }
     }
