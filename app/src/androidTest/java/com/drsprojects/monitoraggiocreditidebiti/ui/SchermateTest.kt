@@ -49,6 +49,7 @@ class SchermateTest {
                 onCambiaTipo = {},
                 onImpostazioni = onImpostazioni,
                 onPanoramica = {},
+                onArchivio = {},
             )
         }
     }
@@ -59,6 +60,31 @@ class SchermateTest {
         rule.onNodeWithTag("cerca").performTextInput("auto")
         rule.onNodeWithText("Auto nuova").assertExists()
         rule.onNodeWithText("Mutuo casa").assertDoesNotExist()
+    }
+
+    @Test
+    fun dallArchivioSiRipristinaESiEliminaConConferma() {
+        var ripristinata = 0L
+        var eliminata = 0L
+        rule.setContent {
+            ArchivioScreen(
+                posizioni = listOf(mutuo.copy(archiviata = true), auto),
+                pagamenti = emptyList(),
+                oggi = LocalDate.of(2025, 1, 15),
+                onApri = {},
+                onRipristina = { ripristinata = it.id },
+                onElimina = { eliminata = it.id },
+                onIndietro = {},
+            )
+        }
+        rule.onNodeWithText("Auto nuova").assertDoesNotExist()
+        rule.onNodeWithTag("ripristina-1").performClick()
+        assertEquals(1L, ripristinata)
+
+        rule.onNodeWithTag("elimina-1").performClick()
+        assertEquals(0L, eliminata) // serve la conferma
+        rule.onNodeWithTag("conferma-elimina").performClick()
+        assertEquals(1L, eliminata)
     }
 
     @Test

@@ -23,6 +23,7 @@ class SegnaPagataReceiver : BroadcastReceiver() {
             try {
                 val dao = AppDatabase.ottieni(context).dao()
                 val rata = dao.posizioneOnce(posizioneId)
+                    ?.takeUnless { it.archiviata }
                     ?.let { Ammortamento.piano(it).getOrNull(numeroRata - 1) }
                 if (rata != null) {
                     MonitoraggioRepository(dao)

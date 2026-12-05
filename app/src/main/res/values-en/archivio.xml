@@ -1,0 +1,10 @@
+<resources>
+    <string name="archivio">Archive</string>
+    <string name="archivia">Archive</string>
+    <string name="ripristina">Move back to active</string>
+    <string name="ripristina_breve">Restore</string>
+    <string name="archivio_vuoto">The archive is empty. You can archive a debt or credit from its detail screen.</string>
+    <string name="archiviata_avviso">Archived: read-only. Move it back to active to edit it.</string>
+    <string name="debito">Debt</string>
+    <string name="credito">Credit</string>
+</resources>

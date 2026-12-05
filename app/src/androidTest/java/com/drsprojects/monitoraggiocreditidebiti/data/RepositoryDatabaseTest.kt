@@ -145,6 +145,7 @@ class RepositoryDatabaseTest {
         repo.salva(posizione(automatico = true), oggi = LocalDate.of(2025, 4, 15))
         val p = db.dao().posizioniOnce().single()
 
+        repo.archivia(p)
         repo.elimina(p)
 
         assertTrue(db.dao().posizioniOnce().isEmpty())

@@ -36,6 +36,7 @@ object Backup {
                         .put("speseRata", p.speseRata)
                         .put("variazioni", convertitori.aTestoVariazioni(p.variazioni))
                         .put("versamenti", convertitori.aTestoVersamenti(p.versamenti))
+                        .put("archiviata", p.archiviata)
                 },
             ),
         )
@@ -80,6 +81,7 @@ object Backup {
                 speseRata = o.optDouble("speseRata", 0.0),
                 variazioni = convertitori.daTestoVariazioni(o.optString("variazioni")),
                 versamenti = convertitori.daTestoVersamenti(o.optString("versamenti")),
+                archiviata = o.optBoolean("archiviata"),
             )
         }
         posizioni.forEach {

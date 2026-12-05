@@ -2,6 +2,7 @@ package com.drsprojects.monitoraggiocreditidebiti.ui
 
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.painterResource
 import com.drsprojects.monitoraggiocreditidebiti.R
 
 import androidx.compose.foundation.background
@@ -78,11 +79,12 @@ fun ListaScreen(
     onCambiaTipo: (TipoPosizione) -> Unit,
     onImpostazioni: () -> Unit,
     onPanoramica: () -> Unit,
+    onArchivio: () -> Unit,
 ) {
     var testo by rememberSaveable { mutableStateOf("") }
     var categoria by rememberSaveable { mutableStateOf<CategoriaPosizione?>(null) }
     var mostraChiuse by rememberSaveable { mutableStateOf(false) }
-    val delTipo = posizioni.filter { it.tipo == tipo }
+    val delTipo = posizioni.filter { it.tipo == tipo && !it.archiviata }
     val pagamentiPer = pagamenti.groupBy { it.posizioneId }
     val riepiloghi = delTipo.associateWith { Ammortamento.riepilogo(it, pagamentiPer[it.id].orEmpty(), oggi) }
     val aperte = riepiloghi.values.filter { !it.chiusa }
@@ -98,7 +100,7 @@ fun ListaScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.titolo_lista), style = MaterialTheme.typography.titleLarge) },
                 actions = {
-                    MenuPrincipale(onPanoramica = onPanoramica, onImpostazioni = onImpostazioni)
+                    MenuPrincipale(onPanoramica, onArchivio, onImpostazioni)
                 },
             )
         },
@@ -153,7 +155,7 @@ fun ListaScreen(
 
 /** Menu a tre puntini nella barra in alto. */
 @Composable
-private fun MenuPrincipale(onPanoramica: () -> Unit, onImpostazioni: () -> Unit) {
+private fun MenuPrincipale(onPanoramica: () -> Unit, onArchivio: () -> Unit, onImpostazioni: () -> Unit) {
     var aperto by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { aperto = true }, modifier = Modifier.testTag("menu")) {
@@ -166,6 +168,14 @@ private fun MenuPrincipale(onPanoramica: () -> Unit, onImpostazioni: () -> Unit)
                 onClick = {
                     aperto = false
                     onPanoramica()
+                },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.archivio)) },
+                leadingIcon = { Icon(painterResource(R.drawable.ic_archivia), contentDescription = null) },
+                onClick = {
+                    aperto = false
+                    onArchivio()
                 },
             )
             DropdownMenuItem(

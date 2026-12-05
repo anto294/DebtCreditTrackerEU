@@ -29,7 +29,7 @@ object Promemoria {
         preavviso: Int,
     ): List<Avviso> {
         val perPosizione = pagamenti.groupBy { it.posizioneId }
-        return posizioni.flatMap { p ->
+        return posizioni.filterNot { it.archiviata }.flatMap { p ->
             Analisi.rateAperte(p, perPosizione[p.id].orEmpty()).mapNotNull { rata ->
                 val giorni = ChronoUnit.DAYS.between(oggi, rata.scadenza).toInt()
                 val fase = when {

@@ -54,7 +54,19 @@ class MonitoraggioRepository(private val dao: MonitoraggioDao) {
         pagamenti.forEach { dao.registraPagamento(it) }
     }
 
+    suspend fun archivia(posizione: Posizione) {
+        dao.salva(posizione.copy(archiviata = true))
+    }
+
+    /** Riporta tra le attive; se è automatica registra le rate scadute nel frattempo. */
+    suspend fun ripristina(posizione: Posizione, oggi: LocalDate = LocalDate.now()) {
+        dao.salva(posizione.copy(archiviata = false))
+        sincronizzaScadenze(oggi)
+    }
+
+    /** Si elimina solo dall'archivio: le posizioni attive restano dove sono. */
     suspend fun elimina(posizione: Posizione) {
+        if (dao.posizioneOnce(posizione.id)?.archiviata != true) return
         dao.cancellaPagamenti(posizione.id)
         dao.elimina(posizione)
     }

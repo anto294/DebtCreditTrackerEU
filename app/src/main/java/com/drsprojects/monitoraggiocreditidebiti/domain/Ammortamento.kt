@@ -159,7 +159,7 @@ object Ammortamento {
      * non ancora registrate. Vuoto se la posizione non ha il pagamento automatico.
      */
     fun pagamentiAutomatici(p: Posizione, esistenti: List<Pagamento>, oggi: LocalDate): List<Pagamento> =
-        if (p.pagamentoAutomatico) scaduteNonRegistrate(p, esistenti, oggi) else emptyList()
+        if (p.pagamentoAutomatico && !p.archiviata) scaduteNonRegistrate(p, esistenti, oggi) else emptyList()
 
     /**
      * Rate che si presumono già pagate quando si inserisce una data passata: scadute fino a [oggi].

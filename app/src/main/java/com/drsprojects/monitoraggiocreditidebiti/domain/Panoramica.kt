@@ -32,8 +32,9 @@ object Analisi {
         quanteProssime: Int = 10,
     ): Panoramica {
         val perPosizione = pagamenti.groupBy { it.posizioneId }
-        val riepiloghi = posizioni.map { it to Ammortamento.riepilogo(it, perPosizione[it.id].orEmpty(), oggi) }
-        val aperte = posizioni.flatMap { p -> rateAperte(p, perPosizione[p.id].orEmpty()).map { Scadenza(p, it) } }
+        val attive = posizioni.filterNot { it.archiviata }
+        val riepiloghi = attive.map { it to Ammortamento.riepilogo(it, perPosizione[it.id].orEmpty(), oggi) }
+        val aperte = attive.flatMap { p -> rateAperte(p, perPosizione[p.id].orEmpty()).map { Scadenza(p, it) } }
         val fineMese = YearMonth.from(oggi).atEndOfMonth()
 
         fun residuo(tipo: TipoPosizione) =

@@ -158,6 +158,7 @@ internal fun FormContenuto(
             speseRata = speseRataNum,
             variazioni = esistente?.variazioni.orEmpty(),
             versamenti = esistente?.versamenti.orEmpty(),
+            archiviata = esistente?.archiviata ?: false,
         )
     } else {
         null

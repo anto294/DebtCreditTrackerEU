@@ -50,6 +50,8 @@ data class Posizione(
     @ColumnInfo(defaultValue = "0") val speseRata: Double = 0.0,
     @ColumnInfo(defaultValue = "") val variazioni: List<VariazioneTasso> = emptyList(),
     @ColumnInfo(defaultValue = "") val versamenti: List<VersamentoExtra> = emptyList(),
+    /** Messa da parte: non compare tra le attive e si può eliminare solo da qui. */
+    @ColumnInfo(defaultValue = "0") val archiviata: Boolean = false,
 )
 
 /** Stato registrato di una rata: pagata (debito) o incassata (credito), parziale o annullata. */

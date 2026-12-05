@@ -154,6 +154,17 @@ class MonitoraggioViewModel(application: Application) : AndroidViewModel(applica
         }
     }
 
+    fun archivia(posizione: Posizione, alTermine: () -> Unit) {
+        viewModelScope.launch {
+            repo.archivia(posizione)
+            alTermine()
+        }
+    }
+
+    fun ripristina(posizione: Posizione) {
+        viewModelScope.launch { repo.ripristina(posizione) }
+    }
+
     fun elimina(posizione: Posizione, alTermine: () -> Unit) {
         viewModelScope.launch {
             repo.elimina(posizione)

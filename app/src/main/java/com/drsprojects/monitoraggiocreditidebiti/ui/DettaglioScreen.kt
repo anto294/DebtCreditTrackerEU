@@ -1,6 +1,7 @@
 package com.drsprojects.monitoraggiocreditidebiti.ui
 
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.painterResource
 import com.drsprojects.monitoraggiocreditidebiti.R
 
 import androidx.compose.foundation.background
@@ -93,11 +94,28 @@ fun DettaglioScreen(
                     }
                 },
                 actions = {
-                    if (p != null) {
+                    if (p != null && !p.archiviata) {
                         IconButton(onClick = { onModifica(p) }) {
                             Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.modifica))
                         }
-                        IconButton(onClick = { confermaElimina = true }) {
+                        IconButton(
+                            onClick = { vm.archivia(p, onIndietro) },
+                            modifier = Modifier.testTag("archivia"),
+                        ) {
+                            Icon(
+                                painterResource(R.drawable.ic_archivia),
+                                contentDescription = stringResource(R.string.archivia),
+                            )
+                        }
+                    } else if (p != null) {
+                        // Si elimina solo dall'archivio.
+                        IconButton(onClick = { vm.ripristina(p) }, modifier = Modifier.testTag("ripristina")) {
+                            Icon(
+                                painterResource(R.drawable.ic_ripristina),
+                                contentDescription = stringResource(R.string.ripristina),
+                            )
+                        }
+                        IconButton(onClick = { confermaElimina = true }, modifier = Modifier.testTag("elimina")) {
                             Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.elimina))
                         }
                     }
@@ -121,9 +139,20 @@ fun DettaglioScreen(
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
+                if (p.archiviata) {
+                    item {
+                        Text(
+                            stringResource(R.string.archiviata_avviso),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                }
                 item { Avanzamento(p, riepilogo) }
                 item { DatiPosizione(p, riepilogo, onInfo = { mostraPiano = true }) }
-                item { ModifichePiano(p, riepilogo, oggi, onSalva = { vm.salva(it) {} }) }
+                if (!p.archiviata) {
+                    item { ModifichePiano(p, riepilogo, oggi, onSalva = { vm.salva(it) {} }) }
+                }
                 item {
                     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(top = 8.dp)) {
                         SegmentedButton(
@@ -152,7 +181,7 @@ fun DettaglioScreen(
                             rata = rata,
                             pagamento = pagamentiPerRata.getValue(rata.numero),
                             parole = parole,
-                            onApri = { rataDaRegistrare = rata },
+                            onApri = { if (!p.archiviata) rataDaRegistrare = rata },
                         )
                     }
                 } else {
@@ -166,8 +195,8 @@ fun DettaglioScreen(
                             scaduta = rata.scadenza.isBefore(oggi),
                             prossima = rata.numero == aperte.first().numero,
                             parole = parole,
-                            onPaga = { vm.impostaPagata(p, rata, true) },
-                            onApri = { rataDaRegistrare = rata },
+                            onPaga = if (p.archiviata) null else ({ vm.impostaPagata(p, rata, true) }),
+                            onApri = { if (!p.archiviata) rataDaRegistrare = rata },
                         )
                     }
                 }
@@ -197,19 +226,13 @@ fun DettaglioScreen(
     }
 
     if (confermaElimina && p != null) {
-        AlertDialog(
-            onDismissRequest = { confermaElimina = false },
-            title = { Text(stringResource(R.string.eliminare_titolo, p.nome)) },
-            text = { Text(stringResource(R.string.eliminare_testo)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    confermaElimina = false
-                    vm.elimina(p, onIndietro)
-                }) { Text(stringResource(R.string.elimina)) }
+        ConfermaEliminazione(
+            nome = p.nome,
+            onConferma = {
+                confermaElimina = false
+                vm.elimina(p, onIndietro)
             },
-            dismissButton = {
-                TextButton(onClick = { confermaElimina = false }) { Text(stringResource(R.string.annulla)) }
-            },
+            onAnnulla = { confermaElimina = false },
         )
     }
 }
@@ -378,7 +401,7 @@ private fun RigaAperta(
     scaduta: Boolean,
     prossima: Boolean,
     parole: Parole,
-    onPaga: () -> Unit,
+    onPaga: (() -> Unit)?,
     onApri: () -> Unit,
 ) {
     val colori = MaterialTheme.colorScheme
@@ -430,8 +453,10 @@ private fun RigaAperta(
                     )
                 }
             }
-            FilledTonalButton(onClick = onPaga, modifier = Modifier.testTag("check-${rata.numero}")) {
-                Text(stringResource(parole.azione))
+            if (onPaga != null) {
+                FilledTonalButton(onClick = onPaga, modifier = Modifier.testTag("check-${rata.numero}")) {
+                    Text(stringResource(parole.azione))
+                }
             }
         }
     }

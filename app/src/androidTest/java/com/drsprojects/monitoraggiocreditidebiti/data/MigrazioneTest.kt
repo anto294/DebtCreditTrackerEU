@@ -91,6 +91,26 @@ class MigrazioneTest {
     }
 
     @Test
+    fun migrazione5Su6LasciaAttiveLePosizioniEsistenti() {
+        val nome = "migrazione-5-6.db"
+        helper.createDatabase(nome, 5).apply {
+            execSQL(
+                "INSERT INTO posizioni (id, tipo, nome, controparte, capitale, tassoAnnuo, durataMesi, dataInizio, note) " +
+                    "VALUES (1, 'DEBITO', 'Prestito', 'Banca', 5000.0, 6.0, 60, 19000, '')"
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(nome, 6, true)
+
+        db.query("SELECT archiviata FROM posizioni").use { c ->
+            assertEquals(true, c.moveToFirst())
+            assertEquals(0, c.getInt(0))
+        }
+        db.close()
+    }
+
+    @Test
     fun migrazione2Su3ImpostaCategoriaAltroSulleEsistenti() {
         val nome = "migrazione-2-3.db"
         helper.createDatabase(nome, 2).apply {

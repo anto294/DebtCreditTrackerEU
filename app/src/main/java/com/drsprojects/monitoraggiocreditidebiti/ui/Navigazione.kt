@@ -29,6 +29,18 @@ fun AppNavigazione(vm: MonitoraggioViewModel) {
 
     NavHost(navController = nav, startDestination = "lista/${TipoPosizione.DEBITO.name}") {
 
+        composable("archivio") { entry ->
+            ArchivioScreen(
+                posizioni = posizioni,
+                pagamenti = pagamenti,
+                oggi = oggi,
+                onApri = { id -> apri("dettaglio/$id") },
+                onRipristina = vm::ripristina,
+                onElimina = { vm.elimina(it) {} },
+                onIndietro = { chiudi(entry) },
+            )
+        }
+
         composable("panoramica") { entry ->
             PanoramicaScreen(
                 posizioni = posizioni,
@@ -72,6 +84,7 @@ fun AppNavigazione(vm: MonitoraggioViewModel) {
                 onNuova = { apri("form/${tipo.name}/0") },
                 onImpostazioni = { apri("impostazioni") },
                 onPanoramica = { apri("panoramica") },
+                onArchivio = { apri("archivio") },
                 onCambiaTipo = { nuovo ->
                     nav.navigate("lista/${nuovo.name}") {
                         popUpTo("lista/{tipo}") { inclusive = true }

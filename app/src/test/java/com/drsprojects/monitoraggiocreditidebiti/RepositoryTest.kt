@@ -81,6 +81,21 @@ class RepositoryTest {
     }
 
     @Test
+    fun siEliminaSoloDallArchivioESiPuoTornareAttivi() = runBlocking {
+        repo.salva(posizione(oggi), oggi)
+        repo.elimina(dao.posizioni.getValue(1))
+        assertEquals(1, dao.posizioni.size) // attiva: non si elimina
+
+        repo.archivia(dao.posizioni.getValue(1))
+        repo.ripristina(dao.posizioni.getValue(1), oggi)
+        assertEquals(false, dao.posizioni.getValue(1).archiviata)
+
+        repo.archivia(dao.posizioni.getValue(1))
+        repo.elimina(dao.posizioni.getValue(1))
+        assertTrue(dao.posizioni.isEmpty())
+    }
+
+    @Test
     fun unaDataOdiernaNonRegistraNulla() = runBlocking {
         repo.salva(posizione(oggi), oggi)
         assertTrue(registrate().isEmpty())
