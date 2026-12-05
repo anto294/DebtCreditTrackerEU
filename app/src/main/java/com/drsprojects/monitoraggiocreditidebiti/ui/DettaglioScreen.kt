@@ -94,7 +94,7 @@ fun DettaglioScreen(
             val pagamentiQui = pagamenti.filter { it.posizioneId == p.id }
             val pagatiPerNumero = pagamentiQui.associateBy { it.numeroRata }
             val piano = remember(p) { Ammortamento.piano(p) }
-            val oggi = LocalDate.now()
+            val oggi by vm.oggi.collectAsState()
             val riepilogo = Ammortamento.riepilogo(p, pagamentiQui, oggi)
 
             LazyColumn(

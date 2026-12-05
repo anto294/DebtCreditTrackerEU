@@ -51,12 +51,12 @@ fun ListaScreen(
     tipo: TipoPosizione,
     posizioni: List<Posizione>,
     pagamenti: List<Pagamento>,
+    oggi: LocalDate,
     onApri: (Long) -> Unit,
     onNuova: () -> Unit,
     onCambiaTipo: (TipoPosizione) -> Unit,
     onImpostazioni: () -> Unit,
 ) {
-    val oggi = LocalDate.now()
     val voci = posizioni.filter { it.tipo == tipo }
     val pagamentiPer = pagamenti.groupBy { it.posizioneId }
     val riepiloghi = voci.associateWith { Ammortamento.riepilogo(it, pagamentiPer[it.id].orEmpty(), oggi) }

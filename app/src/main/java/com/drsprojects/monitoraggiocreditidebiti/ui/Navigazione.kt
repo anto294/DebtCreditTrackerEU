@@ -17,6 +17,7 @@ fun AppNavigazione(vm: MonitoraggioViewModel) {
     val posizioni by vm.posizioni.collectAsState()
     val pagamenti by vm.pagamenti.collectAsState()
     val impostazioni by vm.impostazioni.collectAsState()
+    val oggi by vm.oggi.collectAsState()
 
     // Chiude la schermata solo se è ancora quella corrente: un doppio tocco non svuota la pila.
     fun chiudi(entry: NavBackStackEntry) {
@@ -43,6 +44,7 @@ fun AppNavigazione(vm: MonitoraggioViewModel) {
                 tipo = tipo,
                 posizioni = posizioni,
                 pagamenti = pagamenti,
+                oggi = oggi,
                 onApri = { id -> apri("dettaglio/$id") },
                 onNuova = { apri("form/${tipo.name}/0") },
                 onImpostazioni = { apri("impostazioni") },

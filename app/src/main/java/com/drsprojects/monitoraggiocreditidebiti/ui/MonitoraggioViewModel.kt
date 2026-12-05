@@ -31,8 +31,13 @@ class MonitoraggioViewModel(application: Application) : AndroidViewModel(applica
     val pagamenti: StateFlow<List<Pagamento>> = repo.pagamenti
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    init {
-        // All'apertura registra le rate scadute delle posizioni con pagamento automatico.
+    private val _oggi = MutableStateFlow(LocalDate.now())
+    /** Data corrente usata dalle schermate per scadenze e rate scadute. */
+    val oggi: StateFlow<LocalDate> = _oggi.asStateFlow()
+
+    /** Da chiamare a ogni ritorno in primo piano: il giorno può essere cambiato. */
+    fun alRitornoInPrimoPiano() {
+        _oggi.value = LocalDate.now()
         viewModelScope.launch { repo.sincronizzaScadenze() }
     }
 
