@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.drsprojects.monitoraggiocreditidebiti.data.AppDatabase
+import com.drsprojects.monitoraggiocreditidebiti.data.MonitoraggioRepository
 import com.drsprojects.monitoraggiocreditidebiti.data.Pagamento
 import com.drsprojects.monitoraggiocreditidebiti.data.Posizione
 import com.drsprojects.monitoraggiocreditidebiti.domain.Rata
@@ -16,46 +17,55 @@ import java.time.LocalDate
 
 class MonitoraggioViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val dao = AppDatabase.ottieni(application).dao()
+    private val repo = MonitoraggioRepository(AppDatabase.ottieni(application).dao())
 
-    val posizioni: StateFlow<List<Posizione>> = dao.osservaPosizioni()
+    val posizioni: StateFlow<List<Posizione>> = repo.posizioni
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    val pagamenti: StateFlow<List<Pagamento>> = dao.osservaPagamenti()
+    val pagamenti: StateFlow<List<Pagamento>> = repo.pagamenti
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    fun osservaPosizione(id: Long): Flow<Posizione?> = dao.osservaPosizione(id)
+    init {
+        // All'apertura registra le rate scadute delle posizioni con pagamento automatico.
+        viewModelScope.launch { repo.sincronizzaScadenze() }
+    }
+
+    fun osservaPosizione(id: Long): Flow<Posizione?> = repo.osservaPosizione(id)
 
     /** Inserisce se id == 0, altrimenti aggiorna. */
     fun salva(posizione: Posizione, alTermine: () -> Unit) {
         viewModelScope.launch {
-            dao.salva(posizione)
+            repo.salva(posizione)
             alTermine()
         }
     }
 
     fun elimina(posizione: Posizione, alTermine: () -> Unit) {
         viewModelScope.launch {
-            dao.cancellaPagamenti(posizione.id)
-            dao.elimina(posizione)
+            repo.elimina(posizione)
             alTermine()
         }
     }
 
+    /** Scorciatoia della checkbox: registra la rata con importo e data di oggi, oppure la annulla. */
     fun impostaPagata(posizione: Posizione, rata: Rata, pagata: Boolean) {
         viewModelScope.launch {
             if (pagata) {
-                dao.registraPagamento(
-                    Pagamento(
-                        posizioneId = posizione.id,
-                        numeroRata = rata.numero,
-                        dataPagamento = LocalDate.now(),
-                        importo = rata.importo,
-                    )
-                )
+                repo.registraPagamento(posizione.id, rata.numero, rata.importo, LocalDate.now())
             } else {
-                dao.annullaPagamento(posizione.id, rata.numero)
+                repo.annullaPagamento(posizione.id, rata.numero)
             }
         }
+    }
+
+    /** Registrazione manuale con importo e data scelti (anche diversi dalla rata). */
+    fun registraPagamento(posizione: Posizione, rata: Rata, importo: Double, data: LocalDate) {
+        viewModelScope.launch {
+            repo.registraPagamento(posizione.id, rata.numero, importo, data)
+        }
+    }
+
+    fun annullaPagamento(posizione: Posizione, rata: Rata) {
+        viewModelScope.launch { repo.annullaPagamento(posizione.id, rata.numero) }
     }
 }

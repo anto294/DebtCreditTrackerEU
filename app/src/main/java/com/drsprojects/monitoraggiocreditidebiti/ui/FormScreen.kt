@@ -19,6 +19,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.platform.testTag
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -88,6 +91,7 @@ private fun FormContenuto(
         mutableStateOf(esistente?.let { Formato.data(it.dataInizio) } ?: "")
     }
     var note by rememberSaveable { mutableStateOf(esistente?.note ?: "") }
+    var automatico by rememberSaveable { mutableStateOf(esistente?.pagamentoAutomatico ?: false) }
 
     val capitaleNum = Formato.parseNumero(capitale)
     val tassoNum = Formato.parseNumero(tasso)
@@ -191,6 +195,24 @@ private fun FormContenuto(
                 modifier = Modifier.fillMaxWidth(),
             )
 
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text("Registra rate automaticamente", style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        "Alla scadenza, ogni rata viene segnata come pagata.",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+                Switch(
+                    checked = automatico,
+                    onCheckedChange = { automatico = it },
+                    modifier = Modifier.testTag("automatico"),
+                )
+            }
+
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     if (anteprimaRata != null && durataNum != null) {
@@ -229,6 +251,7 @@ private fun FormContenuto(
                                 durataMesi = durataNum!!,
                                 dataInizio = dataNum!!,
                                 note = note.trim(),
+                                pagamentoAutomatico = automatico,
                             ),
                         )
                     }
