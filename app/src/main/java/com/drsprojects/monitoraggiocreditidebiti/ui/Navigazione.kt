@@ -45,6 +45,8 @@ fun AppNavigazione(vm: MonitoraggioViewModel) {
                 sezioni = {
                     val notifiche by vm.notifiche.collectAsState()
                     SezioneNotifiche(notifiche, onCambia = vm::impostaNotifiche)
+                    val blocco by vm.bloccoAttivo.collectAsState()
+                    SezioneBlocco(blocco, onCambia = vm::impostaBlocco)
                     SezioneBackup(
                         messaggio = messaggio,
                         onEsporta = vm::esportaBackup,

@@ -2,7 +2,7 @@ package com.drsprojects.monitoraggiocreditidebiti
 
 import android.graphics.Color
 import android.os.Bundle
-import androidx.activity.ComponentActivity
+import android.view.WindowManager
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -14,13 +14,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
+import androidx.fragment.app.FragmentActivity
 import com.drsprojects.monitoraggiocreditidebiti.ui.AppNavigazione
 import com.drsprojects.monitoraggiocreditidebiti.ui.ImpostazioniTema
 import com.drsprojects.monitoraggiocreditidebiti.ui.MonitoraggioTheme
 import com.drsprojects.monitoraggiocreditidebiti.ui.MonitoraggioViewModel
+import com.drsprojects.monitoraggiocreditidebiti.ui.SchermataBlocco
 
-class MainActivity : ComponentActivity() {
+/** FragmentActivity è richiesta da BiometricPrompt per il blocco dell'app. */
+class MainActivity : FragmentActivity() {
 
     private val vm: MonitoraggioViewModel by viewModels()
 
@@ -32,8 +36,33 @@ class MainActivity : ComponentActivity() {
             val scuro = impostazioni.modalita.scuro(isSystemInDarkTheme())
             // Le icone delle barre di sistema seguono il tema dell'app, non quello del telefono.
             LaunchedEffect(scuro) { applicaBarreDiSistema(scuro) }
+            val blocco by vm.bloccoAttivo.collectAsState()
+            // Con il blocco attivo il contenuto non compare negli screenshot e tra le app recenti.
+            LaunchedEffect(blocco) {
+                if (blocco) {
+                    window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                } else {
+                    window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                }
+            }
             AppRoot(vm, impostazioni)
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        vm.tornaInPrimoPiano()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Registra le rate scadute anche se l'app torna in primo piano in un giorno successivo.
+        vm.alRitornoInPrimoPiano()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations) vm.vaInSecondoPiano()
     }
 
     private fun applicaBarreDiSistema(scuro: Boolean) {
@@ -45,19 +74,20 @@ class MainActivity : ComponentActivity() {
             ) { scuro },
         )
     }
-
-    override fun onResume() {
-        super.onResume()
-        // Registra le rate scadute anche se l'app torna in primo piano in un giorno successivo.
-        vm.alRitornoInPrimoPiano()
-    }
 }
 
 @Composable
 private fun AppRoot(vm: MonitoraggioViewModel, impostazioni: ImpostazioniTema) {
+    val sbloccata by vm.sbloccata.collectAsState()
+    // Conserva la navigazione mentre al suo posto c'è la schermata di blocco.
+    val stato = rememberSaveableStateHolder()
     MonitoraggioTheme(impostazioni) {
         Surface(Modifier.fillMaxSize()) {
-            AppNavigazione(vm)
+            if (sbloccata) {
+                stato.SaveableStateProvider("app") { AppNavigazione(vm) }
+            } else {
+                SchermataBlocco(onSbloccato = vm::sblocca)
+            }
         }
     }
 }

@@ -2,6 +2,9 @@ package com.drsprojects.monitoraggiocreditidebiti.ui
 
 import android.app.Application
 import android.net.Uri
+import android.os.SystemClock
+import com.drsprojects.monitoraggiocreditidebiti.sicurezza.Blocco
+import com.drsprojects.monitoraggiocreditidebiti.sicurezza.PreferenzeBlocco
 import com.drsprojects.monitoraggiocreditidebiti.notifiche.ImpostazioniNotifiche
 import com.drsprojects.monitoraggiocreditidebiti.notifiche.PreferenzeNotifiche
 import com.drsprojects.monitoraggiocreditidebiti.notifiche.PromemoriaWorker
@@ -45,6 +48,35 @@ class MonitoraggioViewModel(application: Application) : AndroidViewModel(applica
     fun alRitornoInPrimoPiano() {
         _oggi.value = LocalDate.now()
         viewModelScope.launch { repo.sincronizzaScadenze() }
+    }
+
+    private val preferenzeBlocco = PreferenzeBlocco(application)
+    private val _bloccoAttivo = MutableStateFlow(preferenzeBlocco.attivo)
+    val bloccoAttivo: StateFlow<Boolean> = _bloccoAttivo.asStateFlow()
+    private val _sbloccata = MutableStateFlow(!preferenzeBlocco.attivo)
+    val sbloccata: StateFlow<Boolean> = _sbloccata.asStateFlow()
+    private var uscita: Long? = null
+
+    fun impostaBlocco(attivo: Boolean) {
+        preferenzeBlocco.attivo = attivo
+        _bloccoAttivo.value = attivo
+        _sbloccata.value = true
+    }
+
+    fun sblocca() {
+        _sbloccata.value = true
+    }
+
+    fun vaInSecondoPiano() {
+        // Se è già bloccata non serve ricordare l'uscita.
+        if (_sbloccata.value) uscita = SystemClock.elapsedRealtime()
+    }
+
+    fun tornaInPrimoPiano() {
+        if (Blocco.deveBloccare(_bloccoAttivo.value, uscita, SystemClock.elapsedRealtime())) {
+            _sbloccata.value = false
+        }
+        uscita = null
     }
 
     private val preferenzeNotifiche = PreferenzeNotifiche(application)
