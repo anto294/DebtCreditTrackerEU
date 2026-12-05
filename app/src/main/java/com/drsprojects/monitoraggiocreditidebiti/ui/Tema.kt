@@ -51,6 +51,15 @@ enum class PaletteColore(
     /** Colori di sistema (Android 12+). Sotto quella versione usa la palette Verde. */
     DINAMICO("Dinamico", 0xFF00675B, 0xFFA3F3E4, 0xFF00201C, 0xFF88D6C9, 0xFF005047, 0xFFA3F3E4, 0xFF003731, dinamico = true);
 
+    /** Colore d'accento (terziario) usato insieme al principale, per i gradienti. */
+    private fun accento(): Long = when (this) {
+        VERDE -> 0xFF3B6FB6
+        BLU -> 0xFF00897B
+        VIOLA -> 0xFFC2185B
+        ARANCIO -> 0xFF2E7D32
+        DINAMICO -> 0xFF3B6FB6
+    }
+
     /** Colore con cui mostrare la palette nel selettore. */
     fun coloreAnteprima(): Color = Color(primaryChiaro)
 
@@ -69,6 +78,8 @@ enum class PaletteColore(
                 onPrimary = Color(suPrimaryScuro),
                 primaryContainer = Color(contenitoreScuro),
                 onPrimaryContainer = Color(suContenitoreScuro),
+                tertiary = Color(accento()),
+                onTertiary = Color(0xFFFFFFFF),
                 background = SfondoScuro,
                 surface = SfondoScuro,
                 surfaceContainer = SuperficieScuro,
@@ -79,6 +90,8 @@ enum class PaletteColore(
                 onPrimary = Color(0xFFFFFFFF),
                 primaryContainer = Color(contenitoreChiaro),
                 onPrimaryContainer = Color(suContenitoreChiaro),
+                tertiary = Color(accento()),
+                onTertiary = Color(0xFFFFFFFF),
                 background = SfondoChiaro,
                 surface = SfondoChiaro,
                 surfaceContainer = SuperficieChiara,

@@ -1,35 +1,42 @@
 package com.drsprojects.monitoraggiocreditidebiti.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Tab
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.unit.dp
 import com.drsprojects.monitoraggiocreditidebiti.data.Pagamento
 import com.drsprojects.monitoraggiocreditidebiti.data.Posizione
@@ -61,7 +68,7 @@ fun ListaScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Monitoraggio Crediti Debiti") },
+                title = { Text("Monitoraggio", style = MaterialTheme.typography.titleLarge) },
                 actions = {
                     IconButton(onClick = onImpostazioni) {
                         Icon(Icons.Default.Settings, contentDescription = "Impostazioni")
@@ -70,63 +77,180 @@ fun ListaScreen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = onNuova) {
-                Icon(Icons.Default.Add, contentDescription = "Nuova posizione")
-            }
+            ExtendedFloatingActionButton(
+                onClick = onNuova,
+                icon = { Icon(Icons.Default.Add, contentDescription = null) },
+                text = { Text("Nuova") },
+            )
         },
     ) { padding ->
-        Column(Modifier.padding(padding).fillMaxSize()) {
-            PrimaryTabRow(selectedTabIndex = tipo.ordinal) {
-                TipoPosizione.entries.forEach { t ->
-                    Tab(
-                        selected = t == tipo,
-                        onClick = { onCambiaTipo(t) },
-                        text = { Text(if (t == TipoPosizione.DEBITO) "Debiti" else "Crediti") },
-                    )
-                }
+        LazyColumn(
+            modifier = Modifier.padding(padding),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            item {
+                SelettoreTipo(tipo = tipo, onCambiaTipo = onCambiaTipo)
             }
-
-            Card(
-                Modifier.fillMaxWidth().padding(16.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                ),
-            ) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(
-                        if (tipo == TipoPosizione.DEBITO) "Debiti residui" else "Crediti residui",
-                        style = MaterialTheme.typography.titleSmall,
-                    )
-                    Text(Formato.euro(residuoTotale), style = MaterialTheme.typography.headlineMedium)
-                    Text(
-                        "Rate mensili: ${Formato.euro(rateMensili)}",
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                    if (scadute > 0) {
-                        Text(
-                            "Rate scadute: $scadute",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.error,
-                        )
-                    }
-                }
+            item {
+                RiepilogoHero(
+                    tipo = tipo,
+                    residuo = residuoTotale,
+                    rateMensili = rateMensili,
+                    scadute = scadute,
+                    posizioniAperte = aperte.size,
+                )
             }
-
             if (voci.isEmpty()) {
-                Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
-                    Text(
-                        "Nessuna posizione. Premi + per aggiungerne una.",
-                        style = MaterialTheme.typography.bodyLarge,
+                item { NessunaPosizione(tipo) }
+            }
+            items(voci, key = { it.id }) { p ->
+                PosizioneCard(p, riepiloghi.getValue(p), onClick = { onApri(p.id) })
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SelettoreTipo(tipo: TipoPosizione, onCambiaTipo: (TipoPosizione) -> Unit) {
+    val opzioni = TipoPosizione.entries
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        opzioni.forEachIndexed { indice, t ->
+            SegmentedButton(
+                selected = t == tipo,
+                onClick = { onCambiaTipo(t) },
+                shape = SegmentedButtonDefaults.itemShape(indice, opzioni.size),
+                label = { Text(if (t == TipoPosizione.DEBITO) "Debiti" else "Crediti") },
+            )
+        }
+    }
+}
+
+@Composable
+private fun RiepilogoHero(
+    tipo: TipoPosizione,
+    residuo: Double,
+    rateMensili: Double,
+    scadute: Int,
+    posizioniAperte: Int,
+) {
+    val colori = MaterialTheme.colorScheme
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.large)
+            .background(Brush.linearGradient(listOf(colori.primary, colori.tertiary)))
+            .padding(20.dp),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(
+                if (tipo == TipoPosizione.DEBITO) "Debiti residui" else "Crediti residui",
+                style = MaterialTheme.typography.labelLarge,
+                color = colori.onPrimary.copy(alpha = 0.85f),
+            )
+            Text(
+                Formato.euro(residuo),
+                style = MaterialTheme.typography.displaySmall,
+                color = colori.onPrimary,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Pillola(
+                    icona = Icons.Default.DateRange,
+                    testo = "${Formato.euro(rateMensili)} al mese",
+                )
+                Pillola(
+                    icona = Icons.Default.Warning,
+                    testo = if (scadute > 0) "$scadute scadute" else "$posizioniAperte aperte",
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun Pillola(icona: androidx.compose.ui.graphics.vector.ImageVector, testo: String) {
+    val colori = MaterialTheme.colorScheme
+    Surface(
+        color = colori.onPrimary.copy(alpha = 0.18f),
+        shape = CircleShape,
+    ) {
+        Row(
+            Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Icon(icona, contentDescription = null, tint = colori.onPrimary, modifier = Modifier.size(16.dp))
+            Text(testo, style = MaterialTheme.typography.labelLarge, color = colori.onPrimary)
+        }
+    }
+}
+
+@Composable
+private fun PosizioneCard(p: Posizione, r: RiepilogoPosizione, onClick: () -> Unit) {
+    Card(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.primaryContainer),
+                ) {
+                    Icon(
+                        p.categoria.icona(),
+                        contentDescription = p.categoria.etichetta,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                 }
-            } else {
-                LazyColumn(
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    items(voci, key = { it.id }) { p ->
-                        PosizioneCard(p, riepiloghi.getValue(p), onClick = { onApri(p.id) })
+                Column(Modifier.weight(1f)) {
+                    Text(p.nome, style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "${p.categoria.etichetta} · ${p.controparte}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(
+                        Formato.euro(r.residuo),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    Text(
+                        "rata ${Formato.euro(r.rataMensile)}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            LinearProgressIndicator(
+                progress = { if (r.totale == 0) 0f else r.pagate.toFloat() / r.totale },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(
+                    "${r.pagate} di ${r.totale} rate pagate",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                if (r.rateScadute > 0) {
+                    Text(
+                        "${r.rateScadute} scadute",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                } else {
+                    r.prossimaRata?.let {
+                        Text(
+                            "prossima ${Formato.data(it.scadenza)}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
             }
@@ -135,40 +259,25 @@ fun ListaScreen(
 }
 
 @Composable
-private fun PosizioneCard(p: Posizione, r: RiepilogoPosizione, onClick: () -> Unit) {
-    Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(p.categoria.icona(), contentDescription = p.categoria.etichetta, modifier = Modifier.size(24.dp))
-                Text(p.nome, style = MaterialTheme.typography.titleMedium)
-            }
+private fun NessunaPosizione(tipo: TipoPosizione) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+    ) {
+        Column(
+            Modifier.fillMaxWidth().padding(32.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             Text(
-                "${p.categoria.etichetta} · ${p.controparte}",
-                style = MaterialTheme.typography.bodySmall,
+                if (tipo == TipoPosizione.DEBITO) "Nessun debito registrato" else "Nessun credito registrato",
+                style = MaterialTheme.typography.titleMedium,
             )
             Text(
-                "Residuo ${Formato.euro(r.residuo)} · Rata ${Formato.euro(r.rataMensile)}",
+                "Premi Nuova per aggiungerne uno.",
                 style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            LinearProgressIndicator(
-                progress = { if (r.totale == 0) 0f else r.pagate.toFloat() / r.totale },
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Text("${r.pagate} di ${r.totale} rate pagate", style = MaterialTheme.typography.bodySmall)
-            if (r.rateScadute > 0) {
-                Text(
-                    "${r.rateScadute} rate scadute",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                )
-            } else {
-                r.prossimaRata?.let {
-                    Text(
-                        "Prossima scadenza: ${Formato.data(it.scadenza)}",
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
-            }
         }
     }
 }
