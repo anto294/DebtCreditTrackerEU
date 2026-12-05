@@ -24,9 +24,15 @@ android {
 
     buildTypes {
         release {
+            // Solo per provare in locale la build ottimizzata: ./gradlew installRelease -PfirmaDebug
+            // Per pubblicare serve una chiave di firma propria.
+            if (project.hasProperty("firmaDebug")) {
+                signingConfig = signingConfigs.getByName("debug")
+            }
             optimization {
                 enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
+                // Tutta l'app: limitando R8 ai soli pacchetti androidx e kotlin la release
+                // andava in crash all'avvio (IllegalAccessError).
             }
         }
     }
