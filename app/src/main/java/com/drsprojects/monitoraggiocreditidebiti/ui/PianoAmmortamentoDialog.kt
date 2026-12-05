@@ -1,5 +1,8 @@
 package com.drsprojects.monitoraggiocreditidebiti.ui
 
+import androidx.compose.ui.res.stringResource
+import com.drsprojects.monitoraggiocreditidebiti.R
+
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -89,13 +92,13 @@ fun PianoAmmortamentoDialog(posizione: Posizione, onChiudi: () -> Unit) {
             modifier = Modifier.fillMaxSize().testTag("piano-ammortamento"),
             topBar = {
                 TopAppBar(
-                    title = { Text("Piano stimato") },
+                    title = { Text(stringResource(R.string.piano_stimato)) },
                     actions = {
-                        TextButton(onClick = { esporta.launch("piano-ammortamento.csv") }) { Text("CSV") }
+                        TextButton(onClick = { esporta.launch("piano-ammortamento.csv") }) { Text(stringResource(R.string.csv)) }
                     },
                     navigationIcon = {
                         IconButton(onClick = onChiudi) {
-                            Icon(Icons.Default.Close, contentDescription = "Chiudi")
+                            Icon(Icons.Default.Close, contentDescription = stringResource(R.string.chiudi))
                         }
                     },
                 )
@@ -103,13 +106,20 @@ fun PianoAmmortamentoDialog(posizione: Posizione, onChiudi: () -> Unit) {
         ) { padding ->
             Column(Modifier.padding(padding).padding(horizontal = 8.dp)) {
                 Text(
-                    "Importi in euro. Ammortamento alla francese; la rata include le spese per rata.",
+                    stringResource(R.string.piano_nota),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
                 )
                 RigaTabella(
-                    celle = listOf("#", "Scadenza", "Rata", "Capitale", "Interessi", "Residuo"),
+                    celle = listOf(
+                        stringResource(R.string.colonna_numero),
+                        stringResource(R.string.colonna_scadenza),
+                        stringResource(R.string.colonna_rata),
+                        stringResource(R.string.colonna_capitale),
+                        stringResource(R.string.colonna_interessi),
+                        stringResource(R.string.colonna_residuo),
+                    ),
                     modifier = Modifier.background(MaterialTheme.colorScheme.primaryContainer),
                     grassetto = true,
                 )
@@ -134,16 +144,29 @@ fun PianoAmmortamentoDialog(posizione: Posizione, onChiudi: () -> Unit) {
                 }
                 HorizontalDivider()
                 Column(Modifier.fillMaxWidth().padding(12.dp)) {
-                    Text("Totale rate: ${Formato.euro(totaleRate)}", style = MaterialTheme.typography.titleSmall)
                     Text(
-                        "Capitale ${Formato.euro(totaleCapitale)} · Interessi ${Formato.euro(totaleInteressi)}",
+                        stringResource(R.string.totale_rate, Formato.euro(totaleRate)),
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                    Text(
+                        stringResource(
+                            R.string.capitale_interessi,
+                            Formato.euro(totaleCapitale),
+                            Formato.euro(totaleInteressi),
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                     if (totaleSpese > 0) {
-                        Text("Spese sulle rate ${Formato.euro(totaleSpese)}", style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            stringResource(R.string.spese_sulle_rate, Formato.euro(totaleSpese)),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
                     }
                     if (taeg != null) {
-                        Text("TAEG stimato ${Formato.percentuale(taeg)}", style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            stringResource(R.string.taeg_valore, Formato.percentuale(taeg)),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
                     }
                 }
             }

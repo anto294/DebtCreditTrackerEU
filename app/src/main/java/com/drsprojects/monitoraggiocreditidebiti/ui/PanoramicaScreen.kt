@@ -1,5 +1,8 @@
 package com.drsprojects.monitoraggiocreditidebiti.ui
 
+import androidx.compose.ui.res.stringResource
+import com.drsprojects.monitoraggiocreditidebiti.R
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -53,10 +56,10 @@ fun PanoramicaScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Panoramica") },
+                title = { Text(stringResource(R.string.panoramica)) },
                 navigationIcon = {
                     IconButton(onClick = onIndietro) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Indietro")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.indietro))
                     }
                 },
             )
@@ -71,13 +74,13 @@ fun PanoramicaScreen(
             item { Confronto(panoramica) }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Riquadro("Da pagare entro fine mese", panoramica.daPagareNelMese, Modifier.weight(1f))
-                    Riquadro("Da incassare entro fine mese", panoramica.daIncassareNelMese, Modifier.weight(1f))
+                    Riquadro(stringResource(R.string.pagare_nel_mese), panoramica.daPagareNelMese, Modifier.weight(1f))
+                    Riquadro(stringResource(R.string.incassare_nel_mese), panoramica.daIncassareNelMese, Modifier.weight(1f))
                 }
             }
-            item { Text("Prossime scadenze", style = MaterialTheme.typography.titleMedium) }
+            item { Text(stringResource(R.string.prossime_scadenze), style = MaterialTheme.typography.titleMedium) }
             if (panoramica.prossime.isEmpty()) {
-                item { Text("Nessuna rata aperta.") }
+                item { Text(stringResource(R.string.nessuna_aperta)) }
             }
             items(panoramica.prossime, key = { "${it.posizione.id}-${it.rata.numero}" }) { s ->
                 VoceScadenza(s, oggi, onClick = { onApri(s.posizione.id) })
@@ -96,7 +99,7 @@ private fun Saldo(p: Panoramica) {
             .background(Brush.linearGradient(listOf(colori.primary, colori.tertiary)))
             .padding(20.dp),
     ) {
-        Text("Saldo netto (crediti − debiti)", style = MaterialTheme.typography.labelLarge, color = colori.onPrimary)
+        Text(stringResource(R.string.saldo_netto), style = MaterialTheme.typography.labelLarge, color = colori.onPrimary)
         Text(Formato.euro(p.saldo), style = MaterialTheme.typography.displaySmall, color = colori.onPrimary)
     }
 }
@@ -110,8 +113,8 @@ private fun Confronto(p: Panoramica) {
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Barra("Debiti", p.debitiResidui, (p.debitiResidui / massimo).toFloat(), MaterialTheme.colorScheme.error)
-            Barra("Crediti", p.creditiResidui, (p.creditiResidui / massimo).toFloat(), MaterialTheme.colorScheme.primary)
+            Barra(stringResource(R.string.debiti), p.debitiResidui, (p.debitiResidui / massimo).toFloat(), MaterialTheme.colorScheme.error)
+            Barra(stringResource(R.string.crediti), p.creditiResidui, (p.creditiResidui / massimo).toFloat(), MaterialTheme.colorScheme.primary)
         }
     }
 }
@@ -169,7 +172,10 @@ private fun VoceScadenza(s: Scadenza, oggi: LocalDate, onClick: () -> Unit) {
             Column(Modifier.weight(1f)) {
                 Text(s.posizione.nome, style = MaterialTheme.typography.titleSmall)
                 Text(
-                    "${if (debito) "Da pagare" else "Da incassare"} il ${Formato.data(s.rata.scadenza)}",
+                    stringResource(
+                        if (debito) R.string.da_pagare_il else R.string.da_incassare_il,
+                        Formato.data(s.rata.scadenza),
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                 )
             }

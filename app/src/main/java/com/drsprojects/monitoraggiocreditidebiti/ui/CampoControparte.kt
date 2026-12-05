@@ -1,5 +1,8 @@
 package com.drsprojects.monitoraggiocreditidebiti.ui
 
+import androidx.compose.ui.res.stringResource
+import com.drsprojects.monitoraggiocreditidebiti.R
+
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -45,7 +48,7 @@ fun CampoControparte(
                 aperto = true
             },
             label = { Text(label) },
-            placeholder = { Text("Es. Intesa Sanpaolo, o un nome") },
+            placeholder = { Text(stringResource(R.string.esempio_controparte)) },
             singleLine = true,
             trailingIcon = {
                 if (suggerimenti.isNotEmpty()) {

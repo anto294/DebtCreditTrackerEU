@@ -35,11 +35,12 @@ object Notifiche {
         creaCanale(context)
         val p = avviso.posizione
         val debito = p.tipo == TipoPosizione.DEBITO
-        val quando = when {
-            avviso.giorniMancanti == 0 -> "scade oggi"
-            avviso.giorniMancanti == 1 -> "scade domani"
-            avviso.giorniMancanti > 1 -> "scade tra ${avviso.giorniMancanti} giorni"
-            else -> "è scaduta il ${Formato.data(avviso.rata.scadenza)}"
+        val numero = avviso.rata.numero
+        val giorni = avviso.giorniMancanti
+        val testo = when {
+            giorni == 0 -> context.getString(R.string.scade_oggi, numero)
+            giorni > 0 -> context.resources.getQuantityString(R.plurals.scade_tra, giorni, giorni, numero)
+            else -> context.getString(R.string.scaduta_il, numero, Formato.data(avviso.rata.scadenza))
         }
         val id = identificativo(p.id, avviso.rata.numero)
         val apri = PendingIntent.getActivity(
@@ -59,12 +60,12 @@ object Notifiche {
         val notifica = NotificationCompat.Builder(context, CANALE)
             .setSmallIcon(R.drawable.ic_notifica)
             .setContentTitle("${p.nome}: ${Formato.euro(avviso.rata.importo)}")
-            .setContentText("La rata ${avviso.rata.numero} $quando.")
+            .setContentText(testo)
             .setContentIntent(apri)
             // Sulla schermata di blocco non compaiono nomi né importi.
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setAutoCancel(true)
-            .addAction(0, if (debito) "Segna pagata" else "Segna incassata", salda)
+            .addAction(0, context.getString(if (debito) R.string.segna_pagata else R.string.segna_incassata), salda)
             .build()
         NotificationManagerCompat.from(context).notify(id, notifica)
     }
@@ -72,7 +73,11 @@ object Notifiche {
     private fun creaCanale(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             context.getSystemService(NotificationManager::class.java).createNotificationChannel(
-                NotificationChannel(CANALE, "Scadenze delle rate", NotificationManager.IMPORTANCE_DEFAULT),
+                NotificationChannel(
+                    CANALE,
+                    context.getString(R.string.canale_scadenze),
+                    NotificationManager.IMPORTANCE_DEFAULT,
+                ),
             )
         }
     }

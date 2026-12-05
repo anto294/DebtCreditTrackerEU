@@ -1,5 +1,8 @@
 package com.drsprojects.monitoraggiocreditidebiti.ui
 
+import androidx.compose.ui.res.stringResource
+import com.drsprojects.monitoraggiocreditidebiti.R
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -83,19 +86,19 @@ fun DettaglioScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(p?.nome ?: "Dettaglio") },
+                title = { Text(p?.nome ?: stringResource(R.string.dettaglio)) },
                 navigationIcon = {
                     IconButton(onClick = onIndietro) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Indietro")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.indietro))
                     }
                 },
                 actions = {
                     if (p != null) {
                         IconButton(onClick = { onModifica(p) }) {
-                            Icon(Icons.Default.Edit, contentDescription = "Modifica")
+                            Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.modifica))
                         }
                         IconButton(onClick = { confermaElimina = true }) {
-                            Icon(Icons.Default.Delete, contentDescription = "Elimina")
+                            Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.elimina))
                         }
                     }
                 },
@@ -128,21 +131,21 @@ fun DettaglioScreen(
                             onClick = { mostraPagate = false },
                             shape = SegmentedButtonDefaults.itemShape(0, 2),
                             modifier = Modifier.testTag("vista-aperte"),
-                            label = { Text("${parole.daPagare} (${aperte.size})") },
+                            label = { Text(stringResource(parole.daPagare, aperte.size)) },
                         )
                         SegmentedButton(
                             selected = mostraPagate,
                             onClick = { mostraPagate = true },
                             shape = SegmentedButtonDefaults.itemShape(1, 2),
                             modifier = Modifier.testTag("vista-pagate"),
-                            label = { Text("${parole.pagate} (${pagate.size})") },
+                            label = { Text(stringResource(parole.pagate, pagate.size)) },
                         )
                     }
                 }
 
                 if (mostraPagate) {
                     if (pagate.isEmpty()) {
-                        item { Vuoto("Ancora nessuna rata registrata.") }
+                        item { Vuoto(stringResource(R.string.nessuna_registrata)) }
                     }
                     items(pagate.asReversed(), key = { it.numero }) { rata ->
                         RigaPagata(
@@ -154,7 +157,7 @@ fun DettaglioScreen(
                     }
                 } else {
                     if (aperte.isEmpty()) {
-                        item { Vuoto("Tutto saldato.") }
+                        item { Vuoto(stringResource(R.string.tutto_saldato)) }
                     }
                     items(aperte, key = { it.numero }) { rata ->
                         RigaAperta(
@@ -196,16 +199,16 @@ fun DettaglioScreen(
     if (confermaElimina && p != null) {
         AlertDialog(
             onDismissRequest = { confermaElimina = false },
-            title = { Text("Eliminare \"${p.nome}\"?") },
-            text = { Text("Verranno eliminati anche i pagamenti registrati. Operazione non reversibile.") },
+            title = { Text(stringResource(R.string.eliminare_titolo, p.nome)) },
+            text = { Text(stringResource(R.string.eliminare_testo)) },
             confirmButton = {
                 TextButton(onClick = {
                     confermaElimina = false
                     vm.elimina(p, onIndietro)
-                }) { Text("Elimina") }
+                }) { Text(stringResource(R.string.elimina)) }
             },
             dismissButton = {
-                TextButton(onClick = { confermaElimina = false }) { Text("Annulla") }
+                TextButton(onClick = { confermaElimina = false }) { Text(stringResource(R.string.annulla)) }
             },
         )
     }
@@ -214,10 +217,10 @@ fun DettaglioScreen(
 /** Testi diversi per debiti (si paga) e crediti (si incassa). */
 private class Parole(tipo: TipoPosizione) {
     private val debito = tipo == TipoPosizione.DEBITO
-    val daPagare = if (debito) "Da pagare" else "Da incassare"
-    val pagate = if (debito) "Pagate" else "Incassate"
-    val pagataIl = if (debito) "Pagata il" else "Incassata il"
-    val azione = if (debito) "Paga" else "Incassa"
+    val daPagare = if (debito) R.string.da_pagare else R.string.da_incassare
+    val pagate = if (debito) R.string.pagate else R.string.incassate
+    val pagataIl = if (debito) R.string.pagata_il else R.string.incassata_il
+    val azione = if (debito) R.string.paga else R.string.incassa
 }
 
 /** Pannello colorato con anello di avanzamento e residuo. */
@@ -249,10 +252,10 @@ private fun Avanzamento(p: Posizione, r: RiepilogoPosizione) {
             )
         }
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text("Residuo", style = MaterialTheme.typography.labelLarge, color = colori.onPrimary)
+            Text(stringResource(R.string.residuo), style = MaterialTheme.typography.labelLarge, color = colori.onPrimary)
             Text(Formato.euro(r.residuo), style = MaterialTheme.typography.headlineMedium, color = colori.onPrimary)
             Text(
-                "${r.pagate} di ${r.totale} rate · ${p.controparte}",
+                stringResource(R.string.rate_controparte, r.pagate, r.totale, p.controparte),
                 style = MaterialTheme.typography.bodyMedium,
                 color = colori.onPrimary,
             )
@@ -273,37 +276,44 @@ private fun DatiPosizione(p: Posizione, r: RiepilogoPosizione, onInfo: () -> Uni
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text("Dati", style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.dati), style = MaterialTheme.typography.titleSmall)
                     if (!espanso) {
                         Text(
-                            "Rata ${Formato.euro(r.rataMensile)} · TAN ${Formato.numeroInput(p.tassoAnnuo)} %",
+                            stringResource(
+                                R.string.sintesi_dati,
+                                Formato.euro(r.rataMensile),
+                                Formato.numeroInput(p.tassoAnnuo),
+                            ),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
                 IconButton(onClick = onInfo, modifier = Modifier.testTag("info-piano")) {
-                    Icon(Icons.Default.Info, contentDescription = "Piano di ammortamento stimato")
+                    Icon(Icons.Default.Info, contentDescription = stringResource(R.string.info_piano))
                 }
                 Icon(
                     if (espanso) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
-                    contentDescription = if (espanso) "Chiudi i dati" else "Mostra i dati",
+                    contentDescription = stringResource(if (espanso) R.string.chiudi_dati else R.string.mostra_dati),
                 )
             }
             if (!espanso) return@Column
-            Riga("Categoria", p.categoria.etichetta)
-            Riga("Capitale", Formato.euro(p.capitale))
-            Riga("TAN", "${Formato.numeroInput(p.tassoAnnuo)} %")
-            Riga("Durata", "${p.durataMesi} mesi")
-            Riga("Data erogazione", Formato.data(p.dataInizio))
-            Riga("Rata mensile", Formato.euro(r.rataMensile))
-            Riga("Interessi totali", Formato.euro(r.interessiTotali))
-            p.dataPrimaRata?.let { Riga("Prima rata", Formato.data(it)) }
-            if (p.speseIniziali > 0) Riga("Spese iniziali", Formato.euro(p.speseIniziali))
-            if (p.speseRata > 0) Riga("Spese per rata", Formato.euro(p.speseRata))
+            Riga(stringResource(R.string.categoria), stringResource(p.categoria.testo))
+            Riga(stringResource(R.string.capitale), Formato.euro(p.capitale))
+            Riga(stringResource(R.string.tan), stringResource(R.string.percentuale, Formato.numeroInput(p.tassoAnnuo)))
+            Riga(stringResource(R.string.durata), stringResource(R.string.numero_mesi, p.durataMesi))
+            Riga(stringResource(R.string.data_erogazione), Formato.data(p.dataInizio))
+            Riga(stringResource(R.string.rata_mensile), Formato.euro(r.rataMensile))
+            Riga(stringResource(R.string.interessi_totali), Formato.euro(r.interessiTotali))
+            p.dataPrimaRata?.let { Riga(stringResource(R.string.prima_rata), Formato.data(it)) }
+            if (p.speseIniziali > 0) Riga(stringResource(R.string.spese_iniziali), Formato.euro(p.speseIniziali))
+            if (p.speseRata > 0) Riga(stringResource(R.string.spese_rata), Formato.euro(p.speseRata))
             val taeg = remember(p) { Ammortamento.taeg(p) }
-            if (taeg != null) Riga("TAEG stimato", Formato.percentuale(taeg))
-            Riga("Registrazione automatica", if (p.pagamentoAutomatico) "Sì" else "No")
+            if (taeg != null) Riga(stringResource(R.string.taeg), Formato.percentuale(taeg))
+            Riga(
+                stringResource(R.string.registrazione_automatica),
+                stringResource(if (p.pagamentoAutomatico) R.string.si else R.string.no),
+            )
             if (p.note.isNotBlank()) {
                 Text(p.note, style = MaterialTheme.typography.bodySmall)
             }
@@ -344,9 +354,9 @@ private fun RigaPagata(rata: Rata, pagamento: Pagamento, parole: Parole, onApri:
                 Icon(Icons.Default.Check, contentDescription = null, tint = colori.onPrimary)
             }
             Column(Modifier.weight(1f)) {
-                Text("Rata ${rata.numero}", style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.rata_numero, rata.numero), style = MaterialTheme.typography.titleSmall)
                 Text(
-                    "${parole.pagataIl} ${Formato.data(pagamento.dataPagamento)}",
+                    stringResource(parole.pagataIl, Formato.data(pagamento.dataPagamento)),
                     style = MaterialTheme.typography.bodySmall,
                     color = colori.onSurfaceVariant,
                 )
@@ -393,27 +403,35 @@ private fun RigaAperta(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                val stato = when {
-                    scaduta -> " · scaduta"
-                    prossima -> " · prossima"
-                    else -> ""
+                val titolo = when {
+                    scaduta -> R.string.rata_scaduta
+                    prossima -> R.string.rata_prossima
+                    else -> R.string.rata_numero
                 }
-                Text("Rata ${rata.numero}$stato", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(titolo, rata.numero), style = MaterialTheme.typography.labelLarge)
                 Text(Formato.euro(rata.importo), style = MaterialTheme.typography.titleLarge)
-                Text("Scadenza ${Formato.data(rata.scadenza)}", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.scadenza_il, Formato.data(rata.scadenza)), style = MaterialTheme.typography.bodySmall)
                 Text(
-                    "Capitale ${Formato.euro(rata.quotaCapitale)} · Interessi ${Formato.euro(rata.quotaInteressi)}",
+                    stringResource(
+                        R.string.capitale_interessi,
+                        Formato.euro(rata.quotaCapitale),
+                        Formato.euro(rata.quotaInteressi),
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                 )
                 if (acconto != null) {
                     Text(
-                        "Acconto ${Formato.euro(acconto.importo)} il ${Formato.data(acconto.dataPagamento)}",
+                        stringResource(
+                            R.string.acconto,
+                            Formato.euro(acconto.importo),
+                            Formato.data(acconto.dataPagamento),
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
             }
             FilledTonalButton(onClick = onPaga, modifier = Modifier.testTag("check-${rata.numero}")) {
-                Text(parole.azione)
+                Text(stringResource(parole.azione))
             }
         }
     }
@@ -447,18 +465,18 @@ internal fun RegistraPagamentoDialog(
 
     AlertDialog(
         onDismissRequest = onChiudi,
-        title = { Text("Rata ${rata.numero} · scadenza ${Formato.data(rata.scadenza)}") },
+        title = { Text(stringResource(R.string.titolo_pagamento, rata.numero, Formato.data(rata.scadenza))) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = importo,
                     onValueChange = { importo = it },
-                    label = { Text("Importo pagato (€)") },
+                    label = { Text(stringResource(R.string.importo_pagato)) },
                     supportingText = {
                         if (importoNum != null && importoNum > 0 && importoNum < rata.importo) {
-                            Text("Acconto: la rata resta aperta.")
+                            Text(stringResource(R.string.acconto_avviso))
                         } else if (importoNum != null && importoNum > rata.importo) {
-                            Text("L'eccedenza non ricalcola il piano.")
+                            Text(stringResource(R.string.eccedenza_avviso))
                         }
                     },
                     singleLine = true,
@@ -466,7 +484,7 @@ internal fun RegistraPagamentoDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.fillMaxWidth().testTag("importo"),
                 )
-                CampoData(data = data, onData = { data = it }, label = "Data pagamento", tag = "data")
+                CampoData(data = data, onData = { data = it }, label = stringResource(R.string.data_pagamento), tag = "data")
             }
         },
         confirmButton = {
@@ -474,15 +492,15 @@ internal fun RegistraPagamentoDialog(
                 enabled = valido,
                 onClick = { if (importoNum != null) onConferma(importoNum, data) },
                 modifier = Modifier.testTag("conferma"),
-            ) { Text("Conferma") }
+            ) { Text(stringResource(R.string.conferma)) }
         },
         dismissButton = {
             if (pagamento != null) {
                 TextButton(onClick = onRimuovi, modifier = Modifier.testTag("rimuovi")) {
-                    Text("Rimuovi pagamento")
+                    Text(stringResource(R.string.rimuovi_pagamento))
                 }
             } else {
-                TextButton(onClick = onChiudi) { Text("Annulla") }
+                TextButton(onClick = onChiudi) { Text(stringResource(R.string.annulla)) }
             }
         },
     )

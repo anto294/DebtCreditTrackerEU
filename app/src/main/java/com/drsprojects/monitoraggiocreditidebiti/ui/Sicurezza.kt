@@ -1,5 +1,8 @@
 package com.drsprojects.monitoraggiocreditidebiti.ui
 
+import androidx.compose.ui.res.stringResource
+import com.drsprojects.monitoraggiocreditidebiti.R
+
 import android.content.Context
 import android.content.ContextWrapper
 import androidx.compose.foundation.layout.Arrangement
@@ -37,13 +40,14 @@ private tailrec fun Context.activity(): FragmentActivity? = when (this) {
 @Composable
 fun SchermataBlocco(onSbloccato: () -> Unit) {
     val contesto = LocalContext.current
+    val titolo = stringResource(R.string.sblocca_dati)
     val sblocca = {
         val activity = contesto.activity()
         // Se il blocco schermo è stato rimosso dal telefono non si deve restare chiusi fuori.
         if (!Autenticazione.disponibile(contesto)) {
             onSbloccato()
         } else if (activity != null) {
-            Autenticazione.richiedi(activity, "Sblocca i tuoi dati", onSbloccato)
+            Autenticazione.richiedi(activity, titolo, onSbloccato)
         }
     }
     LaunchedEffect(Unit) { sblocca() }
@@ -54,8 +58,8 @@ fun SchermataBlocco(onSbloccato: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
     ) {
         Icon(Icons.Default.Lock, contentDescription = null, modifier = Modifier.size(64.dp))
-        Text("App bloccata", style = MaterialTheme.typography.headlineSmall)
-        Button(onClick = sblocca) { Text("Sblocca") }
+        Text(stringResource(R.string.app_bloccata), style = MaterialTheme.typography.headlineSmall)
+        Button(onClick = sblocca) { Text(stringResource(R.string.sblocca)) }
     }
 }
 
@@ -63,16 +67,15 @@ fun SchermataBlocco(onSbloccato: () -> Unit) {
 fun SezioneBlocco(attivo: Boolean, onCambia: (Boolean) -> Unit) {
     val contesto = LocalContext.current
     val disponibile = remember { Autenticazione.disponibile(contesto) }
+    val titoloConferma = stringResource(R.string.conferma_identita)
 
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text("Blocco dell'app", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.blocco), style = MaterialTheme.typography.titleMedium)
             Text(
-                if (disponibile || attivo) {
-                    "Richiede impronta, volto o PIN del telefono."
-                } else {
-                    "Imposta prima un blocco schermo sul telefono."
-                },
+                stringResource(
+                    if (disponibile || attivo) R.string.blocco_descrizione else R.string.blocco_non_disponibile,
+                ),
                 style = MaterialTheme.typography.bodySmall,
             )
         }
@@ -85,7 +88,7 @@ fun SezioneBlocco(attivo: Boolean, onCambia: (Boolean) -> Unit) {
                 if (!disponibile) {
                     onCambia(false)
                 } else if (activity != null) {
-                    Autenticazione.richiedi(activity, "Conferma la tua identità") { onCambia(nuovo) }
+                    Autenticazione.richiedi(activity, titoloConferma) { onCambia(nuovo) }
                 }
             },
             modifier = Modifier.testTag("blocco"),

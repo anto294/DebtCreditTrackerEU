@@ -1,5 +1,9 @@
 package com.drsprojects.monitoraggiocreditidebiti.ui
 
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.drsprojects.monitoraggiocreditidebiti.R
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -92,7 +96,7 @@ fun ListaScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Monitoraggio", style = MaterialTheme.typography.titleLarge) },
+                title = { Text(stringResource(R.string.titolo_lista), style = MaterialTheme.typography.titleLarge) },
                 actions = {
                     MenuPrincipale(onPanoramica = onPanoramica, onImpostazioni = onImpostazioni)
                 },
@@ -100,7 +104,7 @@ fun ListaScreen(
         },
         floatingActionButton = {
             FloatingActionButton(onClick = onNuova) {
-                Icon(Icons.Default.Add, contentDescription = "Nuova posizione")
+                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.nuova_posizione))
             }
         },
     ) { padding ->
@@ -138,7 +142,7 @@ fun ListaScreen(
             if (delTipo.isEmpty()) {
                 item { NessunaPosizione(tipo) }
             } else if (voci.isEmpty()) {
-                item { Text("Nessun risultato con questi filtri.", Modifier.padding(16.dp)) }
+                item { Text(stringResource(R.string.nessun_risultato), Modifier.padding(16.dp)) }
             }
             items(voci, key = { it.id }) { p ->
                 PosizioneCard(p, riepiloghi.getValue(p), onClick = { onApri(p.id) })
@@ -153,11 +157,11 @@ private fun MenuPrincipale(onPanoramica: () -> Unit, onImpostazioni: () -> Unit)
     var aperto by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { aperto = true }, modifier = Modifier.testTag("menu")) {
-            Icon(Icons.Default.MoreVert, contentDescription = "Menu")
+            Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.menu))
         }
         DropdownMenu(expanded = aperto, onDismissRequest = { aperto = false }) {
             DropdownMenuItem(
-                text = { Text("Panoramica") },
+                text = { Text(stringResource(R.string.panoramica)) },
                 leadingIcon = { Icon(Icons.Default.Info, contentDescription = null) },
                 onClick = {
                     aperto = false
@@ -165,7 +169,7 @@ private fun MenuPrincipale(onPanoramica: () -> Unit, onImpostazioni: () -> Unit)
                 },
             )
             DropdownMenuItem(
-                text = { Text("Impostazioni") },
+                text = { Text(stringResource(R.string.impostazioni)) },
                 leadingIcon = { Icon(Icons.Default.Settings, contentDescription = null) },
                 onClick = {
                     aperto = false
@@ -186,7 +190,7 @@ private fun SelettoreTipo(tipo: TipoPosizione, onCambiaTipo: (TipoPosizione) -> 
                 selected = t == tipo,
                 onClick = { onCambiaTipo(t) },
                 shape = SegmentedButtonDefaults.itemShape(indice, opzioni.size),
-                label = { Text(if (t == TipoPosizione.DEBITO) "Debiti" else "Crediti") },
+                label = { Text(stringResource(if (t == TipoPosizione.DEBITO) R.string.debiti else R.string.crediti)) },
             )
         }
     }
@@ -210,7 +214,7 @@ private fun RiepilogoHero(
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
-                if (tipo == TipoPosizione.DEBITO) "Debiti residui" else "Crediti residui",
+                stringResource(if (tipo == TipoPosizione.DEBITO) R.string.debiti_residui else R.string.crediti_residui),
                 style = MaterialTheme.typography.labelLarge,
                 color = colori.onPrimary.copy(alpha = 0.85f),
             )
@@ -222,7 +226,7 @@ private fun RiepilogoHero(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Pillola(
                     icona = Icons.Default.DateRange,
-                    testo = "${Formato.euro(rateMensili)} al mese",
+                    testo = stringResource(R.string.al_mese, Formato.euro(rateMensili)),
                 )
                 Pillola(
                     icona = Icons.Default.Warning,
@@ -269,14 +273,14 @@ private fun PosizioneCard(p: Posizione, r: RiepilogoPosizione, onClick: () -> Un
                 ) {
                     Icon(
                         p.categoria.icona(),
-                        contentDescription = p.categoria.etichetta,
+                        contentDescription = stringResource(p.categoria.testo),
                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                 }
                 Column(Modifier.weight(1f)) {
                     Text(p.nome, style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "${p.categoria.etichetta} · ${p.controparte}",
+                        "${stringResource(p.categoria.testo)} · ${p.controparte}",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -288,7 +292,7 @@ private fun PosizioneCard(p: Posizione, r: RiepilogoPosizione, onClick: () -> Un
                         color = MaterialTheme.colorScheme.primary,
                     )
                     Text(
-                        "rata ${Formato.euro(r.rataMensile)}",
+                        stringResource(R.string.rata_importo, Formato.euro(r.rataMensile)),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -300,7 +304,7 @@ private fun PosizioneCard(p: Posizione, r: RiepilogoPosizione, onClick: () -> Un
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(
-                    "${r.pagate} di ${r.totale} rate pagate",
+                    stringResource(R.string.rate_pagate, r.pagate, r.totale),
                     style = MaterialTheme.typography.bodySmall,
                 )
                 if (r.rateScadute > 0) {
@@ -312,7 +316,7 @@ private fun PosizioneCard(p: Posizione, r: RiepilogoPosizione, onClick: () -> Un
                 } else {
                     r.prossimaRata?.let {
                         Text(
-                            "prossima ${Formato.data(it.scadenza)}",
+                            stringResource(R.string.prossima_il, Formato.data(it.scadenza)),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -339,7 +343,7 @@ private fun Filtri(
         OutlinedTextField(
             value = testo,
             onValueChange = onTesto,
-            placeholder = { Text("Cerca nome o controparte") },
+            placeholder = { Text(stringResource(R.string.cerca)) },
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
             singleLine = true,
             shape = CircleShape,
@@ -353,7 +357,7 @@ private fun Filtri(
                 FilterChip(
                     selected = mostraChiuse,
                     onClick = { onChiuse(!mostraChiuse) },
-                    label = { Text("Chiuse ($numeroChiuse)") },
+                    label = { Text(stringResource(R.string.chiuse, numeroChiuse)) },
                     modifier = Modifier.testTag("chiuse"),
                 )
             }
@@ -362,7 +366,7 @@ private fun Filtri(
                     FilterChip(
                         selected = categoria == c,
                         onClick = { onCategoria(if (categoria == c) null else c) },
-                        label = { Text(c.etichetta) },
+                        label = { Text(stringResource(c.testo)) },
                     )
                 }
             }
@@ -370,9 +374,11 @@ private fun Filtri(
     }
 }
 
-internal fun testoScadute(n: Int): String = if (n == 1) "1 scaduta" else "$n scadute"
+@Composable
+internal fun testoScadute(n: Int): String = pluralStringResource(R.plurals.scadute, n, n)
 
-internal fun testoAperte(n: Int): String = if (n == 1) "1 aperta" else "$n aperte"
+@Composable
+internal fun testoAperte(n: Int): String = pluralStringResource(R.plurals.aperte, n, n)
 
 @Composable
 private fun NessunaPosizione(tipo: TipoPosizione) {
@@ -386,11 +392,11 @@ private fun NessunaPosizione(tipo: TipoPosizione) {
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
-                if (tipo == TipoPosizione.DEBITO) "Nessun debito registrato" else "Nessun credito registrato",
+                stringResource(if (tipo == TipoPosizione.DEBITO) R.string.nessun_debito else R.string.nessun_credito),
                 style = MaterialTheme.typography.titleMedium,
             )
             Text(
-                "Premi + per aggiungerne uno.",
+                stringResource(R.string.premi_piu),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

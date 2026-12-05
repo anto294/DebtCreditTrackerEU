@@ -1,5 +1,9 @@
 package com.drsprojects.monitoraggiocreditidebiti.ui
 
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.drsprojects.monitoraggiocreditidebiti.R
+
 import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -44,9 +48,9 @@ fun SezioneNotifiche(
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Promemoria delle scadenze", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.promemoria), style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "Una notifica prima della scadenza e il giorno stesso.",
+                    stringResource(R.string.promemoria_descrizione),
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
@@ -72,14 +76,14 @@ fun SezioneNotifiche(
                         selected = impostazioni.preavviso == giorni,
                         onClick = { onCambia(impostazioni.copy(preavviso = giorni)) },
                         shape = SegmentedButtonDefaults.itemShape(indice, scelte.size),
-                        label = { Text(if (giorni == 1) "1 giorno" else "$giorni giorni") },
+                        label = { Text(pluralStringResource(R.plurals.giorni, giorni, giorni)) },
                     )
                 }
             }
         }
         if (negato) {
             Text(
-                "Permesso negato: abilita le notifiche dalle impostazioni di Android.",
+                stringResource(R.string.permesso_negato),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
             )

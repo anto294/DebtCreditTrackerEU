@@ -1,5 +1,8 @@
 package com.drsprojects.monitoraggiocreditidebiti.ui
 
+import androidx.compose.ui.res.stringResource
+import com.drsprojects.monitoraggiocreditidebiti.R
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -55,27 +58,32 @@ fun ModifichePiano(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Modifiche al piano", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.modifiche_piano), style = MaterialTheme.typography.titleSmall)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilledTonalButton(
                     onClick = { cambiaTasso = true },
                     enabled = !riepilogo.chiusa,
                     modifier = Modifier.weight(1f).testTag("cambia-tasso"),
-                ) { Text("Cambia tasso") }
+                ) { Text(stringResource(R.string.cambia_tasso)) }
                 FilledTonalButton(
                     onClick = { versamento = true },
                     enabled = riepilogo.residuo > 0,
                     modifier = Modifier.weight(1f).testTag("versamento-extra"),
-                ) { Text("Versamento extra") }
+                ) { Text(stringResource(R.string.versamento_extra)) }
             }
             p.variazioni.forEach { v ->
-                VoceModifica("Dalla rata ${v.daRata}: TAN ${Formato.numeroInput(v.tasso)} %") {
+                VoceModifica(stringResource(R.string.voce_tasso, v.daRata, Formato.numeroInput(v.tasso))) {
                     onSalva(p.copy(variazioni = p.variazioni - v))
                 }
             }
             p.versamenti.forEach { v ->
                 VoceModifica(
-                    "${Formato.data(v.data)} · ${Formato.euro(v.importo)} · ${v.effetto.etichetta.lowercase()}",
+                    stringResource(
+                        R.string.voce_versamento,
+                        Formato.data(v.data),
+                        Formato.euro(v.importo),
+                        stringResource(v.effetto.testo).lowercase(),
+                    ),
                 ) {
                     onSalva(p.copy(versamenti = p.versamenti - v))
                 }
@@ -114,7 +122,7 @@ private fun VoceModifica(testo: String, onElimina: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(testo, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
         IconButton(onClick = onElimina) {
-            Icon(Icons.Default.Delete, contentDescription = "Elimina modifica")
+            Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.elimina_modifica))
         }
     }
 }
@@ -133,13 +141,13 @@ private fun CambiaTassoDialog(
 
     AlertDialog(
         onDismissRequest = onChiudi,
-        title = { Text("Nuovo tasso") },
+        title = { Text(stringResource(R.string.nuovo_tasso)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = daRata,
                     onValueChange = { daRata = it },
-                    label = { Text("Dalla rata numero") },
+                    label = { Text(stringResource(R.string.dalla_rata)) },
                     isError = daRataNum == null,
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -147,13 +155,13 @@ private fun CambiaTassoDialog(
                 OutlinedTextField(
                     value = tasso,
                     onValueChange = { tasso = it },
-                    label = { Text("TAN annuo (%)") },
+                    label = { Text(stringResource(R.string.tan_annuo)) },
                     isError = tasso.isNotBlank() && tassoNum == null,
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.testTag("nuovo-tan"),
                 )
-                Text("La rata viene ricalcolata sul residuo.", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.ricalcolo), style = MaterialTheme.typography.bodySmall)
             }
         },
         confirmButton = {
@@ -162,9 +170,9 @@ private fun CambiaTassoDialog(
                 onClick = {
                     if (daRataNum != null && tassoNum != null) onConferma(VariazioneTasso(daRataNum, tassoNum))
                 },
-            ) { Text("Conferma") }
+            ) { Text(stringResource(R.string.conferma)) }
         },
-        dismissButton = { TextButton(onClick = onChiudi) { Text("Annulla") } },
+        dismissButton = { TextButton(onClick = onChiudi) { Text(stringResource(R.string.annulla)) } },
     )
 }
 
@@ -185,24 +193,24 @@ private fun VersamentoDialog(
 
     AlertDialog(
         onDismissRequest = onChiudi,
-        title = { Text("Versamento extra") },
+        title = { Text(stringResource(R.string.versamento_extra)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = importo,
                     onValueChange = { importo = it },
-                    label = { Text("Capitale versato (€)") },
-                    supportingText = { Text("Residuo: ${Formato.euro(residuo)}") },
+                    label = { Text(stringResource(R.string.capitale_versato)) },
+                    supportingText = { Text(stringResource(R.string.residuo_valore, Formato.euro(residuo))) },
                     isError = importo.isNotBlank() && importoNum == null,
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.testTag("importo-extra"),
                 )
-                TextButton(onClick = { importo = Formato.importoInput(residuo) }) { Text("Estingui tutto") }
-                CampoData(data = data, onData = { data = it }, label = "Data versamento", tag = "data-extra")
+                TextButton(onClick = { importo = Formato.importoInput(residuo) }) { Text(stringResource(R.string.estingui_tutto)) }
+                CampoData(data = data, onData = { data = it }, label = stringResource(R.string.data_versamento), tag = "data-extra")
                 if (!dataValida) {
                     Text(
-                        "La data deve essere tra l'erogazione e oggi.",
+                        stringResource(R.string.data_versamento_errore),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                     )
@@ -213,19 +221,19 @@ private fun VersamentoDialog(
                             selected = effetto == e,
                             onClick = { effetto = e },
                             shape = SegmentedButtonDefaults.itemShape(indice, EffettoVersamento.entries.size),
-                            label = { Text(e.etichetta) },
+                            label = { Text(stringResource(e.testo)) },
                         )
                     }
                 }
-                Text("Eventuali penali non sono calcolate.", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.penali), style = MaterialTheme.typography.bodySmall)
             }
         },
         confirmButton = {
             TextButton(
                 enabled = importoNum != null && dataValida,
                 onClick = { if (importoNum != null) onConferma(VersamentoExtra(data, importoNum, effetto)) },
-            ) { Text("Conferma") }
+            ) { Text(stringResource(R.string.conferma)) }
         },
-        dismissButton = { TextButton(onClick = onChiudi) { Text("Annulla") } },
+        dismissButton = { TextButton(onClick = onChiudi) { Text(stringResource(R.string.annulla)) } },
     )
 }

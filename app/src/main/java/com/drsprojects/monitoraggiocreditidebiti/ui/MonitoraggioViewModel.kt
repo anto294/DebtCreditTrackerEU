@@ -2,6 +2,8 @@ package com.drsprojects.monitoraggiocreditidebiti.ui
 
 import android.app.Application
 import android.net.Uri
+import androidx.annotation.StringRes
+import com.drsprojects.monitoraggiocreditidebiti.R
 import android.os.SystemClock
 import com.drsprojects.monitoraggiocreditidebiti.sicurezza.Blocco
 import com.drsprojects.monitoraggiocreditidebiti.sicurezza.PreferenzeBlocco
@@ -25,6 +27,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+
+/** Testo tradotto da mostrare, con un eventuale numero. */
+data class Messaggio(@StringRes val testo: Int, val numero: Int = 0)
 
 class MonitoraggioViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -89,9 +94,9 @@ class MonitoraggioViewModel(application: Application) : AndroidViewModel(applica
         PromemoriaWorker.pianifica(getApplication(), nuove.attive)
     }
 
-    private val _messaggio = MutableStateFlow<String?>(null)
+    private val _messaggio = MutableStateFlow<Messaggio?>(null)
     /** Esito dell'ultima operazione di backup. */
-    val messaggio: StateFlow<String?> = _messaggio.asStateFlow()
+    val messaggio: StateFlow<Messaggio?> = _messaggio.asStateFlow()
 
     fun esportaBackup(destinazione: Uri) {
         viewModelScope.launch {
@@ -102,8 +107,8 @@ class MonitoraggioViewModel(application: Application) : AndroidViewModel(applica
                     checkNotNull(resolver.openOutputStream(destinazione, "wt"))
                         .use { it.write(testo.toByteArray()) }
                 }
-                "Backup salvato."
-            }.getOrElse { "Salvataggio non riuscito." }
+                Messaggio(R.string.backup_salvato)
+            }.getOrElse { Messaggio(R.string.backup_fallito) }
         }
     }
 
@@ -114,8 +119,8 @@ class MonitoraggioViewModel(application: Application) : AndroidViewModel(applica
                     val resolver = getApplication<Application>().contentResolver
                     checkNotNull(resolver.openInputStream(origine)).use { it.readBytes().decodeToString() }
                 }
-                "Ripristinate ${repo.importaBackup(testo)} posizioni."
-            }.getOrElse { "Importazione non riuscita: il file non è un backup valido." }
+                Messaggio(R.string.ripristino_riuscito, repo.importaBackup(testo))
+            }.getOrElse { Messaggio(R.string.ripristino_fallito) }
         }
     }
 

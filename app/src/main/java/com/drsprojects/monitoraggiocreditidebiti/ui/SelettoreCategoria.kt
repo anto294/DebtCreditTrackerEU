@@ -1,5 +1,8 @@
 package com.drsprojects.monitoraggiocreditidebiti.ui
 
+import androidx.compose.ui.res.stringResource
+import com.drsprojects.monitoraggiocreditidebiti.R
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -52,17 +55,17 @@ fun SelettoreCategoria(
         ) {
             Icon(categoria.icona(), contentDescription = null)
             Column(Modifier.weight(1f)) {
-                Text("Categoria", style = MaterialTheme.typography.labelSmall)
-                Text(categoria.etichetta, style = MaterialTheme.typography.bodyLarge)
+                Text(stringResource(R.string.categoria), style = MaterialTheme.typography.labelSmall)
+                Text(stringResource(categoria.testo), style = MaterialTheme.typography.bodyLarge)
             }
-            Icon(Icons.Default.ArrowDropDown, contentDescription = "Scegli categoria")
+            Icon(Icons.Default.ArrowDropDown, contentDescription = stringResource(R.string.scegli_categoria))
         }
     }
 
     if (pannelloAperto) {
         ModalBottomSheet(onDismissRequest = { pannelloAperto = false }) {
             Text(
-                "Scegli categoria",
+                stringResource(R.string.scegli_categoria),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
             )
@@ -70,7 +73,9 @@ fun SelettoreCategoria(
                 ListItem(
                     leadingContent = { Icon(c.icona(), contentDescription = null) },
                     trailingContent = {
-                        if (c == categoria) Icon(Icons.Default.Check, contentDescription = "Selezionata")
+                        if (c == categoria) {
+                            Icon(Icons.Default.Check, contentDescription = stringResource(R.string.selezionata))
+                        }
                     },
                     modifier = Modifier
                         .clickable {
@@ -79,7 +84,7 @@ fun SelettoreCategoria(
                         }
                         .testTag("cat-${c.name}"),
                 ) {
-                    Text(c.etichetta)
+                    Text(stringResource(c.testo))
                 }
             }
             Spacer(Modifier.height(24.dp))

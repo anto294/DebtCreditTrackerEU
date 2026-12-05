@@ -93,7 +93,7 @@ class RegistraPagamentoDialogTest {
             )
         }
 
-        rule.onNodeWithText("Rimuovi pagamento").performClick()
+        rule.onNodeWithTag("rimuovi").performClick()
         assertEquals(true, rimosso)
         rule.onNodeWithTag("importo").assertTextContains("410")
         rule.onNodeWithTag("data").assertTextContains("02/04/2025")

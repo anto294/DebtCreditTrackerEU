@@ -1,5 +1,9 @@
 package com.drsprojects.monitoraggiocreditidebiti.ui
 
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import com.drsprojects.monitoraggiocreditidebiti.R
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -64,7 +68,7 @@ fun FormScreen(
     }.collectAsState(initial = null)
 
     if (id != 0L && esistente == null) {
-        Scaffold(topBar = { TopAppBar(title = { Text("Caricamento…") }) }) { padding ->
+        Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.caricamento)) }) }) { padding ->
             Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
             }
@@ -161,12 +165,12 @@ internal fun FormContenuto(
 
     // Il pulsante Salva si attiva solo quando i dati sono completi e validi.
     val mancanti = buildList {
-        if (nome.isBlank()) add("Nome")
-        if (capitaleNum == null) add("Importo")
-        if (tassoNum == null) add("TAN")
-        if (durataMesi == null) add("Durata")
-        if (speseInizialiNum == null || speseRataNum == null) add("Spese")
-        if (!primaValida) add("Data prima rata")
+        if (nome.isBlank()) add(R.string.manca_nome)
+        if (capitaleNum == null) add(R.string.manca_importo)
+        if (tassoNum == null) add(R.string.manca_tan)
+        if (durataMesi == null) add(R.string.manca_durata)
+        if (speseInizialiNum == null || speseRataNum == null) add(R.string.manca_spese)
+        if (!primaValida) add(R.string.manca_prima_rata)
     }
     val valido = mancanti.isEmpty() && bozza != null
 
@@ -175,16 +179,18 @@ internal fun FormContenuto(
             TopAppBar(
                 title = {
                     Text(
-                        when {
-                            esistente != null -> "Modifica"
-                            isDebito -> "Nuovo debito"
-                            else -> "Nuovo credito"
-                        },
+                        stringResource(
+                            when {
+                                esistente != null -> R.string.modifica
+                                isDebito -> R.string.nuovo_debito
+                                else -> R.string.nuovo_credito
+                            },
+                        ),
                     )
                 },
                 navigationIcon = {
                     IconButton(onClick = onIndietro) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Indietro")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.indietro))
                     }
                 },
             )
@@ -199,16 +205,16 @@ internal fun FormContenuto(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(
-                "* campi obbligatori",
+                stringResource(R.string.campi_obbligatori),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
-            Sezione("Dettagli") {
+            Sezione(stringResource(R.string.dettagli)) {
                 OutlinedTextField(
                     value = nome,
                     onValueChange = { nome = it },
-                    label = { Text("Nome (es. Mutuo casa) *") },
+                    label = { Text(stringResource(R.string.campo_nome)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("nome"),
                 )
@@ -216,23 +222,23 @@ internal fun FormContenuto(
                 CampoControparte(
                     valore = controparte,
                     onValoreChange = { controparte = it },
-                    label = if (isDebito) "Banca, finanziaria o persona" else "Debitore (persona o azienda)",
+                    label = stringResource(if (isDebito) R.string.controparte_debito else R.string.controparte_credito),
                     suggerimentiAttivi = isDebito,
                 )
             }
 
-            Sezione("Condizioni economiche") {
+            Sezione(stringResource(R.string.condizioni)) {
                 CampoNumero(
                     valore = capitale,
                     onValore = { capitale = it },
-                    label = if (isDebito) "Importo finanziato (€) *" else "Importo prestato (€) *",
+                    label = stringResource(if (isDebito) R.string.importo_debito else R.string.importo_credito),
                     errore = capitale.isNotBlank() && capitaleNum == null,
                     tag = "capitale",
                 )
                 CampoNumero(
                     valore = tasso,
                     onValore = { tasso = it },
-                    label = "TAN annuo (%) *",
+                    label = stringResource(R.string.campo_tan),
                     errore = tasso.isNotBlank() && tassoNum == null,
                     tag = "tan",
                 )
@@ -244,14 +250,14 @@ internal fun FormContenuto(
                     OutlinedTextField(
                         value = durata,
                         onValueChange = { durata = it },
-                        label = { Text("Durata *") },
+                        label = { Text(stringResource(R.string.campo_durata)) },
                         singleLine = true,
                         isError = durata.isNotBlank() && durataMesi == null,
                         supportingText = {
                             if (durataMesi != null) {
-                                Text("$durataMesi mesi in totale")
+                                Text(stringResource(R.string.mesi_totali, durataMesi))
                             } else if (durata.isNotBlank()) {
-                                Text("Massimo ${Durata.MASSIMO_MESI} mesi (50 anni)")
+                                Text(stringResource(R.string.durata_massima, Durata.MASSIMO_MESI))
                             }
                         },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -264,7 +270,7 @@ internal fun FormContenuto(
                                 onClick = { unita = u },
                                 shape = SegmentedButtonDefaults.itemShape(indice, UnitaDurata.entries.size),
                                 modifier = Modifier.testTag("unita-${u.name}"),
-                                label = { Text(u.etichetta) },
+                                label = { Text(stringResource(u.testo)) },
                             )
                         }
                     }
@@ -272,30 +278,30 @@ internal fun FormContenuto(
                 CampoNumero(
                     valore = speseIniziali,
                     onValore = { speseIniziali = it },
-                    label = "Spese iniziali (€)",
+                    label = stringResource(R.string.campo_spese_iniziali),
                     errore = speseInizialiNum == null,
                     tag = "spese-iniziali",
                 )
                 CampoNumero(
                     valore = speseRata,
                     onValore = { speseRata = it },
-                    label = "Spese per rata (€)",
+                    label = stringResource(R.string.campo_spese_rata),
                     errore = speseRataNum == null,
                     tag = "spese-rata",
                 )
                 AnteprimaRata(bozza, onInfo = { mostraPiano = true })
             }
 
-            Sezione("Date e note") {
+            Sezione(stringResource(R.string.date_note)) {
                 CampoData(
                     data = data,
                     onData = { dataErogazione = it.toEpochDay() },
-                    label = "Data erogazione *",
+                    label = stringResource(R.string.campo_erogazione),
                     tag = "data-erogazione",
                 )
                 RigaInterruttore(
-                    titolo = "Prima rata in una data diversa",
-                    descrizione = "Altrimenti scade un mese dopo l'erogazione.",
+                    titolo = stringResource(R.string.prima_diversa),
+                    descrizione = stringResource(R.string.prima_diversa_descrizione),
                     attivo = primaDiversa,
                     onCambia = { primaDiversa = it },
                     tag = "prima-diversa",
@@ -304,12 +310,12 @@ internal fun FormContenuto(
                     CampoData(
                         data = prima,
                         onData = { dataPrima = it.toEpochDay() },
-                        label = "Data prima rata *",
+                        label = stringResource(R.string.campo_prima_rata),
                         tag = "data-prima-rata",
                     )
                     if (!primaValida) {
                         Text(
-                            "La prima rata deve seguire l'erogazione.",
+                            stringResource(R.string.prima_rata_errore),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error,
                         )
@@ -321,13 +327,12 @@ internal fun FormContenuto(
                     0
                 }
                 if (pregresse > 0) {
-                    val verbo = if (isDebito) "pagat" else "incassat"
                     Text(
-                        if (pregresse == 1) {
-                            "1 rata già scaduta sarà segnata come ${verbo}a."
-                        } else {
-                            "$pregresse rate già scadute saranno segnate come ${verbo}e."
-                        },
+                        pluralStringResource(
+                            if (isDebito) R.plurals.pregresse_pagate else R.plurals.pregresse_incassate,
+                            pregresse,
+                            pregresse,
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.primary,
                     )
@@ -335,16 +340,16 @@ internal fun FormContenuto(
                 OutlinedTextField(
                     value = note,
                     onValueChange = { note = it },
-                    label = { Text("Note") },
+                    label = { Text(stringResource(R.string.note)) },
                     minLines = 2,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
 
-            Sezione("Automazione") {
+            Sezione(stringResource(R.string.automazione)) {
                 RigaInterruttore(
-                    titolo = "Registra rate automaticamente",
-                    descrizione = "Alla scadenza, ogni rata viene segnata come pagata.",
+                    titolo = stringResource(R.string.registra_automaticamente),
+                    descrizione = stringResource(R.string.registra_automaticamente_descrizione),
                     attivo = automatico,
                     onCambia = { automatico = it },
                     tag = "automatico",
@@ -353,7 +358,7 @@ internal fun FormContenuto(
 
             if (mancanti.isNotEmpty()) {
                 Text(
-                    "Da completare: ${mancanti.joinToString(", ")}",
+                    stringResource(R.string.da_completare, mancanti.map { stringResource(it) }.joinToString(", ")),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.error,
                 )
@@ -368,7 +373,7 @@ internal fun FormContenuto(
                 enabled = valido && !salvataggioInCorso,
                 modifier = Modifier.fillMaxWidth().testTag("salva"),
             ) {
-                Text("Salva")
+                Text(stringResource(R.string.salva))
             }
         }
     }
@@ -447,36 +452,36 @@ private fun AnteprimaRata(bozza: Posizione?, onInfo: () -> Unit) {
             if (piano.isNotEmpty()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        "Rata mensile stimata: ${Formato.euro(piano.first().importo)}",
+                        stringResource(R.string.rata_stimata, Formato.euro(piano.first().importo)),
                         style = MaterialTheme.typography.titleSmall,
                         color = colore,
                         modifier = Modifier.weight(1f),
                     )
                     IconButton(onClick = onInfo, modifier = Modifier.testTag("info-piano")) {
-                        Icon(Icons.Default.Info, contentDescription = "Piano di ammortamento stimato", tint = colore)
+                        Icon(Icons.Default.Info, contentDescription = stringResource(R.string.info_piano), tint = colore)
                     }
                 }
                 Text(
-                    "Totale rate: ${Formato.euro(piano.sumOf { it.importo })}",
+                    stringResource(R.string.totale_rate, Formato.euro(piano.sumOf { it.importo })),
                     style = MaterialTheme.typography.bodyMedium,
                     color = colore,
                 )
                 if (taeg != null) {
                     Text(
-                        "TAEG stimato: ${Formato.percentuale(taeg)}",
+                        stringResource(R.string.taeg_valore, Formato.percentuale(taeg)),
                         style = MaterialTheme.typography.bodyMedium,
                         color = colore,
                     )
                 }
             } else {
                 Text(
-                    "Compila importo, TAN e durata per vedere la rata.",
+                    stringResource(R.string.compila),
                     style = MaterialTheme.typography.bodyMedium,
                     color = colore,
                 )
             }
             Text(
-                "Ammortamento alla francese (rata costante). Il TAEG considera solo le spese indicate.",
+                stringResource(R.string.nota_calcolo),
                 style = MaterialTheme.typography.bodySmall,
                 color = colore,
             )

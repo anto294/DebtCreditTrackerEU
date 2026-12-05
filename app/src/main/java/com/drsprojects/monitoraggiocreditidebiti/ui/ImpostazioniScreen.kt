@@ -1,5 +1,8 @@
 package com.drsprojects.monitoraggiocreditidebiti.ui
 
+import androidx.compose.ui.res.stringResource
+import com.drsprojects.monitoraggiocreditidebiti.R
+
 import android.os.Build
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -49,10 +52,10 @@ fun ImpostazioniScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Impostazioni") },
+                title = { Text(stringResource(R.string.impostazioni)) },
                 navigationIcon = {
                     IconButton(onClick = onIndietro) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Indietro")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.indietro))
                     }
                 },
             )
@@ -62,20 +65,20 @@ fun ImpostazioniScreen(
             Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text("Modalità", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.modalita), style = MaterialTheme.typography.titleMedium)
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                 ModalitaTema.entries.forEachIndexed { indice, m ->
                     SegmentedButton(
                         selected = impostazioni.modalita == m,
                         onClick = { onModalita(m) },
                         shape = SegmentedButtonDefaults.itemShape(indice, ModalitaTema.entries.size),
-                        label = { Text(m.etichetta) },
+                        label = { Text(stringResource(m.testo)) },
                         modifier = Modifier.testTag("modalita-${m.name}"),
                     )
                 }
             }
 
-            Text("Colore", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.colore), style = MaterialTheme.typography.titleMedium)
             Row(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceEvenly,
@@ -139,9 +142,9 @@ private fun ColorePalette(
                 ),
         ) {
             if (selezionata) {
-                Icon(Icons.Default.Check, contentDescription = "Selezionata", tint = androidx.compose.ui.graphics.Color.White)
+                Icon(Icons.Default.Check, contentDescription = stringResource(R.string.selezionata), tint = androidx.compose.ui.graphics.Color.White)
             }
         }
-        Text(palette.etichetta, style = MaterialTheme.typography.bodySmall)
+        Text(stringResource(palette.testo), style = MaterialTheme.typography.bodySmall)
     }
 }

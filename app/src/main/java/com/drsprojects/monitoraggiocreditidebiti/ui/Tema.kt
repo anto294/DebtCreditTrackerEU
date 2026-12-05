@@ -16,10 +16,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
-enum class ModalitaTema(val etichetta: String) {
-    SISTEMA("Sistema"),
-    CHIARO("Chiaro"),
-    SCURO("Scuro");
+enum class ModalitaTema {
+    SISTEMA,
+    CHIARO,
+    SCURO;
 
     /** Vero se il tema da usare è quello scuro, dato lo stato del sistema. */
     fun scuro(sistemaScuro: Boolean): Boolean = when (this) {
@@ -34,7 +34,6 @@ enum class ModalitaTema(val etichetta: String) {
  * I valori sono Long esadecimali ARGB, es. 0xFF00675B.
  */
 enum class PaletteColore(
-    val etichetta: String,
     private val primaryChiaro: Long,
     private val contenitoreChiaro: Long,
     private val suContenitoreChiaro: Long,
@@ -44,12 +43,12 @@ enum class PaletteColore(
     private val suPrimaryScuro: Long,
     val dinamico: Boolean = false,
 ) {
-    VERDE("Verde", 0xFF00675B, 0xFFA3F3E4, 0xFF00201C, 0xFF88D6C9, 0xFF005047, 0xFFA3F3E4, 0xFF003731),
-    BLU("Blu", 0xFF1F5FAD, 0xFFD3E3FF, 0xFF001C3B, 0xFFA8C8FF, 0xFF00468A, 0xFFD3E3FF, 0xFF00315F),
-    VIOLA("Viola", 0xFF6750A4, 0xFFEADDFF, 0xFF21005D, 0xFFD0BCFF, 0xFF4F378B, 0xFFEADDFF, 0xFF381E72),
-    ARANCIO("Arancio", 0xFF9A4B00, 0xFFFFDBC7, 0xFF331200, 0xFFFFB68A, 0xFF733700, 0xFFFFDBC7, 0xFF552000),
+    VERDE(0xFF00675B, 0xFFA3F3E4, 0xFF00201C, 0xFF88D6C9, 0xFF005047, 0xFFA3F3E4, 0xFF003731),
+    BLU(0xFF1F5FAD, 0xFFD3E3FF, 0xFF001C3B, 0xFFA8C8FF, 0xFF00468A, 0xFFD3E3FF, 0xFF00315F),
+    VIOLA(0xFF6750A4, 0xFFEADDFF, 0xFF21005D, 0xFFD0BCFF, 0xFF4F378B, 0xFFEADDFF, 0xFF381E72),
+    ARANCIO(0xFF9A4B00, 0xFFFFDBC7, 0xFF331200, 0xFFFFB68A, 0xFF733700, 0xFFFFDBC7, 0xFF552000),
     /** Colori di sistema (Android 12+). Sotto quella versione usa la palette Verde. */
-    DINAMICO("Dinamico", 0xFF00675B, 0xFFA3F3E4, 0xFF00201C, 0xFF88D6C9, 0xFF005047, 0xFFA3F3E4, 0xFF003731, dinamico = true);
+    DINAMICO(0xFF00675B, 0xFFA3F3E4, 0xFF00201C, 0xFF88D6C9, 0xFF005047, 0xFFA3F3E4, 0xFF003731, dinamico = true);
 
     /** Colore d'accento (terziario) usato insieme al principale, per i gradienti. */
     private fun accento(): Long = when (this) {

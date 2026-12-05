@@ -1,9 +1,6 @@
 package com.drsprojects.monitoraggiocreditidebiti.domain
 
-enum class UnitaDurata(val etichetta: String) {
-    MESI("Mesi"),
-    ANNI("Anni"),
-}
+enum class UnitaDurata { MESI, ANNI }
 
 /** Conversione tra la durata digitata (valore + unità) e i mesi memorizzati. */
 object Durata {

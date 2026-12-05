@@ -1,5 +1,8 @@
 package com.drsprojects.monitoraggiocreditidebiti.ui
 
+import androidx.compose.ui.res.stringResource
+import com.drsprojects.monitoraggiocreditidebiti.R
+
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -24,7 +27,7 @@ import java.time.LocalDate
 /** Esportazione e ripristino di tutti i dati in un file scelto dall'utente. */
 @Composable
 fun SezioneBackup(
-    messaggio: String?,
+    messaggio: Messaggio?,
     onEsporta: (Uri) -> Unit,
     onImporta: (Uri) -> Unit,
 ) {
@@ -35,23 +38,23 @@ fun SezioneBackup(
     val apri = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { daImportare = it }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Backup dei dati", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.backup), style = MaterialTheme.typography.titleMedium)
         Text(
-            "Il file contiene i tuoi dati in chiaro: conservalo in un posto sicuro.",
+            stringResource(R.string.backup_avviso),
             style = MaterialTheme.typography.bodySmall,
         )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilledTonalButton(
                 onClick = { salva.launch("backup-rate-${LocalDate.now()}.json") },
                 modifier = Modifier.weight(1f),
-            ) { Text("Esporta") }
+            ) { Text(stringResource(R.string.esporta)) }
             FilledTonalButton(
                 onClick = { apri.launch(arrayOf("application/json", "application/octet-stream", "text/plain")) },
                 modifier = Modifier.weight(1f),
-            ) { Text("Importa") }
+            ) { Text(stringResource(R.string.importa)) }
         }
         if (messaggio != null) {
-            Text(messaggio, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+            Text(stringResource(messaggio.testo, messaggio.numero), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
         }
     }
 
@@ -59,15 +62,15 @@ fun SezioneBackup(
     if (origine != null) {
         AlertDialog(
             onDismissRequest = { daImportare = null },
-            title = { Text("Ripristinare il backup?") },
-            text = { Text("Tutti i dati presenti nell'app saranno sostituiti da quelli del file.") },
+            title = { Text(stringResource(R.string.ripristinare_titolo)) },
+            text = { Text(stringResource(R.string.ripristinare_testo)) },
             confirmButton = {
                 TextButton(onClick = {
                     daImportare = null
                     onImporta(origine)
-                }) { Text("Sostituisci") }
+                }) { Text(stringResource(R.string.sostituisci)) }
             },
-            dismissButton = { TextButton(onClick = { daImportare = null }) { Text("Annulla") } },
+            dismissButton = { TextButton(onClick = { daImportare = null }) { Text(stringResource(R.string.annulla)) } },
         )
     }
 }

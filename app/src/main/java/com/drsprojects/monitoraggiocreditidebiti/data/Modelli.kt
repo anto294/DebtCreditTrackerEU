@@ -11,19 +11,10 @@ import java.time.LocalDate
 /** DEBITO = finanziamento che devo restituire, CREDITO = denaro che mi devono restituire. */
 enum class TipoPosizione { DEBITO, CREDITO }
 
-enum class CategoriaPosizione(val etichetta: String) {
-    MUTUO("Mutuo"),
-    PRESTITO_PERSONALE("Prestito personale"),
-    ACQUISTO_RATEALE("Acquisto a rate"),
-    PRESTITO_FAMILIARE("Prestito a familiari"),
-    ALTRO("Altro"),
-}
+enum class CategoriaPosizione { MUTUO, PRESTITO_PERSONALE, ACQUISTO_RATEALE, PRESTITO_FAMILIARE, ALTRO }
 
 /** Cosa succede al piano dopo un versamento extra. */
-enum class EffettoVersamento(val etichetta: String) {
-    RIDUCI_DURATA("Riduci durata"),
-    RIDUCI_RATA("Riduci rata"),
-}
+enum class EffettoVersamento { RIDUCI_DURATA, RIDUCI_RATA }
 
 /** Nuovo TAN valido a partire da una certa rata (tasso variabile o misto). */
 data class VariazioneTasso(val daRata: Int, val tasso: Double)
