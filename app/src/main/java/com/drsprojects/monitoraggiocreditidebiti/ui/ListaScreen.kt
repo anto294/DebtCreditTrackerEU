@@ -186,7 +186,7 @@ private fun RiepilogoHero(
                 )
                 Pillola(
                     icona = Icons.Default.Warning,
-                    testo = if (scadute > 0) "$scadute scadute" else "$posizioniAperte aperte",
+                    testo = if (scadute > 0) testoScadute(scadute) else testoAperte(posizioniAperte),
                 )
             }
         }
@@ -265,7 +265,7 @@ private fun PosizioneCard(p: Posizione, r: RiepilogoPosizione, onClick: () -> Un
                 )
                 if (r.rateScadute > 0) {
                     Text(
-                        "${r.rateScadute} scadute",
+                        testoScadute(r.rateScadute),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                     )
@@ -282,6 +282,10 @@ private fun PosizioneCard(p: Posizione, r: RiepilogoPosizione, onClick: () -> Un
         }
     }
 }
+
+internal fun testoScadute(n: Int): String = if (n == 1) "1 scaduta" else "$n scadute"
+
+internal fun testoAperte(n: Int): String = if (n == 1) "1 aperta" else "$n aperte"
 
 @Composable
 private fun NessunaPosizione(tipo: TipoPosizione) {
