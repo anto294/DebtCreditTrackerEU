@@ -13,7 +13,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.LocalDate
 
-/** Test del database Room e del repository su database in-memory. */
+/** Room database and repository tests against an in-memory database. */
 @RunWith(AndroidJUnit4::class)
 class RepositoryDatabaseTest {
 
@@ -21,7 +21,7 @@ class RepositoryDatabaseTest {
     private lateinit var repo: LedgerRepository
 
     @Before
-    fun crea() {
+    fun newDatabase() {
         db = Room.inMemoryDatabaseBuilder(
             ApplicationProvider.getApplicationContext(),
             AppDatabase::class.java,
@@ -30,14 +30,14 @@ class RepositoryDatabaseTest {
     }
 
     @After
-    fun chiudi() {
+    fun close() {
         db.close()
     }
 
-    private fun posizione(automatico: Boolean, startDate: LocalDate = LocalDate.of(2025, 1, 1)) = Position(
+    private fun position(automatico: Boolean, startDate: LocalDate = LocalDate.of(2025, 1, 1)) = Position(
         type = PositionType.DEBT,
-        name = "Prestito",
-        counterparty = "Banca",
+        name = "Loan",
+        counterparty = "Bank",
         principal = 1200.0,
         annualRate = 0.0,
         termMonths = 12,
@@ -46,18 +46,18 @@ class RepositoryDatabaseTest {
     )
 
     @Test
-    fun salvaEOsservaLaPosizione() = runBlocking {
-        val id = db.dao().save(posizione(automatico = false))
-        val letta = db.dao().observePosition(id).first()
-        assertEquals("Prestito", letta?.name)
-        assertEquals(LocalDate.of(2025, 1, 1), letta?.startDate)
-        assertEquals(false, letta?.autoPay)
+    fun saveAndObservePosition() = runBlocking {
+        val id = db.dao().save(position(automatico = false))
+        val loaded = db.dao().observePosition(id).first()
+        assertEquals("Loan", loaded?.name)
+        assertEquals(LocalDate.of(2025, 1, 1), loaded?.startDate)
+        assertEquals(false, loaded?.autoPay)
     }
 
     @Test
-    fun automaticoRegistraLeRateScaduteUnaSolaVolta() = runBlocking {
-        repo.save(posizione(automatico = true), today = LocalDate.of(2025, 4, 15))
-        // Scadenze 1 feb, 1 mar, 1 apr -> 3 pagamenti automatici.
+    fun autoRecordsDueInstallmentsOnlyOnce() = runBlocking {
+        repo.save(position(automatico = true), today = LocalDate.of(2025, 4, 15))
+        // Due dates 1 Feb, 1 Mar, 1 Apr -> 3 automatic payments.
         val payments = db.dao().paymentsOnce()
         assertEquals(listOf(1, 2, 3), payments.map { it.installmentNumber }.sorted())
 
@@ -67,29 +67,29 @@ class RepositoryDatabaseTest {
     }
 
     @Test
-    fun nuovaPosizioneConDataPassataHaLeRateScadutePagate() = runBlocking {
-        repo.save(posizione(automatico = false), today = LocalDate.of(2025, 4, 15))
+    fun newPositionWithPastDateHasOverdueInstallmentsPaid() = runBlocking {
+        repo.save(position(automatico = false), today = LocalDate.of(2025, 4, 15))
         assertEquals(listOf(1, 2, 3), db.dao().paymentsOnce().map { it.installmentNumber }.sorted())
     }
 
     @Test
-    fun sincronizzazioneRispettaIlPagamentoManuale() = runBlocking {
-        val id = db.dao().save(posizione(automatico = true))
-        // Rata 1 pagata a mano con importo e data diversi.
+    fun syncRespectsManualPayment() = runBlocking {
+        val id = db.dao().save(position(automatico = true))
+        // Installment 1 paid manually with a different amount and date.
         repo.recordPayment(id, 1, amount = 90.0, date = LocalDate.of(2025, 1, 20))
 
-        // Al 5 marzo sono scadute la rata 1 (già manuale) e la rata 2 (automatica).
+        // By March 5, installment 1 (already manual) and installment 2 (automatic) are due.
         repo.syncDueDates(LocalDate.of(2025, 3, 5))
 
-        val rata1 = db.dao().paymentsOnce().single { it.installmentNumber == 1 }
-        assertEquals(90.0, rata1.amount, 1e-9)
-        assertEquals(LocalDate.of(2025, 1, 20), rata1.paidOn)
-        assertEquals(2, db.dao().paymentsOnce().size) // rata 1 manuale + rata 2 automatica
+        val firstPayment = db.dao().paymentsOnce().single { it.installmentNumber == 1 }
+        assertEquals(90.0, firstPayment.amount, 1e-9)
+        assertEquals(LocalDate.of(2025, 1, 20), firstPayment.paidOn)
+        assertEquals(2, db.dao().paymentsOnce().size) // installment 1 manual + installment 2 automatic
     }
 
     @Test
-    fun registrazioneManualeSostituisceLaRataEsistente() = runBlocking {
-        val id = db.dao().save(posizione(automatico = false))
+    fun manualEntryReplacesExistingInstallment() = runBlocking {
+        val id = db.dao().save(position(automatico = false))
         repo.recordPayment(id, 1, amount = 100.0, date = LocalDate.of(2025, 1, 31))
         repo.recordPayment(id, 1, amount = 120.0, date = LocalDate.of(2025, 2, 1))
 
@@ -99,8 +99,8 @@ class RepositoryDatabaseTest {
     }
 
     @Test
-    fun annullaPagamentoRimuoveSoloQuellaRata() = runBlocking {
-        val id = db.dao().save(posizione(automatico = false))
+    fun cancellingPaymentRemovesOnlyThatInstallment() = runBlocking {
+        val id = db.dao().save(position(automatico = false))
         repo.recordPayment(id, 1, 100.0, LocalDate.of(2025, 1, 31))
         repo.recordPayment(id, 2, 100.0, LocalDate.of(2025, 2, 28))
 
@@ -110,8 +110,8 @@ class RepositoryDatabaseTest {
     }
 
     @Test
-    fun unaRataAnnullataNonTornaPagataAllaSincronizzazione() = runBlocking {
-        repo.save(posizione(automatico = true), today = LocalDate.of(2025, 4, 15))
+    fun voidedInstallmentStaysUnpaidOnSync() = runBlocking {
+        repo.save(position(automatico = true), today = LocalDate.of(2025, 4, 15))
         val id = db.dao().positionsOnce().single().id
 
         repo.voidPayment(id, 2)
@@ -121,9 +121,9 @@ class RepositoryDatabaseTest {
     }
 
     @Test
-    fun modificareIlCapitaleAggiornaIPagamentiAutomatici() = runBlocking {
+    fun changingPrincipalUpdatesAutomaticPayments() = runBlocking {
         val today = LocalDate.of(2025, 4, 15)
-        repo.save(posizione(automatico = true), today = today)
+        repo.save(position(automatico = true), today = today)
         val p = db.dao().positionsOnce().single()
 
         repo.save(p.copy(principal = 2400.0), today = today)
@@ -134,15 +134,15 @@ class RepositoryDatabaseTest {
     }
 
     @Test
-    fun unImportoInferioreAllaRataEUnAcconto() = runBlocking {
-        val id = db.dao().save(posizione(automatico = false))
+    fun amountBelowInstallmentIsPartialPayment() = runBlocking {
+        val id = db.dao().save(position(automatico = false))
         repo.recordPayment(id, 1, 1.0, LocalDate.of(2025, 2, 1))
         assertTrue(repo.payments.first().single().partial)
     }
 
     @Test
-    fun eliminaPosizioneRimuoveAncheIPagamenti() = runBlocking {
-        repo.save(posizione(automatico = true), today = LocalDate.of(2025, 4, 15))
+    fun deletingPositionAlsoDeletesPayments() = runBlocking {
+        repo.save(position(automatico = true), today = LocalDate.of(2025, 4, 15))
         val p = db.dao().positionsOnce().single()
 
         repo.archive(p)

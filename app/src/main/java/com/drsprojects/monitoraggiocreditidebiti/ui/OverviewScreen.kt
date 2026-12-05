@@ -55,10 +55,10 @@ fun OverviewScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.panoramica)) },
+                title = { Text(stringResource(R.string.overview)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.indietro))
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
             )
@@ -73,13 +73,13 @@ fun OverviewScreen(
             item { Comparison(overview) }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Tile(stringResource(R.string.pagare_nel_mese), overview.toPayThisMonth, Modifier.weight(1f))
-                    Tile(stringResource(R.string.incassare_nel_mese), overview.toReceiveThisMonth, Modifier.weight(1f))
+                    Tile(stringResource(R.string.due_this_month), overview.toPayThisMonth, Modifier.weight(1f))
+                    Tile(stringResource(R.string.collect_this_month), overview.toReceiveThisMonth, Modifier.weight(1f))
                 }
             }
-            item { Text(stringResource(R.string.prossime_scadenze), style = MaterialTheme.typography.titleMedium) }
+            item { Text(stringResource(R.string.upcoming_due_dates), style = MaterialTheme.typography.titleMedium) }
             if (overview.upcoming.isEmpty()) {
-                item { Text(stringResource(R.string.nessuna_aperta)) }
+                item { Text(stringResource(R.string.no_open_installments)) }
             }
             items(overview.upcoming, key = { "${it.position.id}-${it.installment.number}" }) { item ->
                 DueRow(item, today, onClick = { onOpen(item.position.id) })
@@ -98,7 +98,7 @@ private fun NetBalance(overview: Overview) {
             .background(Brush.linearGradient(listOf(colors.primary, colors.tertiary)))
             .padding(20.dp),
     ) {
-        Text(stringResource(R.string.saldo_netto), style = MaterialTheme.typography.labelLarge, color = colors.onPrimary)
+        Text(stringResource(R.string.net_balance), style = MaterialTheme.typography.labelLarge, color = colors.onPrimary)
         Text(Format.money(overview.netBalance), style = MaterialTheme.typography.displaySmall, color = colors.onPrimary)
     }
 }
@@ -113,13 +113,13 @@ private fun Comparison(overview: Overview) {
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Bar(
-                stringResource(R.string.debiti),
+                stringResource(R.string.debts),
                 overview.outstandingDebts,
                 (overview.outstandingDebts / max).toFloat(),
                 MaterialTheme.colorScheme.error,
             )
             Bar(
-                stringResource(R.string.crediti),
+                stringResource(R.string.credits),
                 overview.outstandingCredits,
                 (overview.outstandingCredits / max).toFloat(),
                 MaterialTheme.colorScheme.primary,
@@ -170,7 +170,7 @@ private fun DueRow(item: DueItem, today: LocalDate, onClick: () -> Unit) {
             Column(Modifier.weight(1f)) {
                 Text(item.position.name, style = MaterialTheme.typography.titleSmall)
                 Text(
-                    stringResource(if (debt) R.string.da_pagare_il else R.string.da_incassare_il, Format.date(item.installment.dueDate)),
+                    stringResource(if (debt) R.string.to_pay_on else R.string.to_receive_on, Format.date(item.installment.dueDate)),
                     style = MaterialTheme.typography.bodySmall,
                 )
             }

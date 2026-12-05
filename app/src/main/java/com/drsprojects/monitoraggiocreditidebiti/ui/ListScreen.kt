@@ -94,13 +94,13 @@ fun ListScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.titolo_lista), style = MaterialTheme.typography.titleLarge) },
+                title = { Text(stringResource(R.string.list_title), style = MaterialTheme.typography.titleLarge) },
                 actions = { MainMenu(onOverview, onArchive, onSettings) },
             )
         },
         floatingActionButton = {
             FloatingActionButton(onClick = onNew) {
-                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.nuova_posizione))
+                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.new_position))
             }
         },
     ) { padding ->
@@ -136,7 +136,7 @@ fun ListScreen(
             if (ofType.isEmpty()) {
                 item { EmptyList(type) }
             } else if (visible.isEmpty()) {
-                item { Text(stringResource(R.string.nessun_risultato), Modifier.padding(16.dp)) }
+                item { Text(stringResource(R.string.no_results), Modifier.padding(16.dp)) }
             }
             items(visible, key = { it.id }) { position ->
                 PositionCard(position, summaries.getValue(position), onClick = { onOpen(position.id) })
@@ -159,7 +159,7 @@ private fun MainMenu(onOverview: () -> Unit, onArchive: () -> Unit, onSettings: 
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             DropdownMenuItem(
-                text = { Text(stringResource(R.string.panoramica)) },
+                text = { Text(stringResource(R.string.overview)) },
                 leadingIcon = { Icon(Icons.Default.Info, contentDescription = null) },
                 onClick = { choose(onOverview) },
             )
@@ -169,7 +169,7 @@ private fun MainMenu(onOverview: () -> Unit, onArchive: () -> Unit, onSettings: 
                 onClick = { choose(onArchive) },
             )
             DropdownMenuItem(
-                text = { Text(stringResource(R.string.impostazioni)) },
+                text = { Text(stringResource(R.string.settings)) },
                 leadingIcon = { Icon(Icons.Default.Settings, contentDescription = null) },
                 onClick = { choose(onSettings) },
             )
@@ -186,7 +186,7 @@ private fun TypeSelector(type: PositionType, onTypeChange: (PositionType) -> Uni
                 selected = option == type,
                 onClick = { onTypeChange(option) },
                 shape = SegmentedButtonDefaults.itemShape(index, PositionType.entries.size),
-                label = { Text(stringResource(if (option == PositionType.DEBT) R.string.debiti else R.string.crediti)) },
+                label = { Text(stringResource(if (option == PositionType.DEBT) R.string.debts else R.string.credits)) },
             )
         }
     }
@@ -203,7 +203,7 @@ private fun SummaryPanel(type: PositionType, balance: Double, monthly: Double, o
             .padding(20.dp),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            val title = if (type == PositionType.DEBT) R.string.debiti_residui else R.string.crediti_residui
+            val title = if (type == PositionType.DEBT) R.string.outstanding_debts else R.string.outstanding_credits
             Text(
                 stringResource(title),
                 style = MaterialTheme.typography.labelLarge,
@@ -211,10 +211,10 @@ private fun SummaryPanel(type: PositionType, balance: Double, monthly: Double, o
             )
             Text(Format.money(balance), style = MaterialTheme.typography.displaySmall, color = colors.onPrimary)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Pill(Icons.Default.DateRange, stringResource(R.string.al_mese, Format.money(monthly)))
+                Pill(Icons.Default.DateRange, stringResource(R.string.per_month, Format.money(monthly)))
                 Pill(
                     Icons.Default.Warning,
-                    if (overdue > 0) overdueLabel(overdue) else pluralStringResource(R.plurals.aperte, openCount, openCount),
+                    if (overdue > 0) overdueLabel(overdue) else pluralStringResource(R.plurals.open, openCount, openCount),
                 )
             }
         }
@@ -267,7 +267,7 @@ private fun PositionCard(position: Position, summary: PositionSummary, onClick: 
                 Column(horizontalAlignment = Alignment.End) {
                     Text(Format.money(summary.balance), style = MaterialTheme.typography.titleMedium, color = colors.primary)
                     Text(
-                        stringResource(R.string.rata_importo, Format.money(summary.currentInstallment)),
+                        stringResource(R.string.installment_amount, Format.money(summary.currentInstallment)),
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.onSurfaceVariant,
                     )
@@ -279,7 +279,7 @@ private fun PositionCard(position: Position, summary: PositionSummary, onClick: 
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(
-                    stringResource(R.string.rate_pagate, summary.paidCount, summary.totalCount),
+                    stringResource(R.string.installments_paid, summary.paidCount, summary.totalCount),
                     style = MaterialTheme.typography.bodySmall,
                 )
                 if (summary.overdueCount > 0) {
@@ -287,7 +287,7 @@ private fun PositionCard(position: Position, summary: PositionSummary, onClick: 
                 } else {
                     summary.nextInstallment?.let {
                         Text(
-                            stringResource(R.string.prossima_il, Format.date(it.dueDate)),
+                            stringResource(R.string.next_due_on, Format.date(it.dueDate)),
                             style = MaterialTheme.typography.bodySmall,
                             color = colors.onSurfaceVariant,
                         )
@@ -314,7 +314,7 @@ private fun Filters(
         OutlinedTextField(
             value = query,
             onValueChange = onQueryChange,
-            placeholder = { Text(stringResource(R.string.cerca)) },
+            placeholder = { Text(stringResource(R.string.search)) },
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
             singleLine = true,
             shape = CircleShape,
@@ -325,7 +325,7 @@ private fun Filters(
                 FilterChip(
                     selected = showClosed,
                     onClick = { onShowClosedChange(!showClosed) },
-                    label = { Text(stringResource(R.string.chiuse, closedCount)) },
+                    label = { Text(stringResource(R.string.closed, closedCount)) },
                     modifier = Modifier.testTag("closed"),
                 )
             }
@@ -343,7 +343,7 @@ private fun Filters(
 }
 
 @Composable
-private fun overdueLabel(count: Int): String = pluralStringResource(R.plurals.scadute, count, count)
+private fun overdueLabel(count: Int): String = pluralStringResource(R.plurals.overdue, count, count)
 
 @Composable
 private fun EmptyList(type: PositionType) {
@@ -357,11 +357,11 @@ private fun EmptyList(type: PositionType) {
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
-                stringResource(if (type == PositionType.DEBT) R.string.nessun_debito else R.string.nessun_credito),
+                stringResource(if (type == PositionType.DEBT) R.string.no_debts else R.string.no_credits),
                 style = MaterialTheme.typography.titleMedium,
             )
             Text(
-                stringResource(R.string.premi_piu),
+                stringResource(R.string.tap_plus),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

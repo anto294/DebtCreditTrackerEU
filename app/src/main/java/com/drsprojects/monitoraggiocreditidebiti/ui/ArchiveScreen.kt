@@ -60,7 +60,7 @@ fun ArchiveScreen(
                 title = { Text(stringResource(R.string.archive)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.indietro))
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
             )
@@ -102,7 +102,7 @@ fun ArchiveScreen(
                                 onClick = { toDelete = position },
                                 modifier = Modifier.testTag("delete-${position.id}"),
                             ) {
-                                Text(stringResource(R.string.elimina), color = MaterialTheme.colorScheme.error)
+                                Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
                             }
                             FilledTonalButton(
                                 onClick = { onRestore(position) },

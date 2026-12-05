@@ -66,7 +66,7 @@ fun DateField(
                     open = false
                 }) { Text(stringResource(R.string.ok)) }
             },
-            dismissButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.annulla)) } },
+            dismissButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.cancel)) } },
         ) {
             DatePicker(state = state)
         }

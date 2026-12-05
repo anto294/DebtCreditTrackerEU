@@ -34,16 +34,16 @@ fun BackupSection(message: UiMessage?, onExport: (Uri) -> Unit, onImport: (Uri) 
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.backup), style = MaterialTheme.typography.titleMedium)
-        Text(stringResource(R.string.backup_avviso), style = MaterialTheme.typography.bodySmall)
+        Text(stringResource(R.string.backup_warning), style = MaterialTheme.typography.bodySmall)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilledTonalButton(
                 onClick = { create.launch("payments-backup-${LocalDate.now()}.json") },
                 modifier = Modifier.weight(1f),
-            ) { Text(stringResource(R.string.esporta)) }
+            ) { Text(stringResource(R.string.export_data)) }
             FilledTonalButton(
                 onClick = { pick.launch(arrayOf("application/json", "application/octet-stream", "text/plain")) },
                 modifier = Modifier.weight(1f),
-            ) { Text(stringResource(R.string.importa)) }
+            ) { Text(stringResource(R.string.import_data)) }
         }
         if (message != null) {
             Text(
@@ -58,15 +58,15 @@ fun BackupSection(message: UiMessage?, onExport: (Uri) -> Unit, onImport: (Uri) 
     if (source != null) {
         AlertDialog(
             onDismissRequest = { pendingImport = null },
-            title = { Text(stringResource(R.string.ripristinare_titolo)) },
-            text = { Text(stringResource(R.string.ripristinare_testo)) },
+            title = { Text(stringResource(R.string.restore_title)) },
+            text = { Text(stringResource(R.string.restore_text)) },
             confirmButton = {
                 TextButton(onClick = {
                     pendingImport = null
                     onImport(source)
-                }) { Text(stringResource(R.string.sostituisci)) }
+                }) { Text(stringResource(R.string.replace)) }
             },
-            dismissButton = { TextButton(onClick = { pendingImport = null }) { Text(stringResource(R.string.annulla)) } },
+            dismissButton = { TextButton(onClick = { pendingImport = null }) { Text(stringResource(R.string.cancel)) } },
         )
     }
 }

@@ -8,9 +8,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Verifica che le migrazioni conservino i dati esistenti e impostino i valori di default. */
+/** Verifies migrations preserve existing data and set default values. */
 @RunWith(AndroidJUnit4::class)
-class MigrazioneTest {
+class MigrationTest {
 
     @get:Rule
     val helper = MigrationTestHelper(
@@ -19,7 +19,7 @@ class MigrazioneTest {
     )
 
     @Test
-    fun migrazione1Su2ConservaLePosizioniEImpostaAutomaticoFalso() {
+    fun migration1To2PreservesPositionsAndSetsAutoPayFalse() {
         val nome = "migrazione-1-2.db"
         helper.createDatabase(nome, 1).apply {
             execSQL(
@@ -40,7 +40,7 @@ class MigrazioneTest {
     }
 
     @Test
-    fun migrazione3Su4ConservaIPagamentiComeManualiECompleti() {
+    fun migration3To4KeepsPaymentsManualAndComplete() {
         val nome = "migrazione-3-4.db"
         helper.createDatabase(nome, 3).apply {
             execSQL(
@@ -67,7 +67,7 @@ class MigrazioneTest {
     }
 
     @Test
-    fun migrazione4Su5AggiungeIValoriPredefinitiAllePosizioni() {
+    fun migration4To5AddsDefaultValuesToPositions() {
         val nome = "migrazione-4-5.db"
         helper.createDatabase(nome, 4).apply {
             execSQL(
@@ -91,7 +91,7 @@ class MigrazioneTest {
     }
 
     @Test
-    fun migrazione5Su6LasciaAttiveLePosizioniEsistenti() {
+    fun migration5To6KeepsExistingPositionsActive() {
         val nome = "migrazione-5-6.db"
         helper.createDatabase(nome, 5).apply {
             execSQL(
@@ -111,7 +111,7 @@ class MigrazioneTest {
     }
 
     @Test
-    fun migrazione2Su3ImpostaCategoriaAltroSulleEsistenti() {
+    fun migration2To3SetsCategoryOtherOnExistingRows() {
         val nome = "migrazione-2-3.db"
         helper.createDatabase(nome, 2).apply {
             execSQL(

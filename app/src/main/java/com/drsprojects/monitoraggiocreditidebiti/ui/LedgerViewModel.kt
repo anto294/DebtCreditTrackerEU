@@ -136,8 +136,8 @@ class LedgerViewModel(application: Application) : AndroidViewModel(application) 
                     val resolver = getApplication<Application>().contentResolver
                     checkNotNull(resolver.openOutputStream(destination, "wt")).use { it.write(text.toByteArray()) }
                 }
-                UiMessage(R.string.backup_salvato)
-            }.getOrElse { UiMessage(R.string.backup_fallito) }
+                UiMessage(R.string.backup_saved)
+            }.getOrElse { UiMessage(R.string.backup_failed) }
         }
     }
 
@@ -148,8 +148,8 @@ class LedgerViewModel(application: Application) : AndroidViewModel(application) 
                     val resolver = getApplication<Application>().contentResolver
                     checkNotNull(resolver.openInputStream(source)).use { it.readBytes().decodeToString() }
                 }
-                UiMessage(R.string.ripristino_riuscito, repository.importBackup(text))
-            }.getOrElse { UiMessage(R.string.ripristino_fallito) }
+                UiMessage(R.string.restore_succeeded, repository.importBackup(text))
+            }.getOrElse { UiMessage(R.string.restore_failed) }
         }
     }
 

@@ -6,7 +6,7 @@ import java.util.Locale
 object Csv {
 
     fun schedule(installments: List<Installment>): String = buildString {
-        appendLine("Rata;Scadenza;Importo;Capitale;Interessi;Spese;Residuo;TAN")
+        appendLine("Installment;Due date;Amount;Principal;Interest;Fees;Balance;Nominal rate")
         installments.forEach {
             appendLine(
                 listOf(

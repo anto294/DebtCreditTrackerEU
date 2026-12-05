@@ -17,31 +17,31 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.LocalDate
 
-/** Test delle schermate senza database: ricevono i dati come parametri. */
+/** Screen tests without a database: screens receive data as parameters. */
 @RunWith(AndroidJUnit4::class)
-class SchermateTest {
+class ScreensTest {
 
     @get:Rule
     val rule = createComposeRule()
 
-    private val mutuo = Position(
+    private val mortgage = Position(
         id = 1,
         type = PositionType.DEBT,
-        name = "Mutuo casa",
-        counterparty = "Banca",
+        name = "Home loan",
+        counterparty = "Bank",
         principal = 12_000.0,
         annualRate = 0.0,
         termMonths = 12,
         startDate = LocalDate.of(2025, 1, 1),
     )
 
-    private val auto = mutuo.copy(id = 2, name = "Auto nuova", counterparty = "Finanziaria")
+    private val auto = mortgage.copy(id = 2, name = "New car", counterparty = "Finance company")
 
-    private fun mostraLista(onOpen: (Long) -> Unit = {}, onSettings: () -> Unit = {}) {
+    private fun showList(onOpen: (Long) -> Unit = {}, onSettings: () -> Unit = {}) {
         rule.setContent {
             ListScreen(
                 type = PositionType.DEBT,
-                positions = listOf(mutuo, auto),
+                positions = listOf(mortgage, auto),
                 payments = emptyList(),
                 today = LocalDate.of(2025, 1, 15),
                 onOpen = onOpen,
@@ -55,20 +55,20 @@ class SchermateTest {
     }
 
     @Test
-    fun laRicercaFiltraLeposizioni() {
-        mostraLista()
-        rule.onNodeWithTag("search").performTextInput("auto")
-        rule.onNodeWithText("Auto nuova").assertExists()
-        rule.onNodeWithText("Mutuo casa").assertDoesNotExist()
+    fun searchFiltersPositions() {
+        showList()
+        rule.onNodeWithTag("search").performTextInput("car")
+        rule.onNodeWithText("New car").assertExists()
+        rule.onNodeWithText("Home loan").assertDoesNotExist()
     }
 
     @Test
-    fun dallArchivioSiRipristinaESiEliminaConConferma() {
+    fun archiveRestoreAndDeleteWithConfirmation() {
         var ripristinata = 0L
         var eliminata = 0L
         rule.setContent {
             ArchiveScreen(
-                positions = listOf(mutuo.copy(archived = true), auto),
+                positions = listOf(mortgage.copy(archived = true), auto),
                 payments = emptyList(),
                 today = LocalDate.of(2025, 1, 15),
                 onOpen = {},
@@ -77,26 +77,26 @@ class SchermateTest {
                 onBack = {},
             )
         }
-        rule.onNodeWithText("Auto nuova").assertDoesNotExist()
+        rule.onNodeWithText("New car").assertDoesNotExist()
         rule.onNodeWithTag("restore-1").performClick()
         assertEquals(1L, ripristinata)
 
         rule.onNodeWithTag("delete-1").performClick()
-        assertEquals(0L, eliminata) // serve la conferma
+        assertEquals(0L, eliminata) // requires confirmation
         rule.onNodeWithTag("confirm-delete").performClick()
         assertEquals(1L, eliminata)
     }
 
     @Test
-    fun toccandoUnaPosizioneSiApreIlDettaglio() {
+    fun tappingPositionOpensDetail() {
         var aperta = 0L
-        mostraLista(onOpen = { aperta = it })
-        rule.onNodeWithText("Auto nuova").performClick()
+        showList(onOpen = { aperta = it })
+        rule.onNodeWithText("New car").performClick()
         assertEquals(2L, aperta)
     }
 
     @Test
-    fun ilFormAbilitaSalvaSoloConICampiObbligatori() {
+    fun formEnablesSaveOnlyWithRequiredFields() {
         var salvata: Position? = null
         rule.setContent {
             FormContent(
@@ -106,13 +106,13 @@ class SchermateTest {
                 onBack = {},
             )
         }
-        rule.onNodeWithTag("salva").performScrollTo().assertIsNotEnabled()
+        rule.onNodeWithTag("save").performScrollTo().assertIsNotEnabled()
 
-        rule.onNodeWithTag("nome").performScrollTo().performTextInput("Prestito")
-        rule.onNodeWithTag("capitale").performScrollTo().performTextInput("1.500")
+        rule.onNodeWithTag("name").performScrollTo().performTextInput("Loan")
+        rule.onNodeWithTag("principal").performScrollTo().performTextInput("1.500")
         rule.onNodeWithTag("tan").performScrollTo().performTextInput("3,5")
-        rule.onNodeWithTag("durata").performScrollTo().performTextInput("2")
-        rule.onNodeWithTag("salva").performScrollTo().assertIsEnabled().performClick()
+        rule.onNodeWithTag("term").performScrollTo().performTextInput("2")
+        rule.onNodeWithTag("save").performScrollTo().assertIsEnabled().performClick()
 
         assertEquals(1500.0, salvata!!.principal, 1e-9)
         assertEquals(24, salvata!!.termMonths)

@@ -31,15 +31,15 @@ import androidx.compose.ui.window.DialogProperties
 import com.drsprojects.monitoraggiocreditidebiti.R
 
 private val Sections = listOf(
-    R.string.privacy_titolare to R.string.privacy_titolare_dati,
-    R.string.privacy_dati to R.string.privacy_dati_testo,
-    R.string.privacy_dove to R.string.privacy_dove_testo,
-    R.string.privacy_uscita to R.string.privacy_uscita_testo,
-    R.string.privacy_terzi to R.string.privacy_terzi_testo,
-    R.string.privacy_permessi to R.string.privacy_permessi_testo,
-    R.string.privacy_conservazione to R.string.privacy_conservazione_testo,
-    R.string.privacy_diritti to R.string.privacy_diritti_testo,
-    R.string.privacy_calcoli to R.string.privacy_calcoli_testo,
+    R.string.privacy_controller to R.string.privacy_controller_contact,
+    R.string.privacy_data to R.string.privacy_data_text,
+    R.string.privacy_storage to R.string.privacy_storage_text,
+    R.string.privacy_off_device to R.string.privacy_off_device_text,
+    R.string.privacy_third_parties to R.string.privacy_third_parties_text,
+    R.string.privacy_permissions to R.string.privacy_permissions_text,
+    R.string.privacy_retention to R.string.privacy_retention_text,
+    R.string.privacy_rights to R.string.privacy_rights_text,
+    R.string.privacy_calculations to R.string.privacy_calculations_text,
 )
 
 /** Full-screen privacy policy, available offline. */
@@ -55,10 +55,10 @@ fun PrivacyDialog(onClose: () -> Unit) {
             modifier = Modifier.fillMaxSize().testTag("privacy"),
             topBar = {
                 TopAppBar(
-                    title = { Text(stringResource(R.string.privacy_titolo)) },
+                    title = { Text(stringResource(R.string.privacy_title)) },
                     navigationIcon = {
                         IconButton(onClick = onClose) {
-                            Icon(Icons.Default.Close, contentDescription = stringResource(R.string.chiudi))
+                            Icon(Icons.Default.Close, contentDescription = stringResource(R.string.close))
                         }
                     },
                 )
@@ -69,7 +69,7 @@ fun PrivacyDialog(onClose: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Text(
-                    stringResource(R.string.privacy_aggiornata),
+                    stringResource(R.string.privacy_last_updated),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -93,7 +93,7 @@ fun PrivacyDialog(onClose: () -> Unit) {
 fun PrivacySection() {
     var open by rememberSaveable { mutableStateOf(false) }
     FilledTonalButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth().testTag("open-privacy")) {
-        Text(stringResource(R.string.privacy_titolo))
+        Text(stringResource(R.string.privacy_title))
     }
     if (open) PrivacyDialog(onClose = { open = false })
 }

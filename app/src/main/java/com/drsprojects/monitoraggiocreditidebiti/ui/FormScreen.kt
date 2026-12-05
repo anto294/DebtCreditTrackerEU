@@ -67,7 +67,7 @@ fun FormScreen(
     }.collectAsState(initial = null)
 
     if (id != 0L && existing == null) {
-        Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.caricamento)) }) }) { padding ->
+        Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.loading)) }) }) { padding ->
             Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
             }
@@ -165,12 +165,12 @@ internal fun FormContent(
 
     // Enable Save only when all required data is present and valid.
     val missingFields = buildList {
-        if (name.isBlank()) add(R.string.manca_nome)
-        if (principalAmount == null) add(R.string.manca_importo)
-        if (rateValue == null) add(R.string.manca_tan)
-        if (termMonths == null) add(R.string.manca_durata)
-        if (upfrontFeesAmount == null || installmentFeeAmount == null) add(R.string.manca_spese)
-        if (!validFirstDueDate) add(R.string.manca_prima_rata)
+        if (name.isBlank()) add(R.string.missing_name)
+        if (principalAmount == null) add(R.string.missing_amount)
+        if (rateValue == null) add(R.string.missing_rate)
+        if (termMonths == null) add(R.string.missing_term)
+        if (upfrontFeesAmount == null || installmentFeeAmount == null) add(R.string.missing_fees)
+        if (!validFirstDueDate) add(R.string.missing_first_installment)
     }
     val isValid = missingFields.isEmpty() && draft != null
 
@@ -181,16 +181,16 @@ internal fun FormContent(
                     Text(
                         stringResource(
                             when {
-                                existing != null -> R.string.modifica
-                                isDebt -> R.string.nuovo_debito
-                                else -> R.string.nuovo_credito
+                                existing != null -> R.string.edit
+                                isDebt -> R.string.new_debt
+                                else -> R.string.new_credit
                             },
                         ),
                     )
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.indietro))
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
             )
@@ -205,40 +205,40 @@ internal fun FormContent(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(
-                stringResource(R.string.campi_obbligatori),
+                stringResource(R.string.required_fields),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
-            FormSection(stringResource(R.string.dettagli)) {
+            FormSection(stringResource(R.string.details)) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text(stringResource(R.string.campo_nome)) },
+                    label = { Text(stringResource(R.string.field_name)) },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth().testTag("nome"),
+                    modifier = Modifier.fillMaxWidth().testTag("name"),
                 )
                 CategoryPicker(category = category, onPick = { category = it })
                 CounterpartyField(
                     value = counterparty,
                     onValueChange = { counterparty = it },
-                    label = stringResource(if (isDebt) R.string.controparte_debito else R.string.controparte_credito),
+                    label = stringResource(if (isDebt) R.string.counterparty_debt else R.string.counterparty_credit),
                     suggestionsEnabled = isDebt,
                 )
             }
 
-            FormSection(stringResource(R.string.condizioni)) {
+            FormSection(stringResource(R.string.terms)) {
                 NumberField(
                     value = principal,
                     onValueChange = { principal = it },
-                    label = stringResource(if (isDebt) R.string.importo_debito else R.string.importo_credito),
+                    label = stringResource(if (isDebt) R.string.debt_amount else R.string.credit_amount),
                     isError = principal.isNotBlank() && principalAmount == null,
-                    tag = "capitale",
+                    tag = "principal",
                 )
                 NumberField(
                     value = annualRate,
                     onValueChange = { annualRate = it },
-                    label = stringResource(R.string.campo_tan),
+                    label = stringResource(R.string.field_nominal_rate),
                     isError = annualRate.isNotBlank() && rateValue == null,
                     tag = "tan",
                 )
@@ -250,18 +250,18 @@ internal fun FormContent(
                     OutlinedTextField(
                         value = termText,
                         onValueChange = { termText = it },
-                        label = { Text(stringResource(R.string.campo_durata)) },
+                        label = { Text(stringResource(R.string.field_term)) },
                         singleLine = true,
                         isError = termText.isNotBlank() && termMonths == null,
                         supportingText = {
                             if (termMonths != null) {
-                                Text(stringResource(R.string.mesi_totali, termMonths))
+                                Text(stringResource(R.string.total_months, termMonths))
                             } else if (termText.isNotBlank()) {
-                                Text(stringResource(R.string.durata_massima, Term.MAX_MONTHS))
+                                Text(stringResource(R.string.max_term, Term.MAX_MONTHS))
                             }
                         },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        modifier = Modifier.weight(1f).testTag("durata"),
+                        modifier = Modifier.weight(1f).testTag("term"),
                     )
                     SingleChoiceSegmentedButtonRow(Modifier.weight(1f)) {
                         TermUnit.entries.forEachIndexed { index, option ->
@@ -269,7 +269,7 @@ internal fun FormContent(
                                 selected = unit == option,
                                 onClick = { unit = option },
                                 shape = SegmentedButtonDefaults.itemShape(index, TermUnit.entries.size),
-                                modifier = Modifier.testTag(if (option == TermUnit.YEARS) "unita-ANNI" else "unita-MESI"),
+                                modifier = Modifier.testTag(if (option == TermUnit.YEARS) "unit-years" else "unit-months"),
                                 label = { Text(stringResource(option.labelRes)) },
                             )
                         }
@@ -278,30 +278,30 @@ internal fun FormContent(
                 NumberField(
                     value = upfrontFees,
                     onValueChange = { upfrontFees = it },
-                    label = stringResource(R.string.campo_spese_iniziali),
+                    label = stringResource(R.string.field_upfront_fees),
                     isError = upfrontFeesAmount == null,
-                    tag = "spese-iniziali",
+                    tag = "upfront-fees",
                 )
                 NumberField(
                     value = installmentFee,
                     onValueChange = { installmentFee = it },
-                    label = stringResource(R.string.campo_spese_rata),
+                    label = stringResource(R.string.field_installment_fee),
                     isError = installmentFeeAmount == null,
-                    tag = "spese-rata",
+                    tag = "installment-fee",
                 )
                 InstallmentPreview(draft, onInfo = { showSchedule = true })
             }
 
-            FormSection(stringResource(R.string.date_note)) {
+            FormSection(stringResource(R.string.dates_and_notes)) {
                 DateField(
                     date = startDate,
                     onDateChange = { startEpochDay = it.toEpochDay() },
-                    label = stringResource(R.string.campo_erogazione),
+                    label = stringResource(R.string.field_disbursement_date),
                     tag = "data-erogazione",
                 )
                 SwitchRow(
-                    title = stringResource(R.string.prima_diversa),
-                    description = stringResource(R.string.prima_diversa_descrizione),
+                    title = stringResource(R.string.custom_first_installment),
+                    description = stringResource(R.string.custom_first_installment_description),
                     checked = useCustomFirstDueDate,
                     onCheckedChange = { useCustomFirstDueDate = it },
                     tag = "prima-diversa",
@@ -310,12 +310,12 @@ internal fun FormContent(
                     DateField(
                         date = firstDueDate,
                         onDateChange = { firstDueEpochDay = it.toEpochDay() },
-                        label = stringResource(R.string.campo_prima_rata),
-                        tag = "data-prima-rata",
+                        label = stringResource(R.string.field_first_installment),
+                        tag = "first-installment-date",
                     )
                     if (!validFirstDueDate) {
                         Text(
-                            stringResource(R.string.prima_rata_errore),
+                            stringResource(R.string.first_installment_error),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error,
                         )
@@ -329,7 +329,7 @@ internal fun FormContent(
                 if (pastDueCount > 0) {
                     Text(
                         pluralStringResource(
-                            if (isDebt) R.plurals.pregresse_pagate else R.plurals.pregresse_incassate,
+                            if (isDebt) R.plurals.past_installments_paid else R.plurals.past_installments_received,
                             pastDueCount,
                             pastDueCount,
                         ),
@@ -340,16 +340,16 @@ internal fun FormContent(
                 OutlinedTextField(
                     value = notes,
                     onValueChange = { notes = it },
-                    label = { Text(stringResource(R.string.note)) },
+                    label = { Text(stringResource(R.string.notes)) },
                     minLines = 2,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
 
-            FormSection(stringResource(R.string.automazione)) {
+            FormSection(stringResource(R.string.automation)) {
                 SwitchRow(
-                    title = stringResource(R.string.registra_automaticamente),
-                    description = stringResource(R.string.registra_automaticamente_descrizione),
+                    title = stringResource(R.string.record_automatically),
+                    description = stringResource(R.string.record_automatically_description),
                     checked = autoPay,
                     onCheckedChange = { autoPay = it },
                     tag = "automatico",
@@ -358,7 +358,7 @@ internal fun FormContent(
 
             if (missingFields.isNotEmpty()) {
                 Text(
-                    stringResource(R.string.da_completare, missingFields.map { stringResource(it) }.joinToString(", ")),
+                    stringResource(R.string.missing_fields, missingFields.map { stringResource(it) }.joinToString(", ")),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.error,
                 )
@@ -371,9 +371,9 @@ internal fun FormContent(
                     }
                 },
                 enabled = isValid && !saving,
-                modifier = Modifier.fillMaxWidth().testTag("salva"),
+                modifier = Modifier.fillMaxWidth().testTag("save"),
             ) {
-                Text(stringResource(R.string.salva))
+                Text(stringResource(R.string.save))
             }
         }
     }
@@ -458,36 +458,36 @@ private fun InstallmentPreview(draft: Position?, onInfo: () -> Unit) {
             if (schedule.isNotEmpty()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        stringResource(R.string.rata_stimata, Format.money(schedule.first().amount)),
+                        stringResource(R.string.estimated_installment, Format.money(schedule.first().amount)),
                         style = MaterialTheme.typography.titleSmall,
                         color = color,
                         modifier = Modifier.weight(1f),
                     )
-                    IconButton(onClick = onInfo, modifier = Modifier.testTag("info-piano")) {
-                        Icon(Icons.Default.Info, contentDescription = stringResource(R.string.info_piano), tint = color)
+                    IconButton(onClick = onInfo, modifier = Modifier.testTag("schedule-info")) {
+                        Icon(Icons.Default.Info, contentDescription = stringResource(R.string.schedule_info), tint = color)
                     }
                 }
                 Text(
-                    stringResource(R.string.totale_rate, Format.money(schedule.sumOf { it.amount })),
+                    stringResource(R.string.total_installments, Format.money(schedule.sumOf { it.amount })),
                     style = MaterialTheme.typography.bodyMedium,
                     color = color,
                 )
                 if (aprc != null) {
                     Text(
-                        stringResource(R.string.taeg_valore, Format.percent(aprc)),
+                        stringResource(R.string.aprc_value, Format.percent(aprc)),
                         style = MaterialTheme.typography.bodyMedium,
                         color = color,
                     )
                 }
             } else {
                 Text(
-                    stringResource(R.string.compila),
+                    stringResource(R.string.fill_form_for_estimate),
                     style = MaterialTheme.typography.bodyMedium,
                     color = color,
                 )
             }
             Text(
-                stringResource(R.string.nota_calcolo),
+                stringResource(R.string.calculation_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = color,
             )

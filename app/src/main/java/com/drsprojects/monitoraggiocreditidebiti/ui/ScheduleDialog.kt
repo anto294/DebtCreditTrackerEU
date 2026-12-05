@@ -74,7 +74,7 @@ fun ScheduleDialog(position: Position, onClose: () -> Unit) {
             modifier = Modifier.fillMaxSize().testTag("schedule"),
             topBar = {
                 TopAppBar(
-                    title = { Text(stringResource(R.string.piano_stimato)) },
+                    title = { Text(stringResource(R.string.estimated_schedule)) },
                     actions = {
                         TextButton(onClick = { export.launch("amortization-schedule.csv") }) {
                             Text(stringResource(R.string.csv))
@@ -82,7 +82,7 @@ fun ScheduleDialog(position: Position, onClose: () -> Unit) {
                     },
                     navigationIcon = {
                         IconButton(onClick = onClose) {
-                            Icon(Icons.Default.Close, contentDescription = stringResource(R.string.chiudi))
+                            Icon(Icons.Default.Close, contentDescription = stringResource(R.string.close))
                         }
                     },
                 )
@@ -90,19 +90,19 @@ fun ScheduleDialog(position: Position, onClose: () -> Unit) {
         ) { padding ->
             Column(Modifier.padding(padding).padding(horizontal = 8.dp)) {
                 Text(
-                    stringResource(R.string.piano_nota),
+                    stringResource(R.string.schedule_note),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
                 )
                 TableRow(
                     cells = listOf(
-                        stringResource(R.string.colonna_numero),
-                        stringResource(R.string.colonna_scadenza),
-                        stringResource(R.string.colonna_rata),
-                        stringResource(R.string.colonna_capitale),
-                        stringResource(R.string.colonna_interessi),
-                        stringResource(R.string.colonna_residuo),
+                        stringResource(R.string.column_number),
+                        stringResource(R.string.column_due),
+                        stringResource(R.string.column_installment),
+                        stringResource(R.string.column_principal),
+                        stringResource(R.string.column_interest),
+                        stringResource(R.string.column_balance),
                     ),
                     modifier = Modifier.background(MaterialTheme.colorScheme.primaryContainer),
                     bold = true,
@@ -129,12 +129,12 @@ fun ScheduleDialog(position: Position, onClose: () -> Unit) {
                 HorizontalDivider()
                 Column(Modifier.fillMaxWidth().padding(12.dp)) {
                     Text(
-                        stringResource(R.string.totale_rate, Format.money(schedule.sumOf { it.amount })),
+                        stringResource(R.string.total_installments, Format.money(schedule.sumOf { it.amount })),
                         style = MaterialTheme.typography.titleSmall,
                     )
                     Text(
                         stringResource(
-                            R.string.capitale_interessi,
+                            R.string.principal_and_interest,
                             Format.money(schedule.sumOf { it.principalPart }),
                             Format.money(schedule.sumOf { it.interestPart }),
                         ),
@@ -142,13 +142,13 @@ fun ScheduleDialog(position: Position, onClose: () -> Unit) {
                     )
                     if (totalFees > 0) {
                         Text(
-                            stringResource(R.string.spese_sulle_rate, Format.money(totalFees)),
+                            stringResource(R.string.fees_on_installments, Format.money(totalFees)),
                             style = MaterialTheme.typography.bodyMedium,
                         )
                     }
                     if (aprc != null) {
                         Text(
-                            stringResource(R.string.taeg_valore, Format.percent(aprc)),
+                            stringResource(R.string.aprc_value, Format.percent(aprc)),
                             style = MaterialTheme.typography.bodyMedium,
                         )
                     }

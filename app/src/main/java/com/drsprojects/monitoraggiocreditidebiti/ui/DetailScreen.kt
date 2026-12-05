@@ -86,16 +86,16 @@ fun DetailScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(position?.name ?: stringResource(R.string.dettaglio)) },
+                title = { Text(position?.name ?: stringResource(R.string.detail)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.indietro))
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
                 actions = {
                     if (position != null && !position.archived) {
                         IconButton(onClick = { onEdit(position) }) {
-                            Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.modifica))
+                            Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.edit))
                         }
                         IconButton(onClick = { vm.archive(position, onBack) }, modifier = Modifier.testTag("archive")) {
                             Icon(
@@ -112,7 +112,7 @@ fun DetailScreen(
                             )
                         }
                         IconButton(onClick = { confirmDelete = true }, modifier = Modifier.testTag("delete")) {
-                            Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.elimina))
+                            Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.delete))
                         }
                     }
                 },
@@ -170,7 +170,7 @@ fun DetailScreen(
 
                 if (showPaid) {
                     if (paid.isEmpty()) {
-                        item { EmptyMessage(stringResource(R.string.nessuna_registrata)) }
+                        item { EmptyMessage(stringResource(R.string.none_recorded)) }
                     }
                     items(paid.asReversed(), key = { it.number }) { installment ->
                         PaidRow(
@@ -182,7 +182,7 @@ fun DetailScreen(
                     }
                 } else {
                     if (open.isEmpty()) {
-                        item { EmptyMessage(stringResource(R.string.tutto_saldato)) }
+                        item { EmptyMessage(stringResource(R.string.all_settled)) }
                     }
                     items(open, key = { it.number }) { installment ->
                         OpenRow(
@@ -236,10 +236,10 @@ fun DetailScreen(
 /** Different wording for debts (pay) and credits (receive). */
 private class Wording(type: PositionType) {
     private val debt = type == PositionType.DEBT
-    val openCount = if (debt) R.string.da_pagare else R.string.da_incassare
-    val paidCount = if (debt) R.string.pagate else R.string.incassate
-    val settledOn = if (debt) R.string.pagata_il else R.string.incassata_il
-    val action = if (debt) R.string.paga else R.string.incassa
+    val openCount = if (debt) R.string.to_pay else R.string.to_receive
+    val paidCount = if (debt) R.string.paid else R.string.received
+    val settledOn = if (debt) R.string.paid_on else R.string.received_on
+    val action = if (debt) R.string.pay else R.string.collect
 }
 
 /** Colored panel with progress ring and outstanding balance. */
@@ -267,10 +267,10 @@ private fun ProgressPanel(position: Position, summary: PositionSummary) {
             Text("${(fraction * 100).toInt()}%", style = MaterialTheme.typography.titleLarge, color = colors.onPrimary)
         }
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(stringResource(R.string.residuo), style = MaterialTheme.typography.labelLarge, color = colors.onPrimary)
+            Text(stringResource(R.string.outstanding), style = MaterialTheme.typography.labelLarge, color = colors.onPrimary)
             Text(Format.money(summary.balance), style = MaterialTheme.typography.headlineMedium, color = colors.onPrimary)
             Text(
-                stringResource(R.string.rate_controparte, summary.paidCount, summary.totalCount, position.counterparty),
+                stringResource(R.string.installments_of, summary.paidCount, summary.totalCount, position.counterparty),
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.onPrimary,
             )
@@ -291,11 +291,11 @@ private fun PositionData(position: Position, summary: PositionSummary, onShowSch
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.dati), style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.data), style = MaterialTheme.typography.titleSmall)
                     if (!expanded) {
                         Text(
                             stringResource(
-                                R.string.sintesi_dati,
+                                R.string.data_summary,
                                 Format.money(summary.currentInstallment),
                                 Format.numberInput(position.annualRate),
                             ),
@@ -305,36 +305,36 @@ private fun PositionData(position: Position, summary: PositionSummary, onShowSch
                     }
                 }
                 IconButton(onClick = onShowSchedule, modifier = Modifier.testTag("schedule-info")) {
-                    Icon(Icons.Default.Info, contentDescription = stringResource(R.string.info_piano))
+                    Icon(Icons.Default.Info, contentDescription = stringResource(R.string.schedule_info))
                 }
                 Icon(
                     if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
-                    contentDescription = stringResource(if (expanded) R.string.chiudi_dati else R.string.mostra_dati),
+                    contentDescription = stringResource(if (expanded) R.string.hide_data else R.string.show_data),
                 )
             }
             if (!expanded) return@Column
-            DataRow(stringResource(R.string.categoria), stringResource(position.category.labelRes))
-            DataRow(stringResource(R.string.capitale), Format.money(position.principal))
+            DataRow(stringResource(R.string.category), stringResource(position.category.labelRes))
+            DataRow(stringResource(R.string.principal), Format.money(position.principal))
             DataRow(
-                stringResource(R.string.tan),
-                stringResource(R.string.percentuale, Format.numberInput(position.annualRate)),
+                stringResource(R.string.nominal_rate),
+                stringResource(R.string.percentage, Format.numberInput(position.annualRate)),
             )
-            DataRow(stringResource(R.string.durata), stringResource(R.string.numero_mesi, position.termMonths))
-            DataRow(stringResource(R.string.data_erogazione), Format.date(position.startDate))
-            DataRow(stringResource(R.string.rata_mensile), Format.money(summary.currentInstallment))
-            DataRow(stringResource(R.string.interessi_totali), Format.money(summary.totalInterest))
-            position.firstDueDate?.let { DataRow(stringResource(R.string.prima_rata), Format.date(it)) }
+            DataRow(stringResource(R.string.term), stringResource(R.string.months_count, position.termMonths))
+            DataRow(stringResource(R.string.disbursement_date), Format.date(position.startDate))
+            DataRow(stringResource(R.string.monthly_installment), Format.money(summary.currentInstallment))
+            DataRow(stringResource(R.string.total_interest), Format.money(summary.totalInterest))
+            position.firstDueDate?.let { DataRow(stringResource(R.string.first_installment), Format.date(it)) }
             if (position.upfrontFees > 0) {
-                DataRow(stringResource(R.string.spese_iniziali), Format.money(position.upfrontFees))
+                DataRow(stringResource(R.string.upfront_fees), Format.money(position.upfrontFees))
             }
             if (position.installmentFee > 0) {
-                DataRow(stringResource(R.string.spese_rata), Format.money(position.installmentFee))
+                DataRow(stringResource(R.string.installment_fee), Format.money(position.installmentFee))
             }
             val aprc = remember(position) { Amortization.aprc(position) }
-            if (aprc != null) DataRow(stringResource(R.string.taeg), Format.percent(aprc))
+            if (aprc != null) DataRow(stringResource(R.string.aprc), Format.percent(aprc))
             DataRow(
-                stringResource(R.string.registrazione_automatica),
-                stringResource(if (position.autoPay) R.string.si else R.string.no),
+                stringResource(R.string.automatic_recording),
+                stringResource(if (position.autoPay) R.string.yes else R.string.no),
             )
             if (position.notes.isNotBlank()) {
                 Text(position.notes, style = MaterialTheme.typography.bodySmall)
@@ -370,7 +370,7 @@ private fun PaidRow(installment: Installment, payment: Payment, wording: Wording
             }
             Column(Modifier.weight(1f)) {
                 Text(
-                    stringResource(R.string.rata_numero, installment.number),
+                    stringResource(R.string.installment_number, installment.number),
                     style = MaterialTheme.typography.titleSmall,
                 )
                 Text(
@@ -418,19 +418,19 @@ private fun OpenRow(
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 val title = when {
-                    overdue -> R.string.rata_scaduta
-                    isNext -> R.string.rata_prossima
-                    else -> R.string.rata_numero
+                    overdue -> R.string.installment_overdue
+                    isNext -> R.string.installment_next
+                    else -> R.string.installment_number
                 }
                 Text(stringResource(title, installment.number), style = MaterialTheme.typography.labelLarge)
                 Text(Format.money(installment.amount), style = MaterialTheme.typography.titleLarge)
                 Text(
-                    stringResource(R.string.scadenza_il, Format.date(installment.dueDate)),
+                    stringResource(R.string.due_on, Format.date(installment.dueDate)),
                     style = MaterialTheme.typography.bodySmall,
                 )
                 Text(
                     stringResource(
-                        R.string.capitale_interessi,
+                        R.string.principal_and_interest,
                         Format.money(installment.principalPart),
                         Format.money(installment.interestPart),
                     ),
@@ -438,7 +438,7 @@ private fun OpenRow(
                 )
                 if (partial != null) {
                     Text(
-                        stringResource(R.string.acconto, Format.money(partial.amount), Format.date(partial.paidOn)),
+                        stringResource(R.string.partial_payment, Format.money(partial.amount), Format.date(partial.paidOn)),
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
@@ -472,18 +472,18 @@ internal fun PaymentDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.titolo_pagamento, installment.number, Format.date(installment.dueDate))) },
+        title = { Text(stringResource(R.string.payment_title, installment.number, Format.date(installment.dueDate))) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = amountText,
                     onValueChange = { amountText = it },
-                    label = { Text(stringResource(R.string.importo_pagato)) },
+                    label = { Text(stringResource(R.string.amount_paid)) },
                     supportingText = {
                         if (amount != null && amount > 0 && amount < installment.amount) {
-                            Text(stringResource(R.string.acconto_avviso))
+                            Text(stringResource(R.string.partial_payment_notice))
                         } else if (amount != null && amount > installment.amount) {
-                            Text(stringResource(R.string.eccedenza_avviso))
+                            Text(stringResource(R.string.excess_notice))
                         }
                     },
                     singleLine = true,
@@ -491,7 +491,7 @@ internal fun PaymentDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.fillMaxWidth().testTag("amount"),
                 )
-                DateField(date = date, onDateChange = { date = it }, label = stringResource(R.string.data_pagamento), tag = "date")
+                DateField(date = date, onDateChange = { date = it }, label = stringResource(R.string.payment_date), tag = "date")
             }
         },
         confirmButton = {
@@ -499,15 +499,15 @@ internal fun PaymentDialog(
                 enabled = amount != null && amount > 0,
                 onClick = { if (amount != null) onConfirm(amount, date) },
                 modifier = Modifier.testTag("confirm"),
-            ) { Text(stringResource(R.string.conferma)) }
+            ) { Text(stringResource(R.string.confirm)) }
         },
         dismissButton = {
             if (payment != null) {
                 TextButton(onClick = onRemove, modifier = Modifier.testTag("remove")) {
-                    Text(stringResource(R.string.rimuovi_pagamento))
+                    Text(stringResource(R.string.remove_payment))
                 }
             } else {
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.annulla)) }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
             }
         },
     )

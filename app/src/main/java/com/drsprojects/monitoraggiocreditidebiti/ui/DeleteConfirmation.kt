@@ -14,13 +14,13 @@ import com.drsprojects.monitoraggiocreditidebiti.R
 fun DeleteConfirmation(name: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.eliminare_titolo, name)) },
-        text = { Text(stringResource(R.string.eliminare_testo)) },
+        title = { Text(stringResource(R.string.delete_title, name)) },
+        text = { Text(stringResource(R.string.delete_text)) },
         confirmButton = {
             TextButton(onClick = onConfirm, modifier = Modifier.testTag("confirm-delete")) {
-                Text(stringResource(R.string.elimina))
+                Text(stringResource(R.string.delete))
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.annulla)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }

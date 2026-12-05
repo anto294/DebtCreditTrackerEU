@@ -49,19 +49,19 @@ fun FirstRunNotice(onAccept: () -> Unit) {
         onDismissRequest = {},
         properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
         icon = { Icon(Icons.Default.Warning, contentDescription = null) },
-        title = { Text(stringResource(R.string.avviso_titolo)) },
+        title = { Text(stringResource(R.string.notice_title)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.avviso_sviluppo))
-                Text(stringResource(R.string.avviso_responsabilita))
+                Text(stringResource(R.string.notice_development))
+                Text(stringResource(R.string.notice_liability))
                 TextButton(onClick = { showPrivacy = true }, modifier = Modifier.testTag("notice-privacy")) {
-                    Text(stringResource(R.string.privacy_titolo))
+                    Text(stringResource(R.string.privacy_title))
                 }
             }
         },
         confirmButton = {
             Button(onClick = onAccept, modifier = Modifier.testTag("accept-notice")) {
-                Text(stringResource(R.string.avviso_conferma))
+                Text(stringResource(R.string.notice_confirm))
             }
         },
     )

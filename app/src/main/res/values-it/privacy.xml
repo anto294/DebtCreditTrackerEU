@@ -2,34 +2,34 @@
     <!-- Informativa privacy. Tenere allineata con docs/PRIVACY.md. -->
 
     <!-- DA COMPILARE prima della pubblicazione. -->
-    <string name="privacy_titolare_dati">[nome o ragione sociale] – [indirizzo] – [email di contatto]</string>
+    <string name="privacy_controller_contact">[nome o ragione sociale] – [indirizzo] – [email di contatto]</string>
 
-    <string name="privacy_titolo">Informativa sulla privacy</string>
-    <string name="privacy_aggiornata">Ultimo aggiornamento: 5 dicembre 2026</string>
+    <string name="privacy_title">Informativa sulla privacy</string>
+    <string name="privacy_last_updated">Ultimo aggiornamento: 5 dicembre 2026</string>
 
-    <string name="privacy_titolare">Titolare del trattamento</string>
+    <string name="privacy_controller">Titolare del trattamento</string>
 
-    <string name="privacy_dati">Quali dati tratta l’app</string>
-    <string name="privacy_dati_testo">I dati che inserisci: nomi e importi di finanziamenti e prestiti, controparti (anche nomi di persone), tassi, date, pagamenti e note, oltre alle preferenze (tema, promemoria, blocco).</string>
+    <string name="privacy_data">Quali dati tratta l’app</string>
+    <string name="privacy_data_text">I dati che inserisci: nomi e importi di finanziamenti e prestiti, controparti (anche nomi di persone), tassi, date, pagamenti e note, oltre alle preferenze (tema, promemoria, blocco).</string>
 
-    <string name="privacy_dove">Dove stanno i dati</string>
-    <string name="privacy_dove_testo">Restano sul tuo dispositivo, nello spazio privato dell’app. L’app non ha il permesso di accesso a Internet, non ha account, pubblicità o strumenti di analisi, e non invia dati al titolare.</string>
+    <string name="privacy_storage">Dove stanno i dati</string>
+    <string name="privacy_storage_text">Restano sul tuo dispositivo, nello spazio privato dell’app. L’app non ha il permesso di accesso a Internet, non ha account, pubblicità o strumenti di analisi, e non invia dati al titolare.</string>
 
-    <string name="privacy_uscita">Quando i dati possono lasciare il dispositivo</string>
-    <string name="privacy_uscita_testo">Se il backup di Android è attivo, i dati dell’app possono essere copiati nel tuo account Google o trasferiti a un nuovo telefono: si gestisce dalle impostazioni di Android. Quando esporti un backup o un piano, il file va dove lo scegli tu e non è cifrato.</string>
+    <string name="privacy_off_device">Quando i dati possono lasciare il dispositivo</string>
+    <string name="privacy_off_device_text">Se il backup di Android è attivo, i dati dell’app possono essere copiati nel tuo account Google o trasferiti a un nuovo telefono: si gestisce dalle impostazioni di Android. Quando esporti un backup o un piano, il file va dove lo scegli tu e non è cifrato.</string>
 
-    <string name="privacy_terzi">Persone di cui inserisci il nome</string>
-    <string name="privacy_terzi_testo">Se registri prestiti con altre persone, inserisci solo i dati necessari e trattali nel rispetto della normativa applicabile.</string>
+    <string name="privacy_third_parties">Persone di cui inserisci il nome</string>
+    <string name="privacy_third_parties_text">Se registri prestiti con altre persone, inserisci solo i dati necessari e trattali nel rispetto della normativa applicabile.</string>
 
-    <string name="privacy_permessi">Permessi</string>
-    <string name="privacy_permessi_testo">Notifiche: per i promemoria delle scadenze, solo se li attivi.\nBiometria o blocco schermo: per il blocco dell’app, che riceve solo l’esito dell’autenticazione, mai impronte o immagini del volto.\nAltri permessi tecnici (riattivazione dopo il riavvio, stato della rete, esecuzione in background) sono richiesti dalla libreria che pianifica i controlli periodici.</string>
+    <string name="privacy_permissions">Permessi</string>
+    <string name="privacy_permissions_text">Notifiche: per i promemoria delle scadenze, solo se li attivi.\nBiometria o blocco schermo: per il blocco dell’app, che riceve solo l’esito dell’autenticazione, mai impronte o immagini del volto.\nAltri permessi tecnici (riattivazione dopo il riavvio, stato della rete, esecuzione in background) sono richiesti dalla libreria che pianifica i controlli periodici.</string>
 
-    <string name="privacy_conservazione">Conservazione e cancellazione</string>
-    <string name="privacy_conservazione_testo">I dati restano finché non li elimini. Puoi cancellare le singole voci, cancellare i dati dell’app dalle impostazioni di Android o disinstallarla. Le copie nel backup di Android e i file esportati vanno eliminati separatamente.</string>
+    <string name="privacy_retention">Conservazione e cancellazione</string>
+    <string name="privacy_retention_text">I dati restano finché non li elimini. Puoi cancellare le singole voci, cancellare i dati dell’app dalle impostazioni di Android o disinstallarla. Le copie nel backup di Android e i file esportati vanno eliminati separatamente.</string>
 
-    <string name="privacy_diritti">I tuoi diritti (GDPR)</string>
-    <string name="privacy_diritti_testo">Poiché il titolare non riceve i tuoi dati, li consulti, correggi, esporti ed elimini direttamente nell’app. Per domande scrivi al titolare. Puoi proporre reclamo all’autorità di controllo (in Italia, il Garante per la protezione dei dati personali).</string>
+    <string name="privacy_rights">I tuoi diritti (GDPR)</string>
+    <string name="privacy_rights_text">Poiché il titolare non riceve i tuoi dati, li consulti, correggi, esporti ed elimini direttamente nell’app. Per domande scrivi al titolare. Puoi proporre reclamo all’autorità di controllo (in Italia, il Garante per la protezione dei dati personali).</string>
 
-    <string name="privacy_calcoli">Natura dei calcoli</string>
-    <string name="privacy_calcoli_testo">Rate, piani e TAEG sono stime a scopo informativo e non sostituiscono i documenti contrattuali.</string>
+    <string name="privacy_calculations">Natura dei calcoli</string>
+    <string name="privacy_calculations_text">Rate, piani e TAEG sono stime a scopo informativo e non sostituiscono i documenti contrattuali.</string>
 </resources>

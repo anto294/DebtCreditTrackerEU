@@ -45,17 +45,17 @@ fun CategoryPicker(category: Category, onPick: (Category) -> Unit) {
         ) {
             Icon(category.icon(), contentDescription = null)
             Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.categoria), style = MaterialTheme.typography.labelSmall)
+                Text(stringResource(R.string.category), style = MaterialTheme.typography.labelSmall)
                 Text(stringResource(category.labelRes), style = MaterialTheme.typography.bodyLarge)
             }
-            Icon(Icons.Default.ArrowDropDown, contentDescription = stringResource(R.string.scegli_categoria))
+            Icon(Icons.Default.ArrowDropDown, contentDescription = stringResource(R.string.choose_category))
         }
     }
 
     if (open) {
         ModalBottomSheet(onDismissRequest = { open = false }) {
             Text(
-                stringResource(R.string.scegli_categoria),
+                stringResource(R.string.choose_category),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
             )
@@ -64,7 +64,7 @@ fun CategoryPicker(category: Category, onPick: (Category) -> Unit) {
                     leadingContent = { Icon(option.icon(), contentDescription = null) },
                     trailingContent = {
                         if (option == category) {
-                            Icon(Icons.Default.Check, contentDescription = stringResource(R.string.selezionata))
+                            Icon(Icons.Default.Check, contentDescription = stringResource(R.string.selected))
                         }
                     },
                     modifier = Modifier

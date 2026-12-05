@@ -52,22 +52,22 @@ fun ScheduleChanges(position: Position, summary: PositionSummary, today: LocalDa
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.modifiche_piano), style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.schedule_changes), style = MaterialTheme.typography.titleSmall)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilledTonalButton(
                     onClick = { changingRate = true },
                     enabled = !summary.isClosed,
                     modifier = Modifier.weight(1f).testTag("change-rate"),
-                ) { Text(stringResource(R.string.cambia_tasso)) }
+                ) { Text(stringResource(R.string.change_rate)) }
                 FilledTonalButton(
                     onClick = { repaying = true },
                     enabled = summary.balance > 0,
                     modifier = Modifier.weight(1f).testTag("extra-repayment"),
-                ) { Text(stringResource(R.string.versamento_extra)) }
+                ) { Text(stringResource(R.string.extra_payment)) }
             }
             position.rateChanges.forEach { change ->
                 ChangeEntry(
-                    stringResource(R.string.voce_tasso, change.fromInstallment, Format.numberInput(change.annualRate)),
+                    stringResource(R.string.rate_change_entry, change.fromInstallment, Format.numberInput(change.annualRate)),
                 ) {
                     onSave(position.copy(rateChanges = position.rateChanges - change))
                 }
@@ -75,7 +75,7 @@ fun ScheduleChanges(position: Position, summary: PositionSummary, today: LocalDa
             position.prepayments.forEach { prepayment ->
                 ChangeEntry(
                     stringResource(
-                        R.string.voce_versamento,
+                        R.string.extra_payment_entry,
                         Format.date(prepayment.date),
                         Format.money(prepayment.amount),
                         stringResource(prepayment.effect.labelRes).lowercase(),
@@ -118,7 +118,7 @@ private fun ChangeEntry(text: String, onDelete: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
         IconButton(onClick = onDelete) {
-            Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.elimina_modifica))
+            Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.delete_change))
         }
     }
 }
@@ -137,13 +137,13 @@ private fun RateChangeDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.nuovo_tasso)) },
+        title = { Text(stringResource(R.string.new_rate)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = fromText,
                     onValueChange = { fromText = it },
-                    label = { Text(stringResource(R.string.dalla_rata)) },
+                    label = { Text(stringResource(R.string.from_installment)) },
                     isError = from == null,
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -151,22 +151,22 @@ private fun RateChangeDialog(
                 OutlinedTextField(
                     value = rateText,
                     onValueChange = { rateText = it },
-                    label = { Text(stringResource(R.string.tan_annuo)) },
+                    label = { Text(stringResource(R.string.annual_nominal_rate)) },
                     isError = rateText.isNotBlank() && rate == null,
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.testTag("new-rate"),
                 )
-                Text(stringResource(R.string.ricalcolo), style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.recalculation_note), style = MaterialTheme.typography.bodySmall)
             }
         },
         confirmButton = {
             TextButton(
                 enabled = from != null && rate != null,
                 onClick = { if (from != null && rate != null) onConfirm(RateChange(from, rate)) },
-            ) { Text(stringResource(R.string.conferma)) }
+            ) { Text(stringResource(R.string.confirm)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.annulla)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
@@ -187,31 +187,31 @@ private fun PrepaymentDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.versamento_extra)) },
+        title = { Text(stringResource(R.string.extra_payment)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = amountText,
                     onValueChange = { amountText = it },
-                    label = { Text(stringResource(R.string.capitale_versato)) },
-                    supportingText = { Text(stringResource(R.string.residuo_valore, Format.money(balance))) },
+                    label = { Text(stringResource(R.string.principal_repaid)) },
+                    supportingText = { Text(stringResource(R.string.outstanding_value, Format.money(balance))) },
                     isError = amountText.isNotBlank() && amount == null,
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.testTag("repaid-amount"),
                 )
                 TextButton(onClick = { amountText = Format.amountInput(balance) }) {
-                    Text(stringResource(R.string.estingui_tutto))
+                    Text(stringResource(R.string.payoff))
                 }
                 DateField(
                     date = date,
                     onDateChange = { date = it },
-                    label = stringResource(R.string.data_versamento),
+                    label = stringResource(R.string.extra_payment_date),
                     tag = "repayment-date",
                 )
                 if (!dateValid) {
                     Text(
-                        stringResource(R.string.data_versamento_errore),
+                        stringResource(R.string.extra_payment_date_error),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                     )
@@ -226,15 +226,15 @@ private fun PrepaymentDialog(
                         )
                     }
                 }
-                Text(stringResource(R.string.penali), style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.prepayment_penalties), style = MaterialTheme.typography.bodySmall)
             }
         },
         confirmButton = {
             TextButton(
                 enabled = amount != null && dateValid,
                 onClick = { if (amount != null) onConfirm(Prepayment(date, amount, effect)) },
-            ) { Text(stringResource(R.string.conferma)) }
+            ) { Text(stringResource(R.string.confirm)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.annulla)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }

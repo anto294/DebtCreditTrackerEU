@@ -19,7 +19,7 @@ import org.junit.runner.RunWith
 import java.time.LocalDate
 
 @RunWith(AndroidJUnit4::class)
-class RegistraPagamentoDialogTest {
+class PaymentDialogTest {
 
     @get:Rule
     val rule = createComposeRule()
@@ -34,15 +34,15 @@ class RegistraPagamentoDialogTest {
     )
 
     @Test
-    fun precompilaImportoERegistraConValoriScelti() {
-        var importoConfermato: Double? = null
-        var dataConfermata: LocalDate? = null
+    fun prefilledAmountAndRegisterWithChosenValues() {
+        var confirmedAmount: Double? = null
+        var confirmedDate: LocalDate? = null
 
         rule.setContent {
             PaymentDialog(
                 installment = installment,
                 payment = null,
-                onConfirm = { i, d -> importoConfermato = i; dataConfermata = d },
+                onConfirm = { i, d -> confirmedAmount = i; confirmedDate = d },
                 onRemove = {},
                 onDismiss = {},
             )
@@ -52,13 +52,13 @@ class RegistraPagamentoDialogTest {
         rule.onNodeWithTag("amount").performTextReplacement("300,50")
         rule.onNodeWithTag("confirm").assertIsEnabled().performClick()
 
-        assertEquals(300.5, importoConfermato!!, 1e-9)
-        // La data si sceglie dal calendario; senza modifiche resta oggi.
-        assertEquals(LocalDate.now(), dataConfermata)
+        assertEquals(300.5, confirmedAmount!!, 1e-9)
+        // The date is picked from the calendar; if left unchanged it stays today.
+        assertEquals(LocalDate.now(), confirmedDate)
     }
 
     @Test
-    fun confermaDisabilitataConImportoNonValido() {
+    fun confirmDisabledWithInvalidAmount() {
         rule.setContent {
             PaymentDialog(
                 installment = installment,
@@ -74,7 +74,7 @@ class RegistraPagamentoDialogTest {
     }
 
     @Test
-    fun rataGiaPagataMostraRimuoviEPrecompilaConIValoriEsistenti() {
+    fun paidInstallmentShowsRemoveAndPrefillsWithExistingValues() {
         var rimosso = false
         val esistente = Payment(
             positionId = 1,

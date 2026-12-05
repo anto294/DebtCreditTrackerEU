@@ -39,7 +39,7 @@ private tailrec fun Context.findActivity(): FragmentActivity? = when (this) {
 @Composable
 fun LockScreen(onUnlocked: () -> Unit) {
     val context = LocalContext.current
-    val title = stringResource(R.string.sblocca_dati)
+    val title = stringResource(R.string.unlock_data)
     val authenticate = {
         val activity = context.findActivity()
         // If the screen lock was removed from the phone the user must not be locked out.
@@ -57,8 +57,8 @@ fun LockScreen(onUnlocked: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
     ) {
         Icon(Icons.Default.Lock, contentDescription = null, modifier = Modifier.size(64.dp))
-        Text(stringResource(R.string.app_bloccata), style = MaterialTheme.typography.headlineSmall)
-        Button(onClick = authenticate) { Text(stringResource(R.string.sblocca)) }
+        Text(stringResource(R.string.app_locked), style = MaterialTheme.typography.headlineSmall)
+        Button(onClick = authenticate) { Text(stringResource(R.string.unlock)) }
     }
 }
 
@@ -66,14 +66,14 @@ fun LockScreen(onUnlocked: () -> Unit) {
 fun LockSection(enabled: Boolean, onChange: (Boolean) -> Unit) {
     val context = LocalContext.current
     val available = remember { Authentication.isAvailable(context) }
-    val confirmTitle = stringResource(R.string.conferma_identita)
+    val confirmTitle = stringResource(R.string.confirm_identity)
 
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.blocco), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.app_lock), style = MaterialTheme.typography.titleMedium)
             Text(
                 stringResource(
-                    if (available || enabled) R.string.blocco_descrizione else R.string.blocco_non_disponibile,
+                    if (available || enabled) R.string.app_lock_description else R.string.app_lock_unavailable,
                 ),
                 style = MaterialTheme.typography.bodySmall,
             )

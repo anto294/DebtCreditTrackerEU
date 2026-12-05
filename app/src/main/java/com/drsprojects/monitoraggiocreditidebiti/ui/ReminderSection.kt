@@ -44,8 +44,8 @@ fun ReminderSection(settings: ReminderSettings, onChange: (ReminderSettings) -> 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.promemoria), style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(R.string.promemoria_descrizione), style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.reminders), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.reminders_description), style = MaterialTheme.typography.bodySmall)
             }
             Switch(
                 checked = settings.enabled,
@@ -69,14 +69,14 @@ fun ReminderSection(settings: ReminderSettings, onChange: (ReminderSettings) -> 
                         selected = settings.leadDays == days,
                         onClick = { onChange(settings.copy(leadDays = days)) },
                         shape = SegmentedButtonDefaults.itemShape(index, choices.size),
-                        label = { Text(pluralStringResource(R.plurals.giorni, days, days)) },
+                        label = { Text(pluralStringResource(R.plurals.days, days, days)) },
                     )
                 }
             }
         }
         if (denied) {
             Text(
-                stringResource(R.string.permesso_negato),
+                stringResource(R.string.permission_denied),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
             )

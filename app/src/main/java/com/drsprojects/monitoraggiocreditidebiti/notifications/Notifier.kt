@@ -37,9 +37,9 @@ object Notifier {
         val number = reminder.installment.number
         val days = reminder.daysLeft
         val text = when {
-            days == 0 -> context.getString(R.string.scade_oggi, number)
-            days > 0 -> context.resources.getQuantityString(R.plurals.scade_tra, days, days, number)
-            else -> context.getString(R.string.scaduta_il, number, Format.date(reminder.installment.dueDate))
+            days == 0 -> context.getString(R.string.due_today, number)
+            days > 0 -> context.resources.getQuantityString(R.plurals.due_in, days, days, number)
+            else -> context.getString(R.string.overdue_on, number, Format.date(reminder.installment.dueDate))
         }
         val id = notificationId(position.id, number)
         val open = PendingIntent.getActivity(
@@ -56,9 +56,9 @@ object Notifier {
                 .putExtra(MarkPaidReceiver.INSTALLMENT, number),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val action = if (position.type == PositionType.DEBT) R.string.segna_pagata else R.string.segna_incassata
+        val action = if (position.type == PositionType.DEBT) R.string.mark_paid else R.string.mark_received
         val notification = NotificationCompat.Builder(context, CHANNEL)
-            .setSmallIcon(R.drawable.ic_notifica)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle("${position.name}: ${Format.money(reminder.installment.amount)}")
             .setContentText(text)
             .setContentIntent(open)
@@ -75,7 +75,7 @@ object Notifier {
             context.getSystemService(NotificationManager::class.java).createNotificationChannel(
                 NotificationChannel(
                     CHANNEL,
-                    context.getString(R.string.canale_scadenze),
+                    context.getString(R.string.due_dates_channel),
                     NotificationManager.IMPORTANCE_DEFAULT,
                 ),
             )

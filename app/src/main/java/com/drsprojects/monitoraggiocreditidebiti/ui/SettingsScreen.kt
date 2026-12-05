@@ -51,10 +51,10 @@ fun SettingsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.impostazioni)) },
+                title = { Text(stringResource(R.string.settings)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.indietro))
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
             )
@@ -64,7 +64,7 @@ fun SettingsScreen(
             Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text(stringResource(R.string.modalita), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.mode), style = MaterialTheme.typography.titleMedium)
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                 ThemeMode.entries.forEachIndexed { index, mode ->
                     SegmentedButton(
@@ -77,7 +77,7 @@ fun SettingsScreen(
                 }
             }
 
-            Text(stringResource(R.string.colore), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.color), style = MaterialTheme.typography.titleMedium)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                 ColorPalette.entries
                     .filter { !it.isDynamic || Build.VERSION.SDK_INT >= Build.VERSION_CODES.S }
@@ -117,7 +117,7 @@ private fun PaletteSwatch(palette: ColorPalette, selected: Boolean, onClick: () 
             modifier = Modifier.size(56.dp).clip(CircleShape).background(swatchBrush(palette)).then(ring),
         ) {
             if (selected) {
-                Icon(Icons.Default.Check, contentDescription = stringResource(R.string.selezionata), tint = Color.White)
+                Icon(Icons.Default.Check, contentDescription = stringResource(R.string.selected), tint = Color.White)
             }
         }
         Text(stringResource(palette.labelRes), style = MaterialTheme.typography.bodySmall)

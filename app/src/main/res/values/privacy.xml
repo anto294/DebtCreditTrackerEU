@@ -1,32 +1,32 @@
 <resources>
-    <string name="privacy_titolare_dati">[name or company] – [address] – [contact email]</string>
+    <string name="privacy_controller_contact">[name or company] – [address] – [contact email]</string>
 
-    <string name="privacy_titolo">Privacy policy</string>
-    <string name="privacy_aggiornata">Last updated: 5 December 2026</string>
+    <string name="privacy_title">Privacy policy</string>
+    <string name="privacy_last_updated">Last updated: 5 December 2026</string>
 
-    <string name="privacy_titolare">Data controller</string>
+    <string name="privacy_controller">Data controller</string>
 
-    <string name="privacy_dati">What data the app processes</string>
-    <string name="privacy_dati_testo">The data you enter: names and amounts of loans, counterparties (including people’s names), rates, dates, payments and notes, plus your preferences (theme, reminders, lock).</string>
+    <string name="privacy_data">What data the app processes</string>
+    <string name="privacy_data_text">The data you enter: names and amounts of loans, counterparties (including people’s names), rates, dates, payments and notes, plus your preferences (theme, reminders, lock).</string>
 
-    <string name="privacy_dove">Where the data is kept</string>
-    <string name="privacy_dove_testo">It stays on your device, in the app’s private storage. The app has no Internet access permission, no accounts, advertising or analytics, and sends no data to the controller.</string>
+    <string name="privacy_storage">Where the data is kept</string>
+    <string name="privacy_storage_text">It stays on your device, in the app’s private storage. The app has no Internet access permission, no accounts, advertising or analytics, and sends no data to the controller.</string>
 
-    <string name="privacy_uscita">When data may leave the device</string>
-    <string name="privacy_uscita_testo">If Android backup is on, app data may be copied to your Google account or transferred to a new phone: this is managed in Android settings. When you export a backup or a schedule, the file goes where you choose and is not encrypted.</string>
+    <string name="privacy_off_device">When data may leave the device</string>
+    <string name="privacy_off_device_text">If Android backup is on, app data may be copied to your Google account or transferred to a new phone: this is managed in Android settings. When you export a backup or a schedule, the file goes where you choose and is not encrypted.</string>
 
-    <string name="privacy_terzi">People whose names you enter</string>
-    <string name="privacy_terzi_testo">If you record loans with other people, enter only the data you need and handle it in line with applicable law.</string>
+    <string name="privacy_third_parties">People whose names you enter</string>
+    <string name="privacy_third_parties_text">If you record loans with other people, enter only the data you need and handle it in line with applicable law.</string>
 
-    <string name="privacy_permessi">Permissions</string>
-    <string name="privacy_permessi_testo">Notifications: for due date reminders, only if you turn them on.\nBiometrics or screen lock: for the app lock, which only receives the authentication result, never fingerprints or face images.\nOther technical permissions (restart after reboot, network state, background execution) are required by the library that schedules periodic checks.</string>
+    <string name="privacy_permissions">Permissions</string>
+    <string name="privacy_permissions_text">Notifications: for due date reminders, only if you turn them on.\nBiometrics or screen lock: for the app lock, which only receives the authentication result, never fingerprints or face images.\nOther technical permissions (restart after reboot, network state, background execution) are required by the library that schedules periodic checks.</string>
 
-    <string name="privacy_conservazione">Retention and deletion</string>
-    <string name="privacy_conservazione_testo">Data is kept until you delete it. You can delete single entries, clear the app data in Android settings or uninstall the app. Copies in Android backup and exported files must be deleted separately.</string>
+    <string name="privacy_retention">Retention and deletion</string>
+    <string name="privacy_retention_text">Data is kept until you delete it. You can delete single entries, clear the app data in Android settings or uninstall the app. Copies in Android backup and exported files must be deleted separately.</string>
 
-    <string name="privacy_diritti">Your rights (GDPR)</string>
-    <string name="privacy_diritti_testo">Since the controller does not receive your data, you view, correct, export and delete it directly in the app. For questions, write to the controller. You may lodge a complaint with your data protection authority.</string>
+    <string name="privacy_rights">Your rights (GDPR)</string>
+    <string name="privacy_rights_text">Since the controller does not receive your data, you view, correct, export and delete it directly in the app. For questions, write to the controller. You may lodge a complaint with your data protection authority.</string>
 
-    <string name="privacy_calcoli">About the calculations</string>
-    <string name="privacy_calcoli_testo">Installments, schedules and APRC are informative estimates and do not replace contract documents.</string>
+    <string name="privacy_calculations">About the calculations</string>
+    <string name="privacy_calculations_text">Installments, schedules and APRC are informative estimates and do not replace contract documents.</string>
 </resources>

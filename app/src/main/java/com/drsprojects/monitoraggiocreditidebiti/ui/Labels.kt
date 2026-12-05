@@ -10,37 +10,37 @@ import com.drsprojects.monitoraggiocreditidebiti.domain.TermUnit
 
 val Category.labelRes: Int
     @StringRes get() = when (this) {
-        Category.MORTGAGE -> R.string.cat_mutuo
-        Category.PERSONAL_LOAN -> R.string.cat_prestito_personale
-        Category.INSTALLMENT_PURCHASE -> R.string.cat_acquisto_rateale
-        Category.FAMILY_LOAN -> R.string.cat_prestito_familiare
-        Category.OTHER -> R.string.cat_altro
+        Category.MORTGAGE -> R.string.cat_mortgage
+        Category.PERSONAL_LOAN -> R.string.cat_personal_loan
+        Category.INSTALLMENT_PURCHASE -> R.string.cat_hire_purchase
+        Category.FAMILY_LOAN -> R.string.cat_family_loan
+        Category.OTHER -> R.string.cat_other
     }
 
 val PrepaymentEffect.labelRes: Int
     @StringRes get() = when (this) {
-        PrepaymentEffect.REDUCE_TERM -> R.string.riduci_durata
-        PrepaymentEffect.REDUCE_PAYMENT -> R.string.riduci_rata
+        PrepaymentEffect.REDUCE_TERM -> R.string.shorter_term
+        PrepaymentEffect.REDUCE_PAYMENT -> R.string.lower_payment
     }
 
 val TermUnit.labelRes: Int
     @StringRes get() = when (this) {
-        TermUnit.MONTHS -> R.string.mesi
-        TermUnit.YEARS -> R.string.anni
+        TermUnit.MONTHS -> R.string.months
+        TermUnit.YEARS -> R.string.years
     }
 
 val ThemeMode.labelRes: Int
     @StringRes get() = when (this) {
-        ThemeMode.SYSTEM -> R.string.sistema
-        ThemeMode.LIGHT -> R.string.chiaro
-        ThemeMode.DARK -> R.string.scuro
+        ThemeMode.SYSTEM -> R.string.system
+        ThemeMode.LIGHT -> R.string.light
+        ThemeMode.DARK -> R.string.dark
     }
 
 val ColorPalette.labelRes: Int
     @StringRes get() = when (this) {
-        ColorPalette.GREEN -> R.string.verde
-        ColorPalette.BLUE -> R.string.blu
-        ColorPalette.PURPLE -> R.string.viola
-        ColorPalette.ORANGE -> R.string.arancio
-        ColorPalette.DYNAMIC -> R.string.dinamico
+        ColorPalette.GREEN -> R.string.green
+        ColorPalette.BLUE -> R.string.blue
+        ColorPalette.PURPLE -> R.string.purple
+        ColorPalette.ORANGE -> R.string.orange
+        ColorPalette.DYNAMIC -> R.string.dynamic
     }

@@ -44,7 +44,7 @@ fun CounterpartyField(
                 open = true
             },
             label = { Text(label) },
-            placeholder = { Text(stringResource(R.string.esempio_controparte)) },
+            placeholder = { Text(stringResource(R.string.counterparty_example)) },
             singleLine = true,
             trailingIcon = {
                 if (suggestions.isNotEmpty()) ExposedDropdownMenuDefaults.TrailingIcon(expanded = true)
