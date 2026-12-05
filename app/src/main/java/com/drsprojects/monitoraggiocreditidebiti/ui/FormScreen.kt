@@ -4,9 +4,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -17,6 +17,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -97,6 +98,7 @@ private fun FormContenuto(
     val durataIniziale = esistente?.let { Durata.daMesi(it.durataMesi) }
     var nome by rememberSaveable { mutableStateOf(esistente?.nome ?: "") }
     var controparte by rememberSaveable { mutableStateOf(esistente?.controparte ?: "") }
+    var categoria by rememberSaveable { mutableStateOf(esistente?.categoria ?: CategoriaPosizione.ALTRO) }
     var capitale by rememberSaveable {
         mutableStateOf(esistente?.let { Formato.numeroInput(it.capitale) } ?: "")
     }
@@ -110,7 +112,6 @@ private fun FormContenuto(
         mutableStateOf(esistente?.dataInizio?.toEpochDay() ?: LocalDate.now().toEpochDay())
     }
     var mostraCalendario by rememberSaveable { mutableStateOf(false) }
-    var categoria by rememberSaveable { mutableStateOf(esistente?.categoria ?: CategoriaPosizione.ALTRO) }
     var note by rememberSaveable { mutableStateOf(esistente?.note ?: "") }
     var automatico by rememberSaveable { mutableStateOf(esistente?.pagamentoAutomatico ?: false) }
 
@@ -165,138 +166,133 @@ private fun FormContenuto(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text("* campi obbligatori", style = MaterialTheme.typography.bodySmall)
-            OutlinedTextField(
-                value = nome,
-                onValueChange = { nome = it },
-                label = { Text("Nome (es. Mutuo casa) *") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            CampoControparte(
-                valore = controparte,
-                onValoreChange = { controparte = it },
-                label = if (isDebito) "Banca, finanziaria o persona" else "Debitore (persona o azienda)",
-                suggerimentiAttivi = isDebito,
-            )
-            Text("Categoria", style = MaterialTheme.typography.labelLarge)
-            SelettoreCategoria(categoria = categoria, onScegli = { categoria = it })
-            OutlinedTextField(
-                value = capitale,
-                onValueChange = { capitale = it },
-                label = { Text(if (isDebito) "Importo finanziato (€) *" else "Importo prestato (€) *") },
-                singleLine = true,
-                isError = capitale.isNotBlank() && capitaleNum == null,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                modifier = Modifier.fillMaxWidth(),
-            )
-            OutlinedTextField(
-                value = tasso,
-                onValueChange = { tasso = it },
-                label = { Text("TAN annuo (%) *") },
-                singleLine = true,
-                isError = tasso.isNotBlank() && tassoNum == null,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                modifier = Modifier.fillMaxWidth(),
+            Text(
+                "* campi obbligatori",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
-            // Durata: numero + selettore Mesi/Anni, con il totale in mesi sotto il campo.
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+            Sezione("Dettagli") {
                 OutlinedTextField(
-                    value = durata,
-                    onValueChange = { durata = it },
-                    label = { Text("Durata *") },
-                    singleLine = true,
-                    isError = durata.isNotBlank() && durataNum == null,
-                    supportingText = {
-                        durataMesi?.let { Text("$it mesi in totale") }
-                    },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.weight(1f).testTag("durata"),
-                )
-                SingleChoiceSegmentedButtonRow(Modifier.weight(1f)) {
-                    UnitaDurata.entries.forEachIndexed { indice, u ->
-                        SegmentedButton(
-                            selected = unita == u,
-                            onClick = { unita = u },
-                            shape = SegmentedButtonDefaults.itemShape(indice, UnitaDurata.entries.size),
-                            modifier = Modifier.testTag("unita-${u.name}"),
-                            label = { Text(u.etichetta) },
-                        )
-                    }
-                }
-            }
-
-            // Selettore data: il campo è di sola lettura, toccandolo si apre il calendario.
-            Box(Modifier.fillMaxWidth().testTag("data-erogazione")) {
-                OutlinedTextField(
-                    value = Formato.data(data),
-                    onValueChange = {},
-                    readOnly = true,
-                    label = { Text("Data erogazione *") },
-                    trailingIcon = { Icon(Icons.Default.DateRange, contentDescription = null) },
+                    value = nome,
+                    onValueChange = { nome = it },
+                    label = { Text("Nome (es. Mutuo casa) *") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                Box(Modifier.matchParentSize().clickable { mostraCalendario = true })
-            }
-
-            OutlinedTextField(
-                value = note,
-                onValueChange = { note = it },
-                label = { Text("Note") },
-                minLines = 2,
-                modifier = Modifier.fillMaxWidth(),
-            )
-
-            Row(
-                Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Text("Registra rate automaticamente", style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        "Alla scadenza, ogni rata viene segnata come pagata.",
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
-                Switch(
-                    checked = automatico,
-                    onCheckedChange = { automatico = it },
-                    modifier = Modifier.testTag("automatico"),
+                SelettoreCategoria(categoria = categoria, onScegli = { categoria = it })
+                CampoControparte(
+                    valore = controparte,
+                    onValoreChange = { controparte = it },
+                    label = if (isDebito) "Banca, finanziaria o persona" else "Debitore (persona o azienda)",
+                    suggerimentiAttivi = isDebito,
                 )
             }
 
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    if (anteprimaRata != null && durataMesi != null) {
+            Sezione("Condizioni economiche") {
+                OutlinedTextField(
+                    value = capitale,
+                    onValueChange = { capitale = it },
+                    label = { Text(if (isDebito) "Importo finanziato (€) *" else "Importo prestato (€) *") },
+                    singleLine = true,
+                    isError = capitale.isNotBlank() && capitaleNum == null,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = tasso,
+                    onValueChange = { tasso = it },
+                    label = { Text("TAN annuo (%) *") },
+                    singleLine = true,
+                    isError = tasso.isNotBlank() && tassoNum == null,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    OutlinedTextField(
+                        value = durata,
+                        onValueChange = { durata = it },
+                        label = { Text("Durata *") },
+                        singleLine = true,
+                        isError = durata.isNotBlank() && durataNum == null,
+                        supportingText = {
+                            durataMesi?.let { Text("$it mesi in totale") }
+                        },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.weight(1f).testTag("durata"),
+                    )
+                    SingleChoiceSegmentedButtonRow(Modifier.weight(1f)) {
+                        UnitaDurata.entries.forEachIndexed { indice, u ->
+                            SegmentedButton(
+                                selected = unita == u,
+                                onClick = { unita = u },
+                                shape = SegmentedButtonDefaults.itemShape(indice, UnitaDurata.entries.size),
+                                modifier = Modifier.testTag("unita-${u.name}"),
+                                label = { Text(u.etichetta) },
+                            )
+                        }
+                    }
+                }
+                AnteprimaRata(anteprimaRata, durataMesi)
+            }
+
+            Sezione("Date e note") {
+                Box(Modifier.fillMaxWidth().testTag("data-erogazione")) {
+                    OutlinedTextField(
+                        value = Formato.data(data),
+                        onValueChange = {},
+                        readOnly = true,
+                        label = { Text("Data erogazione *") },
+                        trailingIcon = { Icon(Icons.Default.DateRange, contentDescription = null) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    // Area sopra il campo che apre il calendario.
+                    Box(Modifier.matchParentSize().clickable { mostraCalendario = true })
+                }
+                OutlinedTextField(
+                    value = note,
+                    onValueChange = { note = it },
+                    label = { Text("Note") },
+                    minLines = 2,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+
+            Sezione("Automazione") {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Registra rate automaticamente", style = MaterialTheme.typography.bodyLarge)
                         Text(
-                            "Rata mensile stimata: ${Formato.euro(anteprimaRata)}",
-                            style = MaterialTheme.typography.titleSmall,
-                        )
-                        Text(
-                            "Totale rate: ${Formato.euro(anteprimaRata * durataMesi)}",
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
-                    } else {
-                        Text(
-                            "Compila importo, TAN e durata per vedere la rata.",
-                            style = MaterialTheme.typography.bodyMedium,
+                            "Alla scadenza, ogni rata viene segnata come pagata.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    Text(
-                        "Calcolo con ammortamento alla francese (rata costante). Spese e TAEG non inclusi.",
-                        style = MaterialTheme.typography.bodySmall,
+                    Switch(
+                        checked = automatico,
+                        onCheckedChange = { automatico = it },
+                        modifier = Modifier.testTag("automatico"),
                     )
                 }
             }
 
+            if (mancanti.isNotEmpty()) {
+                Text(
+                    "Da completare: ${mancanti.joinToString(", ")}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
             Button(
                 onClick = {
                     if (valido) {
@@ -321,13 +317,6 @@ private fun FormContenuto(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text("Salva")
-            }
-            if (mancanti.isNotEmpty()) {
-                Text(
-                    "Da completare: ${mancanti.joinToString(", ")}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                )
             }
         }
     }
@@ -354,6 +343,62 @@ private fun FormContenuto(
             },
         ) {
             DatePicker(state = statoCalendario)
+        }
+    }
+}
+
+/** Sezione del form: titolo colorato dentro una card arrotondata. */
+@Composable
+private fun Sezione(titolo: String, contenuto: @Composable ColumnScope.() -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+    ) {
+        Column(
+            Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                titolo,
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            contenuto()
+        }
+    }
+}
+
+/** Riepilogo della rata stimata, mostrato dentro la sezione Condizioni. */
+@Composable
+private fun AnteprimaRata(rata: Double?, durataMesi: Int?) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (rata != null && durataMesi != null) {
+                Text(
+                    "Rata mensile stimata: ${Formato.euro(rata)}",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+                Text(
+                    "Totale rate: ${Formato.euro(rata * durataMesi)}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+            } else {
+                Text(
+                    "Compila importo, TAN e durata per vedere la rata.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+            }
+            Text(
+                "Ammortamento alla francese (rata costante). Spese e TAEG non inclusi.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
         }
     }
 }
