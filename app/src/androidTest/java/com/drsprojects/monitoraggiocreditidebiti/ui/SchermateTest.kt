@@ -9,8 +9,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.drsprojects.monitoraggiocreditidebiti.data.Posizione
-import com.drsprojects.monitoraggiocreditidebiti.data.TipoPosizione
+import com.drsprojects.monitoraggiocreditidebiti.data.Position
+import com.drsprojects.monitoraggiocreditidebiti.data.PositionType
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -24,32 +24,32 @@ class SchermateTest {
     @get:Rule
     val rule = createComposeRule()
 
-    private val mutuo = Posizione(
+    private val mutuo = Position(
         id = 1,
-        tipo = TipoPosizione.DEBITO,
-        nome = "Mutuo casa",
-        controparte = "Banca",
-        capitale = 12_000.0,
-        tassoAnnuo = 0.0,
-        durataMesi = 12,
-        dataInizio = LocalDate.of(2025, 1, 1),
+        type = PositionType.DEBT,
+        name = "Mutuo casa",
+        counterparty = "Banca",
+        principal = 12_000.0,
+        annualRate = 0.0,
+        termMonths = 12,
+        startDate = LocalDate.of(2025, 1, 1),
     )
 
-    private val auto = mutuo.copy(id = 2, nome = "Auto nuova", controparte = "Finanziaria")
+    private val auto = mutuo.copy(id = 2, name = "Auto nuova", counterparty = "Finanziaria")
 
-    private fun mostraLista(onApri: (Long) -> Unit = {}, onImpostazioni: () -> Unit = {}) {
+    private fun mostraLista(onOpen: (Long) -> Unit = {}, onSettings: () -> Unit = {}) {
         rule.setContent {
-            ListaScreen(
-                tipo = TipoPosizione.DEBITO,
-                posizioni = listOf(mutuo, auto),
-                pagamenti = emptyList(),
-                oggi = LocalDate.of(2025, 1, 15),
-                onApri = onApri,
-                onNuova = {},
-                onCambiaTipo = {},
-                onImpostazioni = onImpostazioni,
-                onPanoramica = {},
-                onArchivio = {},
+            ListScreen(
+                type = PositionType.DEBT,
+                positions = listOf(mutuo, auto),
+                payments = emptyList(),
+                today = LocalDate.of(2025, 1, 15),
+                onOpen = onOpen,
+                onNew = {},
+                onTypeChange = {},
+                onSettings = onSettings,
+                onOverview = {},
+                onArchive = {},
             )
         }
     }
@@ -57,7 +57,7 @@ class SchermateTest {
     @Test
     fun laRicercaFiltraLeposizioni() {
         mostraLista()
-        rule.onNodeWithTag("cerca").performTextInput("auto")
+        rule.onNodeWithTag("search").performTextInput("auto")
         rule.onNodeWithText("Auto nuova").assertExists()
         rule.onNodeWithText("Mutuo casa").assertDoesNotExist()
     }
@@ -67,43 +67,43 @@ class SchermateTest {
         var ripristinata = 0L
         var eliminata = 0L
         rule.setContent {
-            ArchivioScreen(
-                posizioni = listOf(mutuo.copy(archiviata = true), auto),
-                pagamenti = emptyList(),
-                oggi = LocalDate.of(2025, 1, 15),
-                onApri = {},
-                onRipristina = { ripristinata = it.id },
-                onElimina = { eliminata = it.id },
-                onIndietro = {},
+            ArchiveScreen(
+                positions = listOf(mutuo.copy(archived = true), auto),
+                payments = emptyList(),
+                today = LocalDate.of(2025, 1, 15),
+                onOpen = {},
+                onRestore = { ripristinata = it.id },
+                onDelete = { eliminata = it.id },
+                onBack = {},
             )
         }
         rule.onNodeWithText("Auto nuova").assertDoesNotExist()
-        rule.onNodeWithTag("ripristina-1").performClick()
+        rule.onNodeWithTag("restore-1").performClick()
         assertEquals(1L, ripristinata)
 
-        rule.onNodeWithTag("elimina-1").performClick()
+        rule.onNodeWithTag("delete-1").performClick()
         assertEquals(0L, eliminata) // serve la conferma
-        rule.onNodeWithTag("conferma-elimina").performClick()
+        rule.onNodeWithTag("confirm-delete").performClick()
         assertEquals(1L, eliminata)
     }
 
     @Test
     fun toccandoUnaPosizioneSiApreIlDettaglio() {
         var aperta = 0L
-        mostraLista(onApri = { aperta = it })
+        mostraLista(onOpen = { aperta = it })
         rule.onNodeWithText("Auto nuova").performClick()
         assertEquals(2L, aperta)
     }
 
     @Test
     fun ilFormAbilitaSalvaSoloConICampiObbligatori() {
-        var salvata: Posizione? = null
+        var salvata: Position? = null
         rule.setContent {
-            FormContenuto(
-                tipo = TipoPosizione.DEBITO,
-                esistente = null,
-                onSalva = { salvata = it },
-                onIndietro = {},
+            FormContent(
+                type = PositionType.DEBT,
+                existing = null,
+                onSave = { salvata = it },
+                onBack = {},
             )
         }
         rule.onNodeWithTag("salva").performScrollTo().assertIsNotEnabled()
@@ -114,7 +114,7 @@ class SchermateTest {
         rule.onNodeWithTag("durata").performScrollTo().performTextInput("2")
         rule.onNodeWithTag("salva").performScrollTo().assertIsEnabled().performClick()
 
-        assertEquals(1500.0, salvata!!.capitale, 1e-9)
-        assertEquals(24, salvata!!.durataMesi)
+        assertEquals(1500.0, salvata!!.principal, 1e-9)
+        assertEquals(24, salvata!!.termMonths)
     }
 }

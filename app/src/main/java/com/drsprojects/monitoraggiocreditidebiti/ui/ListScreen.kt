@@ -1,0 +1,370 @@
+package com.drsprojects.monitoraggiocreditidebiti.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.drsprojects.monitoraggiocreditidebiti.R
+import com.drsprojects.monitoraggiocreditidebiti.data.Category
+import com.drsprojects.monitoraggiocreditidebiti.data.Payment
+import com.drsprojects.monitoraggiocreditidebiti.data.Position
+import com.drsprojects.monitoraggiocreditidebiti.data.PositionType
+import com.drsprojects.monitoraggiocreditidebiti.domain.Amortization
+import com.drsprojects.monitoraggiocreditidebiti.domain.Analytics
+import com.drsprojects.monitoraggiocreditidebiti.domain.PositionSummary
+import java.time.LocalDate
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ListScreen(
+    type: PositionType,
+    positions: List<Position>,
+    payments: List<Payment>,
+    today: LocalDate,
+    onOpen: (Long) -> Unit,
+    onNew: () -> Unit,
+    onTypeChange: (PositionType) -> Unit,
+    onSettings: () -> Unit,
+    onOverview: () -> Unit,
+    onArchive: () -> Unit,
+) {
+    var query by rememberSaveable { mutableStateOf("") }
+    var category by rememberSaveable { mutableStateOf<Category?>(null) }
+    var showClosed by rememberSaveable { mutableStateOf(false) }
+    val ofType = positions.filter { it.type == type && !it.archived }
+    val paymentsByPosition = payments.groupBy { it.positionId }
+    val summaries = ofType.associateWith { Amortization.summarize(it, paymentsByPosition[it.id].orEmpty(), today) }
+    val open = summaries.values.filter { !it.isClosed }
+    val visible = Analytics.filter(ofType, query, category)
+        .filter { summaries.getValue(it).isClosed == showClosed }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.titolo_lista), style = MaterialTheme.typography.titleLarge) },
+                actions = { MainMenu(onOverview, onArchive, onSettings) },
+            )
+        },
+        floatingActionButton = {
+            FloatingActionButton(onClick = onNew) {
+                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.nuova_posizione))
+            }
+        },
+    ) { padding ->
+        LazyColumn(
+            modifier = Modifier.padding(padding),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            item { TypeSelector(type, onTypeChange) }
+            item {
+                SummaryPanel(
+                    type = type,
+                    balance = open.sumOf { it.balance },
+                    monthly = open.sumOf { it.currentInstallment },
+                    overdue = open.sumOf { it.overdueCount },
+                    openCount = open.size,
+                )
+            }
+            if (ofType.isNotEmpty()) {
+                item {
+                    Filters(
+                        query = query,
+                        onQueryChange = { query = it },
+                        categories = ofType.map { it.category }.distinct(),
+                        category = category,
+                        onCategoryChange = { category = it },
+                        showClosed = showClosed,
+                        onShowClosedChange = { showClosed = it },
+                        closedCount = ofType.size - open.size,
+                    )
+                }
+            }
+            if (ofType.isEmpty()) {
+                item { EmptyList(type) }
+            } else if (visible.isEmpty()) {
+                item { Text(stringResource(R.string.nessun_risultato), Modifier.padding(16.dp)) }
+            }
+            items(visible, key = { it.id }) { position ->
+                PositionCard(position, summaries.getValue(position), onClick = { onOpen(position.id) })
+            }
+        }
+    }
+}
+
+/** Overflow menu in the top bar. */
+@Composable
+private fun MainMenu(onOverview: () -> Unit, onArchive: () -> Unit, onSettings: () -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    fun choose(action: () -> Unit) {
+        expanded = false
+        action()
+    }
+    Box {
+        IconButton(onClick = { expanded = true }, modifier = Modifier.testTag("menu")) {
+            Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.menu))
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.panoramica)) },
+                leadingIcon = { Icon(Icons.Default.Info, contentDescription = null) },
+                onClick = { choose(onOverview) },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.archive)) },
+                leadingIcon = { Icon(painterResource(R.drawable.ic_archive), contentDescription = null) },
+                onClick = { choose(onArchive) },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.impostazioni)) },
+                leadingIcon = { Icon(Icons.Default.Settings, contentDescription = null) },
+                onClick = { choose(onSettings) },
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TypeSelector(type: PositionType, onTypeChange: (PositionType) -> Unit) {
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        PositionType.entries.forEachIndexed { index, option ->
+            SegmentedButton(
+                selected = option == type,
+                onClick = { onTypeChange(option) },
+                shape = SegmentedButtonDefaults.itemShape(index, PositionType.entries.size),
+                label = { Text(stringResource(if (option == PositionType.DEBT) R.string.debiti else R.string.crediti)) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun SummaryPanel(type: PositionType, balance: Double, monthly: Double, overdue: Int, openCount: Int) {
+    val colors = MaterialTheme.colorScheme
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.large)
+            .background(Brush.linearGradient(listOf(colors.primary, colors.tertiary)))
+            .padding(20.dp),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            val title = if (type == PositionType.DEBT) R.string.debiti_residui else R.string.crediti_residui
+            Text(
+                stringResource(title),
+                style = MaterialTheme.typography.labelLarge,
+                color = colors.onPrimary.copy(alpha = 0.85f),
+            )
+            Text(Format.money(balance), style = MaterialTheme.typography.displaySmall, color = colors.onPrimary)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Pill(Icons.Default.DateRange, stringResource(R.string.al_mese, Format.money(monthly)))
+                Pill(
+                    Icons.Default.Warning,
+                    if (overdue > 0) overdueLabel(overdue) else pluralStringResource(R.plurals.aperte, openCount, openCount),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun Pill(icon: ImageVector, text: String) {
+    val colors = MaterialTheme.colorScheme
+    Surface(color = colors.onPrimary.copy(alpha = 0.18f), shape = CircleShape) {
+        Row(
+            Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Icon(icon, contentDescription = null, tint = colors.onPrimary, modifier = Modifier.size(16.dp))
+            Text(text, style = MaterialTheme.typography.labelLarge, color = colors.onPrimary)
+        }
+    }
+}
+
+@Composable
+private fun PositionCard(position: Position, summary: PositionSummary, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Card(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = colors.surfaceContainer),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier.size(48.dp).clip(CircleShape).background(colors.primaryContainer),
+                ) {
+                    Icon(
+                        position.category.icon(),
+                        contentDescription = stringResource(position.category.labelRes),
+                        tint = colors.onPrimaryContainer,
+                    )
+                }
+                Column(Modifier.weight(1f)) {
+                    Text(position.name, style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "${stringResource(position.category.labelRes)} · ${position.counterparty}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.onSurfaceVariant,
+                    )
+                }
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(Format.money(summary.balance), style = MaterialTheme.typography.titleMedium, color = colors.primary)
+                    Text(
+                        stringResource(R.string.rata_importo, Format.money(summary.currentInstallment)),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.onSurfaceVariant,
+                    )
+                }
+            }
+            LinearProgressIndicator(
+                progress = { if (summary.totalCount == 0) 0f else summary.paidCount.toFloat() / summary.totalCount },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(
+                    stringResource(R.string.rate_pagate, summary.paidCount, summary.totalCount),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                if (summary.overdueCount > 0) {
+                    Text(overdueLabel(summary.overdueCount), style = MaterialTheme.typography.bodySmall, color = colors.error)
+                } else {
+                    summary.nextInstallment?.let {
+                        Text(
+                            stringResource(R.string.prossima_il, Format.date(it.dueDate)),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Search, category filter and closed positions. */
+@Composable
+private fun Filters(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    categories: List<Category>,
+    category: Category?,
+    onCategoryChange: (Category?) -> Unit,
+    showClosed: Boolean,
+    onShowClosedChange: (Boolean) -> Unit,
+    closedCount: Int,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        OutlinedTextField(
+            value = query,
+            onValueChange = onQueryChange,
+            placeholder = { Text(stringResource(R.string.cerca)) },
+            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+            singleLine = true,
+            shape = CircleShape,
+            modifier = Modifier.fillMaxWidth().testTag("search"),
+        )
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (closedCount > 0 || showClosed) {
+                FilterChip(
+                    selected = showClosed,
+                    onClick = { onShowClosedChange(!showClosed) },
+                    label = { Text(stringResource(R.string.chiuse, closedCount)) },
+                    modifier = Modifier.testTag("closed"),
+                )
+            }
+            if (categories.size > 1 || category != null) {
+                categories.forEach { option ->
+                    FilterChip(
+                        selected = category == option,
+                        onClick = { onCategoryChange(if (category == option) null else option) },
+                        label = { Text(stringResource(option.labelRes)) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun overdueLabel(count: Int): String = pluralStringResource(R.plurals.scadute, count, count)
+
+@Composable
+private fun EmptyList(type: PositionType) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+    ) {
+        Column(
+            Modifier.fillMaxWidth().padding(32.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                stringResource(if (type == PositionType.DEBT) R.string.nessun_debito else R.string.nessun_credito),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Text(
+                stringResource(R.string.premi_piu),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}

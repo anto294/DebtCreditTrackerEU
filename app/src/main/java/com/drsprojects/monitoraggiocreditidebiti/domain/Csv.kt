@@ -2,26 +2,26 @@ package com.drsprojects.monitoraggiocreditidebiti.domain
 
 import java.util.Locale
 
-/** Piano di ammortamento in CSV, con separatore ';' e virgola decimale (fogli di calcolo europei). */
+/** CSV for euro-area spreadsheets: semicolon delimiter and decimal comma. */
 object Csv {
 
-    fun piano(rate: List<Rata>): String = buildString {
+    fun schedule(installments: List<Installment>): String = buildString {
         appendLine("Rata;Scadenza;Importo;Capitale;Interessi;Spese;Residuo;TAN")
-        rate.forEach {
+        installments.forEach {
             appendLine(
                 listOf(
-                    it.numero.toString(),
-                    it.scadenza.toString(),
-                    numero(it.importo),
-                    numero(it.quotaCapitale),
-                    numero(it.quotaInteressi),
-                    numero(it.spese),
-                    numero(it.residuoDopo),
-                    numero(it.tasso),
+                    it.number.toString(),
+                    it.dueDate.toString(),
+                    number(it.amount),
+                    number(it.principalPart),
+                    number(it.interestPart),
+                    number(it.fee),
+                    number(it.balanceAfter),
+                    number(it.annualRate),
                 ).joinToString(";"),
             )
         }
     }
 
-    private fun numero(valore: Double): String = String.format(Locale.ITALY, "%.2f", valore)
+    private fun number(value: Double): String = String.format(Locale.ITALY, "%.2f", value)
 }

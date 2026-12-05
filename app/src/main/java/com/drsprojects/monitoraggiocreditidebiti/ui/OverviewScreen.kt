@@ -1,0 +1,180 @@
+package com.drsprojects.monitoraggiocreditidebiti.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.drsprojects.monitoraggiocreditidebiti.R
+import com.drsprojects.monitoraggiocreditidebiti.data.Payment
+import com.drsprojects.monitoraggiocreditidebiti.data.Position
+import com.drsprojects.monitoraggiocreditidebiti.data.PositionType
+import com.drsprojects.monitoraggiocreditidebiti.domain.Analytics
+import com.drsprojects.monitoraggiocreditidebiti.domain.DueItem
+import com.drsprojects.monitoraggiocreditidebiti.domain.Overview
+import java.time.LocalDate
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun OverviewScreen(
+    positions: List<Position>,
+    payments: List<Payment>,
+    today: LocalDate,
+    onOpen: (Long) -> Unit,
+    onBack: () -> Unit,
+) {
+    val overview = remember(positions, payments, today) { Analytics.overview(positions, payments, today) }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.panoramica)) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.indietro))
+                    }
+                },
+            )
+        },
+    ) { padding ->
+        LazyColumn(
+            modifier = Modifier.padding(padding),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            item { NetBalance(overview) }
+            item { Comparison(overview) }
+            item {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Tile(stringResource(R.string.pagare_nel_mese), overview.toPayThisMonth, Modifier.weight(1f))
+                    Tile(stringResource(R.string.incassare_nel_mese), overview.toReceiveThisMonth, Modifier.weight(1f))
+                }
+            }
+            item { Text(stringResource(R.string.prossime_scadenze), style = MaterialTheme.typography.titleMedium) }
+            if (overview.upcoming.isEmpty()) {
+                item { Text(stringResource(R.string.nessuna_aperta)) }
+            }
+            items(overview.upcoming, key = { "${it.position.id}-${it.installment.number}" }) { item ->
+                DueRow(item, today, onClick = { onOpen(item.position.id) })
+            }
+        }
+    }
+}
+
+@Composable
+private fun NetBalance(overview: Overview) {
+    val colors = MaterialTheme.colorScheme
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.large)
+            .background(Brush.linearGradient(listOf(colors.primary, colors.tertiary)))
+            .padding(20.dp),
+    ) {
+        Text(stringResource(R.string.saldo_netto), style = MaterialTheme.typography.labelLarge, color = colors.onPrimary)
+        Text(Format.money(overview.netBalance), style = MaterialTheme.typography.displaySmall, color = colors.onPrimary)
+    }
+}
+
+/** Proportional bars of outstanding debts and credits. */
+@Composable
+private fun Comparison(overview: Overview) {
+    val max = maxOf(overview.outstandingDebts, overview.outstandingCredits, 1.0)
+    Card(
+        Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Bar(
+                stringResource(R.string.debiti),
+                overview.outstandingDebts,
+                (overview.outstandingDebts / max).toFloat(),
+                MaterialTheme.colorScheme.error,
+            )
+            Bar(
+                stringResource(R.string.crediti),
+                overview.outstandingCredits,
+                (overview.outstandingCredits / max).toFloat(),
+                MaterialTheme.colorScheme.primary,
+            )
+        }
+    }
+}
+
+@Composable
+private fun Bar(label: String, value: Double, fraction: Float, color: Color) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(label, style = MaterialTheme.typography.bodyMedium)
+            Text(Format.money(value), style = MaterialTheme.typography.titleSmall)
+        }
+        Box(Modifier.fillMaxWidth().height(10.dp).clip(CircleShape).background(MaterialTheme.colorScheme.outlineVariant)) {
+            Box(Modifier.fillMaxWidth(fraction).height(10.dp).clip(CircleShape).background(color))
+        }
+    }
+}
+
+@Composable
+private fun Tile(title: String, value: Double, modifier: Modifier) {
+    Card(modifier, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(title, style = MaterialTheme.typography.bodySmall, minLines = 2)
+            Text(Format.money(value), style = MaterialTheme.typography.titleLarge)
+        }
+    }
+}
+
+@Composable
+private fun DueRow(item: DueItem, today: LocalDate, onClick: () -> Unit) {
+    val overdue = item.installment.dueDate.isBefore(today)
+    val debt = item.position.type == PositionType.DEBT
+    val colors = MaterialTheme.colorScheme
+    Card(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = if (overdue) colors.errorContainer else colors.surfaceContainer),
+    ) {
+        Row(
+            Modifier.padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Icon(item.position.category.icon(), contentDescription = null)
+            Column(Modifier.weight(1f)) {
+                Text(item.position.name, style = MaterialTheme.typography.titleSmall)
+                Text(
+                    stringResource(if (debt) R.string.da_pagare_il else R.string.da_incassare_il, Format.date(item.installment.dueDate)),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            Text(Format.money(item.installment.amount), style = MaterialTheme.typography.titleMedium)
+        }
+    }
+}

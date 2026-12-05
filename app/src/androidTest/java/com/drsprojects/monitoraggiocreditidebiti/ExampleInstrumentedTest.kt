@@ -6,7 +6,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Test
 import org.junit.runner.RunWith
 
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
 
 /**
  * Instrumented test, which will execute on an Android device.
@@ -16,9 +16,9 @@ import org.junit.Assert.*
 @RunWith(AndroidJUnit4::class)
 class ExampleInstrumentedTest {
     @Test
-    fun useAppContext() {
-        // Context of the app under test.
+    fun appHasMainLauncherActivity() {
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext
-        assertEquals("com.drsprojects.monitoraggiocreditidebiti", appContext.packageName)
+        val launchIntent = appContext.packageManager.getLaunchIntentForPackage(appContext.packageName)
+        assertEquals(MainActivity::class.java.name, launchIntent?.component?.className)
     }
 }

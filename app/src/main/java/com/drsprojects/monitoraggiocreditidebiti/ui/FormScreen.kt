@@ -1,9 +1,5 @@
 package com.drsprojects.monitoraggiocreditidebiti.ui
 
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
-import com.drsprojects.monitoraggiocreditidebiti.R
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -44,136 +40,139 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.drsprojects.monitoraggiocreditidebiti.data.CategoriaPosizione
-import com.drsprojects.monitoraggiocreditidebiti.data.Posizione
-import com.drsprojects.monitoraggiocreditidebiti.data.TipoPosizione
-import com.drsprojects.monitoraggiocreditidebiti.domain.Ammortamento
-import com.drsprojects.monitoraggiocreditidebiti.domain.Durata
-import com.drsprojects.monitoraggiocreditidebiti.domain.UnitaDurata
+import com.drsprojects.monitoraggiocreditidebiti.R
+import com.drsprojects.monitoraggiocreditidebiti.data.Category
+import com.drsprojects.monitoraggiocreditidebiti.data.Position
+import com.drsprojects.monitoraggiocreditidebiti.data.PositionType
+import com.drsprojects.monitoraggiocreditidebiti.domain.Amortization
+import com.drsprojects.monitoraggiocreditidebiti.domain.Term
+import com.drsprojects.monitoraggiocreditidebiti.domain.TermUnit
 import kotlinx.coroutines.flow.flowOf
 import java.time.LocalDate
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FormScreen(
-    tipo: TipoPosizione,
+    type: PositionType,
     id: Long,
-    vm: MonitoraggioViewModel,
-    onFatto: () -> Unit,
+    vm: LedgerViewModel,
+    onDone: () -> Unit,
 ) {
-    val esistente by remember(id) {
-        if (id == 0L) flowOf<Posizione?>(null) else vm.osservaPosizione(id)
+    val existing by remember(id) {
+        if (id == 0L) flowOf<Position?>(null) else vm.observePosition(id)
     }.collectAsState(initial = null)
 
-    if (id != 0L && esistente == null) {
+    if (id != 0L && existing == null) {
         Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.caricamento)) }) }) { padding ->
             Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
             }
         }
     } else {
-        FormContenuto(
-            tipo = tipo,
-            esistente = esistente,
-            onSalva = { posizione -> vm.salva(posizione, onFatto) },
-            onIndietro = onFatto,
+        FormContent(
+            type = type,
+            existing = existing,
+            onSave = { position -> vm.save(position, onDone) },
+            onBack = onDone,
         )
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun FormContenuto(
-    tipo: TipoPosizione,
-    esistente: Posizione?,
-    onSalva: (Posizione) -> Unit,
-    onIndietro: () -> Unit,
+internal fun FormContent(
+    type: PositionType,
+    existing: Position?,
+    onSave: (Position) -> Unit,
+    onBack: () -> Unit,
 ) {
-    val isDebito = tipo == TipoPosizione.DEBITO
-    val durataIniziale = esistente?.let { Durata.daMesi(it.durataMesi) }
-    var nome by rememberSaveable { mutableStateOf(esistente?.nome ?: "") }
-    var controparte by rememberSaveable { mutableStateOf(esistente?.controparte ?: "") }
-    var categoria by rememberSaveable { mutableStateOf(esistente?.categoria ?: CategoriaPosizione.ALTRO) }
-    var capitale by rememberSaveable {
-        mutableStateOf(esistente?.let { Formato.importoInput(it.capitale) } ?: "")
+    val isDebt = type == PositionType.DEBT
+    val initialTerm = existing?.let { Term.fromMonths(it.termMonths) }
+    var name by rememberSaveable { mutableStateOf(existing?.name ?: "") }
+    var counterparty by rememberSaveable { mutableStateOf(existing?.counterparty ?: "") }
+    var category by rememberSaveable { mutableStateOf(existing?.category ?: Category.OTHER) }
+    var principal by rememberSaveable {
+        mutableStateOf(existing?.let { Format.amountInput(it.principal) } ?: "")
     }
-    var tasso by rememberSaveable {
-        mutableStateOf(esistente?.let { Formato.numeroInput(it.tassoAnnuo) } ?: "")
+    var annualRate by rememberSaveable {
+        mutableStateOf(existing?.let { Format.numberInput(it.annualRate) } ?: "")
     }
-    var durata by rememberSaveable { mutableStateOf(durataIniziale?.first?.toString() ?: "") }
-    var unita by rememberSaveable { mutableStateOf(durataIniziale?.second ?: UnitaDurata.ANNI) }
-    var speseIniziali by rememberSaveable {
-        mutableStateOf(esistente?.speseIniziali?.takeIf { it > 0 }?.let(Formato::importoInput) ?: "")
+    var termText by rememberSaveable { mutableStateOf(initialTerm?.first?.toString() ?: "") }
+    var unit by rememberSaveable { mutableStateOf(initialTerm?.second ?: TermUnit.YEARS) }
+    var upfrontFees by rememberSaveable {
+        mutableStateOf(existing?.upfrontFees?.takeIf { it > 0 }?.let(Format::amountInput) ?: "")
     }
-    var speseRata by rememberSaveable {
-        mutableStateOf(esistente?.speseRata?.takeIf { it > 0 }?.let(Formato::importoInput) ?: "")
+    var installmentFee by rememberSaveable {
+        mutableStateOf(existing?.installmentFee?.takeIf { it > 0 }?.let(Format::amountInput) ?: "")
     }
-    // Date memorizzate come epochDay (Long) per poter essere salvate nel bundle.
-    var dataErogazione by rememberSaveable {
-        mutableStateOf(esistente?.dataInizio?.toEpochDay() ?: LocalDate.now().toEpochDay())
+    // Store dates as epoch days (Long) so they can be saved in the bundle.
+    var startEpochDay by rememberSaveable {
+        mutableStateOf(existing?.startDate?.toEpochDay() ?: LocalDate.now().toEpochDay())
     }
-    var primaDiversa by rememberSaveable { mutableStateOf(esistente?.dataPrimaRata != null) }
-    var dataPrima by rememberSaveable {
+    var useCustomFirstDueDate by rememberSaveable { mutableStateOf(existing?.firstDueDate != null) }
+    var firstDueEpochDay by rememberSaveable {
         mutableStateOf(
-            esistente?.dataPrimaRata?.toEpochDay()
-                ?: LocalDate.ofEpochDay(dataErogazione).plusMonths(1).toEpochDay(),
+            existing?.firstDueDate?.toEpochDay()
+                ?: LocalDate.ofEpochDay(startEpochDay).plusMonths(1).toEpochDay(),
         )
     }
-    var note by rememberSaveable { mutableStateOf(esistente?.note ?: "") }
-    var automatico by rememberSaveable { mutableStateOf(esistente?.pagamentoAutomatico ?: false) }
-    var mostraPiano by rememberSaveable { mutableStateOf(false) }
-    // Impedisce che un doppio tocco su Salva crei due posizioni.
-    var salvataggioInCorso by remember { mutableStateOf(false) }
+    var notes by rememberSaveable { mutableStateOf(existing?.notes ?: "") }
+    var autoPay by rememberSaveable { mutableStateOf(existing?.autoPay ?: false) }
+    var showSchedule by rememberSaveable { mutableStateOf(false) }
+    // Prevent a double tap on Save from creating two positions.
+    var saving by remember { mutableStateOf(false) }
 
-    val capitaleNum = Formato.parseImporto(capitale)?.takeIf { it > 0 }
-    val tassoNum = Formato.parseTasso(tasso)
-    val durataNum = durata.trim().toIntOrNull()
-    val durataMesi = durataNum?.let { Durata.mesiValidi(it, unita) }
-    val speseInizialiNum = if (speseIniziali.isBlank()) 0.0 else Formato.parseImporto(speseIniziali)
-    val speseRataNum = if (speseRata.isBlank()) 0.0 else Formato.parseImporto(speseRata)
-    val data = LocalDate.ofEpochDay(dataErogazione)
-    val prima = LocalDate.ofEpochDay(dataPrima)
-    val primaValida = !primaDiversa || prima.isAfter(data)
+    val principalAmount = Format.parseAmount(principal)?.takeIf { it > 0 }
+    val rateValue = Format.parseRate(annualRate)
+    val termValue = termText.trim().toIntOrNull()
+    val termMonths = termValue?.let { Term.validMonths(it, unit) }
+    val upfrontFeesAmount = if (upfrontFees.isBlank()) 0.0 else Format.parseAmount(upfrontFees)
+    val installmentFeeAmount = if (installmentFee.isBlank()) 0.0 else Format.parseAmount(installmentFee)
+    val startDate = LocalDate.ofEpochDay(startEpochDay)
+    val firstDueDate = LocalDate.ofEpochDay(firstDueEpochDay)
+    val validFirstDueDate = !useCustomFirstDueDate || firstDueDate.isAfter(startDate)
 
-    // Posizione costruita dai campi numerici: serve per anteprima, piano e salvataggio.
-    val bozza = if (capitaleNum != null && tassoNum != null && durataMesi != null &&
-        speseInizialiNum != null && speseRataNum != null && primaValida
+    // Build the draft from valid numeric fields for the preview, schedule, and save action.
+    val draft = if (principalAmount != null && rateValue != null && termMonths != null &&
+        upfrontFeesAmount != null && installmentFeeAmount != null && validFirstDueDate
     ) {
-        Posizione(
-            id = esistente?.id ?: 0L,
-            tipo = tipo,
-            nome = nome.trim(),
-            controparte = controparte.trim(),
-            capitale = capitaleNum,
-            tassoAnnuo = tassoNum,
-            durataMesi = durataMesi,
-            dataInizio = data,
-            note = note.trim(),
-            pagamentoAutomatico = automatico,
-            categoria = categoria,
-            dataPrimaRata = if (primaDiversa) prima else null,
-            speseIniziali = speseInizialiNum,
-            speseRata = speseRataNum,
-            variazioni = esistente?.variazioni.orEmpty(),
-            versamenti = esistente?.versamenti.orEmpty(),
-            archiviata = esistente?.archiviata ?: false,
+        Position(
+            id = existing?.id ?: 0L,
+            type = type,
+            name = name.trim(),
+            counterparty = counterparty.trim(),
+            principal = principalAmount,
+            annualRate = rateValue,
+            termMonths = termMonths,
+            startDate = startDate,
+            notes = notes.trim(),
+            autoPay = autoPay,
+            category = category,
+            firstDueDate = if (useCustomFirstDueDate) firstDueDate else null,
+            upfrontFees = upfrontFeesAmount,
+            installmentFee = installmentFeeAmount,
+            rateChanges = existing?.rateChanges.orEmpty(),
+            prepayments = existing?.prepayments.orEmpty(),
+            archived = existing?.archived ?: false,
         )
     } else {
         null
     }
 
-    // Il pulsante Salva si attiva solo quando i dati sono completi e validi.
-    val mancanti = buildList {
-        if (nome.isBlank()) add(R.string.manca_nome)
-        if (capitaleNum == null) add(R.string.manca_importo)
-        if (tassoNum == null) add(R.string.manca_tan)
-        if (durataMesi == null) add(R.string.manca_durata)
-        if (speseInizialiNum == null || speseRataNum == null) add(R.string.manca_spese)
-        if (!primaValida) add(R.string.manca_prima_rata)
+    // Enable Save only when all required data is present and valid.
+    val missingFields = buildList {
+        if (name.isBlank()) add(R.string.manca_nome)
+        if (principalAmount == null) add(R.string.manca_importo)
+        if (rateValue == null) add(R.string.manca_tan)
+        if (termMonths == null) add(R.string.manca_durata)
+        if (upfrontFeesAmount == null || installmentFeeAmount == null) add(R.string.manca_spese)
+        if (!validFirstDueDate) add(R.string.manca_prima_rata)
     }
-    val valido = mancanti.isEmpty() && bozza != null
+    val isValid = missingFields.isEmpty() && draft != null
 
     Scaffold(
         topBar = {
@@ -182,15 +181,15 @@ internal fun FormContenuto(
                     Text(
                         stringResource(
                             when {
-                                esistente != null -> R.string.modifica
-                                isDebito -> R.string.nuovo_debito
+                                existing != null -> R.string.modifica
+                                isDebt -> R.string.nuovo_debito
                                 else -> R.string.nuovo_credito
                             },
                         ),
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = onIndietro) {
+                    IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.indietro))
                     }
                 },
@@ -211,36 +210,36 @@ internal fun FormContenuto(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
-            Sezione(stringResource(R.string.dettagli)) {
+            FormSection(stringResource(R.string.dettagli)) {
                 OutlinedTextField(
-                    value = nome,
-                    onValueChange = { nome = it },
+                    value = name,
+                    onValueChange = { name = it },
                     label = { Text(stringResource(R.string.campo_nome)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("nome"),
                 )
-                SelettoreCategoria(categoria = categoria, onScegli = { categoria = it })
-                CampoControparte(
-                    valore = controparte,
-                    onValoreChange = { controparte = it },
-                    label = stringResource(if (isDebito) R.string.controparte_debito else R.string.controparte_credito),
-                    suggerimentiAttivi = isDebito,
+                CategoryPicker(category = category, onPick = { category = it })
+                CounterpartyField(
+                    value = counterparty,
+                    onValueChange = { counterparty = it },
+                    label = stringResource(if (isDebt) R.string.controparte_debito else R.string.controparte_credito),
+                    suggestionsEnabled = isDebt,
                 )
             }
 
-            Sezione(stringResource(R.string.condizioni)) {
-                CampoNumero(
-                    valore = capitale,
-                    onValore = { capitale = it },
-                    label = stringResource(if (isDebito) R.string.importo_debito else R.string.importo_credito),
-                    errore = capitale.isNotBlank() && capitaleNum == null,
+            FormSection(stringResource(R.string.condizioni)) {
+                NumberField(
+                    value = principal,
+                    onValueChange = { principal = it },
+                    label = stringResource(if (isDebt) R.string.importo_debito else R.string.importo_credito),
+                    isError = principal.isNotBlank() && principalAmount == null,
                     tag = "capitale",
                 )
-                CampoNumero(
-                    valore = tasso,
-                    onValore = { tasso = it },
+                NumberField(
+                    value = annualRate,
+                    onValueChange = { annualRate = it },
                     label = stringResource(R.string.campo_tan),
-                    errore = tasso.isNotBlank() && tassoNum == null,
+                    isError = annualRate.isNotBlank() && rateValue == null,
                     tag = "tan",
                 )
                 Row(
@@ -249,72 +248,72 @@ internal fun FormContenuto(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     OutlinedTextField(
-                        value = durata,
-                        onValueChange = { durata = it },
+                        value = termText,
+                        onValueChange = { termText = it },
                         label = { Text(stringResource(R.string.campo_durata)) },
                         singleLine = true,
-                        isError = durata.isNotBlank() && durataMesi == null,
+                        isError = termText.isNotBlank() && termMonths == null,
                         supportingText = {
-                            if (durataMesi != null) {
-                                Text(stringResource(R.string.mesi_totali, durataMesi))
-                            } else if (durata.isNotBlank()) {
-                                Text(stringResource(R.string.durata_massima, Durata.MASSIMO_MESI))
+                            if (termMonths != null) {
+                                Text(stringResource(R.string.mesi_totali, termMonths))
+                            } else if (termText.isNotBlank()) {
+                                Text(stringResource(R.string.durata_massima, Term.MAX_MONTHS))
                             }
                         },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.weight(1f).testTag("durata"),
                     )
                     SingleChoiceSegmentedButtonRow(Modifier.weight(1f)) {
-                        UnitaDurata.entries.forEachIndexed { indice, u ->
+                        TermUnit.entries.forEachIndexed { index, option ->
                             SegmentedButton(
-                                selected = unita == u,
-                                onClick = { unita = u },
-                                shape = SegmentedButtonDefaults.itemShape(indice, UnitaDurata.entries.size),
-                                modifier = Modifier.testTag("unita-${u.name}"),
-                                label = { Text(stringResource(u.testo)) },
+                                selected = unit == option,
+                                onClick = { unit = option },
+                                shape = SegmentedButtonDefaults.itemShape(index, TermUnit.entries.size),
+                                modifier = Modifier.testTag(if (option == TermUnit.YEARS) "unita-ANNI" else "unita-MESI"),
+                                label = { Text(stringResource(option.labelRes)) },
                             )
                         }
                     }
                 }
-                CampoNumero(
-                    valore = speseIniziali,
-                    onValore = { speseIniziali = it },
+                NumberField(
+                    value = upfrontFees,
+                    onValueChange = { upfrontFees = it },
                     label = stringResource(R.string.campo_spese_iniziali),
-                    errore = speseInizialiNum == null,
+                    isError = upfrontFeesAmount == null,
                     tag = "spese-iniziali",
                 )
-                CampoNumero(
-                    valore = speseRata,
-                    onValore = { speseRata = it },
+                NumberField(
+                    value = installmentFee,
+                    onValueChange = { installmentFee = it },
                     label = stringResource(R.string.campo_spese_rata),
-                    errore = speseRataNum == null,
+                    isError = installmentFeeAmount == null,
                     tag = "spese-rata",
                 )
-                AnteprimaRata(bozza, onInfo = { mostraPiano = true })
+                InstallmentPreview(draft, onInfo = { showSchedule = true })
             }
 
-            Sezione(stringResource(R.string.date_note)) {
-                CampoData(
-                    data = data,
-                    onData = { dataErogazione = it.toEpochDay() },
+            FormSection(stringResource(R.string.date_note)) {
+                DateField(
+                    date = startDate,
+                    onDateChange = { startEpochDay = it.toEpochDay() },
                     label = stringResource(R.string.campo_erogazione),
                     tag = "data-erogazione",
                 )
-                RigaInterruttore(
-                    titolo = stringResource(R.string.prima_diversa),
-                    descrizione = stringResource(R.string.prima_diversa_descrizione),
-                    attivo = primaDiversa,
-                    onCambia = { primaDiversa = it },
+                SwitchRow(
+                    title = stringResource(R.string.prima_diversa),
+                    description = stringResource(R.string.prima_diversa_descrizione),
+                    checked = useCustomFirstDueDate,
+                    onCheckedChange = { useCustomFirstDueDate = it },
                     tag = "prima-diversa",
                 )
-                if (primaDiversa) {
-                    CampoData(
-                        data = prima,
-                        onData = { dataPrima = it.toEpochDay() },
+                if (useCustomFirstDueDate) {
+                    DateField(
+                        date = firstDueDate,
+                        onDateChange = { firstDueEpochDay = it.toEpochDay() },
                         label = stringResource(R.string.campo_prima_rata),
                         tag = "data-prima-rata",
                     )
-                    if (!primaValida) {
+                    if (!validFirstDueDate) {
                         Text(
                             stringResource(R.string.prima_rata_errore),
                             style = MaterialTheme.typography.bodySmall,
@@ -322,56 +321,56 @@ internal fun FormContenuto(
                         )
                     }
                 }
-                val pregresse = if (esistente == null && bozza != null) {
-                    Ammortamento.numeroScadute(bozza, LocalDate.now())
+                val pastDueCount = if (existing == null && draft != null) {
+                    Amortization.dueCount(draft, LocalDate.now())
                 } else {
                     0
                 }
-                if (pregresse > 0) {
+                if (pastDueCount > 0) {
                     Text(
                         pluralStringResource(
-                            if (isDebito) R.plurals.pregresse_pagate else R.plurals.pregresse_incassate,
-                            pregresse,
-                            pregresse,
+                            if (isDebt) R.plurals.pregresse_pagate else R.plurals.pregresse_incassate,
+                            pastDueCount,
+                            pastDueCount,
                         ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.primary,
                     )
                 }
                 OutlinedTextField(
-                    value = note,
-                    onValueChange = { note = it },
+                    value = notes,
+                    onValueChange = { notes = it },
                     label = { Text(stringResource(R.string.note)) },
                     minLines = 2,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
 
-            Sezione(stringResource(R.string.automazione)) {
-                RigaInterruttore(
-                    titolo = stringResource(R.string.registra_automaticamente),
-                    descrizione = stringResource(R.string.registra_automaticamente_descrizione),
-                    attivo = automatico,
-                    onCambia = { automatico = it },
+            FormSection(stringResource(R.string.automazione)) {
+                SwitchRow(
+                    title = stringResource(R.string.registra_automaticamente),
+                    description = stringResource(R.string.registra_automaticamente_descrizione),
+                    checked = autoPay,
+                    onCheckedChange = { autoPay = it },
                     tag = "automatico",
                 )
             }
 
-            if (mancanti.isNotEmpty()) {
+            if (missingFields.isNotEmpty()) {
                 Text(
-                    stringResource(R.string.da_completare, mancanti.map { stringResource(it) }.joinToString(", ")),
+                    stringResource(R.string.da_completare, missingFields.map { stringResource(it) }.joinToString(", ")),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.error,
                 )
             }
             Button(
                 onClick = {
-                    if (valido && !salvataggioInCorso) {
-                        salvataggioInCorso = true
-                        onSalva(bozza!!)
+                    if (isValid && !saving) {
+                        saving = true
+                        onSave(draft!!)
                     }
                 },
-                enabled = valido && !salvataggioInCorso,
+                enabled = isValid && !saving,
                 modifier = Modifier.fillMaxWidth().testTag("salva"),
             ) {
                 Text(stringResource(R.string.salva))
@@ -379,14 +378,14 @@ internal fun FormContenuto(
         }
     }
 
-    if (mostraPiano && bozza != null) {
-        PianoAmmortamentoDialog(posizione = bozza, onChiudi = { mostraPiano = false })
+    if (showSchedule && draft != null) {
+        ScheduleDialog(position = draft, onClose = { showSchedule = false })
     }
 }
 
-/** Sezione del form: titolo colorato dentro una card arrotondata. */
+/** Form section with a colored title inside a rounded card. */
 @Composable
-private fun Sezione(titolo: String, contenuto: @Composable ColumnScope.() -> Unit) {
+private fun FormSection(title: String, content: @Composable ColumnScope.() -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
@@ -396,95 +395,101 @@ private fun Sezione(titolo: String, contenuto: @Composable ColumnScope.() -> Uni
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                titolo,
+                title,
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.primary,
             )
-            contenuto()
+            content()
         }
     }
 }
 
 @Composable
-private fun CampoNumero(valore: String, onValore: (String) -> Unit, label: String, errore: Boolean, tag: String) {
+private fun NumberField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    isError: Boolean,
+    tag: String,
+) {
     OutlinedTextField(
-        value = valore,
-        onValueChange = onValore,
+        value = value,
+        onValueChange = onValueChange,
         label = { Text(label) },
         singleLine = true,
-        isError = errore,
+        isError = isError,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
         modifier = Modifier.fillMaxWidth().testTag(tag),
     )
 }
 
 @Composable
-private fun RigaInterruttore(
-    titolo: String,
-    descrizione: String,
-    attivo: Boolean,
-    onCambia: (Boolean) -> Unit,
+private fun SwitchRow(
+    title: String,
+    description: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
     tag: String,
 ) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(titolo, style = MaterialTheme.typography.bodyLarge)
+            Text(title, style = MaterialTheme.typography.bodyLarge)
             Text(
-                descrizione,
+                description,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Switch(checked = attivo, onCheckedChange = onCambia, modifier = Modifier.testTag(tag))
+        Switch(checked = checked, onCheckedChange = onCheckedChange, modifier = Modifier.testTag(tag))
     }
 }
 
-/** Riepilogo della rata stimata, mostrato dentro la sezione Condizioni. */
+/** Estimated installment summary in the terms section. */
 @Composable
-private fun AnteprimaRata(bozza: Posizione?, onInfo: () -> Unit) {
-    val piano = remember(bozza) { bozza?.let(Ammortamento::piano).orEmpty() }
-    val taeg = remember(bozza) { bozza?.let(Ammortamento::taeg) }
-    val colore = MaterialTheme.colorScheme.onPrimaryContainer
+private fun InstallmentPreview(draft: Position?, onInfo: () -> Unit) {
+    val schedule = remember(draft) { draft?.let(Amortization::schedule).orEmpty() }
+    val aprc = remember(draft) { draft?.let(Amortization::aprc) }
+    val color = MaterialTheme.colorScheme.onPrimaryContainer
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            if (piano.isNotEmpty()) {
+            if (schedule.isNotEmpty()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        stringResource(R.string.rata_stimata, Formato.euro(piano.first().importo)),
+                        stringResource(R.string.rata_stimata, Format.money(schedule.first().amount)),
                         style = MaterialTheme.typography.titleSmall,
-                        color = colore,
+                        color = color,
                         modifier = Modifier.weight(1f),
                     )
                     IconButton(onClick = onInfo, modifier = Modifier.testTag("info-piano")) {
-                        Icon(Icons.Default.Info, contentDescription = stringResource(R.string.info_piano), tint = colore)
+                        Icon(Icons.Default.Info, contentDescription = stringResource(R.string.info_piano), tint = color)
                     }
                 }
                 Text(
-                    stringResource(R.string.totale_rate, Formato.euro(piano.sumOf { it.importo })),
+                    stringResource(R.string.totale_rate, Format.money(schedule.sumOf { it.amount })),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = colore,
+                    color = color,
                 )
-                if (taeg != null) {
+                if (aprc != null) {
                     Text(
-                        stringResource(R.string.taeg_valore, Formato.percentuale(taeg)),
+                        stringResource(R.string.taeg_valore, Format.percent(aprc)),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = colore,
+                        color = color,
                     )
                 }
             } else {
                 Text(
                     stringResource(R.string.compila),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = colore,
+                    color = color,
                 )
             }
             Text(
                 stringResource(R.string.nota_calcolo),
                 style = MaterialTheme.typography.bodySmall,
-                color = colore,
+                color = color,
             )
         }
     }

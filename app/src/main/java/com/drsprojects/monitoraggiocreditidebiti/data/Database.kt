@@ -16,64 +16,63 @@ import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
 @Dao
-interface MonitoraggioDao {
+interface LedgerDao {
 
-    @Query("SELECT * FROM posizioni ORDER BY dataInizio DESC")
-    fun osservaPosizioni(): Flow<List<Posizione>>
+    @Query("SELECT * FROM positions ORDER BY startDate DESC")
+    fun observePositions(): Flow<List<Position>>
 
-    @Query("SELECT * FROM posizioni WHERE id = :id")
-    fun osservaPosizione(id: Long): Flow<Posizione?>
+    @Query("SELECT * FROM positions WHERE id = :id")
+    fun observePosition(id: Long): Flow<Position?>
 
-    @Query("SELECT * FROM pagamenti")
-    fun osservaPagamenti(): Flow<List<Pagamento>>
+    @Query("SELECT * FROM payments")
+    fun observePayments(): Flow<List<Payment>>
 
-    @Query("SELECT * FROM posizioni")
-    suspend fun posizioniOnce(): List<Posizione>
+    @Query("SELECT * FROM positions")
+    suspend fun positionsOnce(): List<Position>
 
-    @Query("SELECT * FROM posizioni WHERE id = :id")
-    suspend fun posizioneOnce(id: Long): Posizione?
+    @Query("SELECT * FROM positions WHERE id = :id")
+    suspend fun positionOnce(id: Long): Position?
 
-    @Query("SELECT * FROM pagamenti WHERE posizioneId = :posizioneId")
-    suspend fun pagamentiDi(posizioneId: Long): List<Pagamento>
+    @Query("SELECT * FROM payments WHERE positionId = :positionId")
+    suspend fun paymentsFor(positionId: Long): List<Payment>
 
-    @Query("SELECT * FROM pagamenti")
-    suspend fun pagamentiOnce(): List<Pagamento>
+    @Query("SELECT * FROM payments")
+    suspend fun paymentsOnce(): List<Payment>
 
     @Upsert
-    suspend fun salva(posizione: Posizione): Long
+    suspend fun save(position: Position): Long
 
     @Delete
-    suspend fun elimina(posizione: Posizione)
+    suspend fun delete(position: Position)
 
-    @Query("DELETE FROM pagamenti WHERE posizioneId = :posizioneId")
-    suspend fun cancellaPagamenti(posizioneId: Long)
+    @Query("DELETE FROM payments WHERE positionId = :positionId")
+    suspend fun clearPayments(positionId: Long)
 
-    @Query("DELETE FROM pagamenti")
-    suspend fun cancellaTuttiPagamenti()
+    @Query("DELETE FROM payments")
+    suspend fun clearAllPayments()
 
-    @Query("DELETE FROM posizioni")
-    suspend fun cancellaPosizioni()
+    @Query("DELETE FROM positions")
+    suspend fun clearPositions()
 
-    /** Sostituisce tutti i dati in un'unica transazione (ripristino di un backup). */
+    /** Replace all data in a single transaction (restore backup). */
     @Transaction
-    suspend fun sostituisci(posizioni: List<Posizione>, pagamenti: List<Pagamento>) {
-        cancellaTuttiPagamenti()
-        cancellaPosizioni()
-        posizioni.forEach { salva(it) }
-        pagamenti.forEach { registraPagamento(it) }
+    suspend fun replaceData(positions: List<Position>, payments: List<Payment>) {
+        clearAllPayments()
+        clearPositions()
+        positions.forEach { save(it) }
+        payments.forEach { recordPayment(it) }
     }
 
-    /** Inserisce o sostituisce il pagamento della rata (una sola registrazione per rata). */
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun registraPagamento(pagamento: Pagamento)
+    suspend fun recordPayment(payment: Payment)
 
-    @Query("DELETE FROM pagamenti WHERE posizioneId = :posizioneId AND numeroRata = :numeroRata")
-    suspend fun eliminaPagamento(posizioneId: Long, numeroRata: Int)
+    @Query("DELETE FROM payments WHERE positionId = :positionId AND installmentNumber = :installmentNumber")
+    suspend fun deletePayment(positionId: Long, installmentNumber: Int)
 }
 
 @Database(
-    entities = [Posizione::class, Pagamento::class],
-    version = 6,
+    entities = [Position::class, Payment::class],
+    version = 7,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
@@ -81,24 +80,25 @@ interface MonitoraggioDao {
         AutoMigration(from = 3, to = 4),
         AutoMigration(from = 4, to = 5),
         AutoMigration(from = 5, to = 6),
+        AutoMigration(from = 6, to = 7, spec = EnglishNamesMigration::class),
     ],
 )
-@TypeConverters(Convertitori::class)
+@TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
 
-    abstract fun dao(): MonitoraggioDao
+    abstract fun dao(): LedgerDao
 
     companion object {
         @Volatile
-        private var istanza: AppDatabase? = null
+        private var instance: AppDatabase? = null
 
-        fun ottieni(context: Context): AppDatabase =
-            istanza ?: synchronized(this) {
-                istanza ?: Room.databaseBuilder(
+        fun get(context: Context): AppDatabase =
+            instance ?: synchronized(this) {
+                instance ?: Room.databaseBuilder(
                     context.applicationContext,
                     AppDatabase::class.java,
                     "monitoraggio.db",
-                ).build().also { istanza = it }
+                ).build().also { instance = it }
             }
     }
 }

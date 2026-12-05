@@ -27,7 +27,7 @@
         </activity>
 
         <receiver
-            android:name=".notifiche.SegnaPagataReceiver"
+            android:name=".notifications.MarkPaidReceiver"
             android:exported="false" />
     </application>
 

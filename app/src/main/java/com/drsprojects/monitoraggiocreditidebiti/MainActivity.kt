@@ -17,79 +17,79 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
 import androidx.fragment.app.FragmentActivity
-import com.drsprojects.monitoraggiocreditidebiti.ui.AppNavigazione
-import com.drsprojects.monitoraggiocreditidebiti.ui.AvvisoIniziale
-import com.drsprojects.monitoraggiocreditidebiti.ui.ImpostazioniTema
-import com.drsprojects.monitoraggiocreditidebiti.ui.MonitoraggioTheme
-import com.drsprojects.monitoraggiocreditidebiti.ui.MonitoraggioViewModel
-import com.drsprojects.monitoraggiocreditidebiti.ui.SchermataBlocco
+import com.drsprojects.monitoraggiocreditidebiti.ui.AppNavigation
+import com.drsprojects.monitoraggiocreditidebiti.ui.FirstRunNotice
+import com.drsprojects.monitoraggiocreditidebiti.ui.LedgerTheme
+import com.drsprojects.monitoraggiocreditidebiti.ui.LedgerViewModel
+import com.drsprojects.monitoraggiocreditidebiti.ui.LockScreen
+import com.drsprojects.monitoraggiocreditidebiti.ui.ThemeSettings
 
-/** FragmentActivity è richiesta da BiometricPrompt per il blocco dell'app. */
+/** FragmentActivity is required by BiometricPrompt for app locking. */
 class MainActivity : FragmentActivity() {
 
-    private val vm: MonitoraggioViewModel by viewModels()
+    private val vm: LedgerViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            val impostazioni by vm.impostazioni.collectAsState()
-            val scuro = impostazioni.modalita.scuro(isSystemInDarkTheme())
-            // Le icone delle barre di sistema seguono il tema dell'app, non quello del telefono.
-            LaunchedEffect(scuro) { applicaBarreDiSistema(scuro) }
-            val blocco by vm.bloccoAttivo.collectAsState()
-            // Con il blocco attivo il contenuto non compare negli screenshot e tra le app recenti.
-            LaunchedEffect(blocco) {
-                if (blocco) {
+            val themeSettings by vm.theme.collectAsState()
+            val dark = themeSettings.mode.dark(isSystemInDarkTheme())
+            // System bar icons follow app theme instead of phone theme.
+            LaunchedEffect(dark) { applySystemBars(dark) }
+            val lockActive by vm.lockEnabled.collectAsState()
+            // With lock active, content is hidden in screenshots and recent apps.
+            LaunchedEffect(lockActive) {
+                if (lockActive) {
                     window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
                 } else {
                     window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
                 }
             }
-            AppRoot(vm, impostazioni)
+            AppRoot(vm, themeSettings)
         }
     }
 
     override fun onStart() {
         super.onStart()
-        vm.tornaInPrimoPiano()
+        vm.onForegrounded()
     }
 
     override fun onResume() {
         super.onResume()
-        // Registra le rate scadute anche se l'app torna in primo piano in un giorno successivo.
-        vm.alRitornoInPrimoPiano()
+        // Record past due payments even if app comes to foreground on a later day.
+        vm.onResumed()
     }
 
     override fun onStop() {
         super.onStop()
-        if (!isChangingConfigurations) vm.vaInSecondoPiano()
+        if (!isChangingConfigurations) vm.onBackgrounded()
     }
 
-    private fun applicaBarreDiSistema(scuro: Boolean) {
+    private fun applySystemBars(dark: Boolean) {
         enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { scuro },
+            statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark },
             navigationBarStyle = SystemBarStyle.auto(
                 Color.argb(0xE6, 0xFF, 0xFF, 0xFF),
                 Color.argb(0x80, 0x1B, 0x1B, 0x1B),
-            ) { scuro },
+            ) { dark },
         )
     }
 }
 
 @Composable
-private fun AppRoot(vm: MonitoraggioViewModel, impostazioni: ImpostazioniTema) {
-    val sbloccata by vm.sbloccata.collectAsState()
-    val avvisoAccettato by vm.avvisoAccettato.collectAsState()
-    // Conserva la navigazione mentre al suo posto c'è la schermata di blocco.
-    val stato = rememberSaveableStateHolder()
-    MonitoraggioTheme(impostazioni) {
+private fun AppRoot(vm: LedgerViewModel, themeSettings: ThemeSettings) {
+    val unlocked by vm.unlocked.collectAsState()
+    val noticeAccepted by vm.noticeAccepted.collectAsState()
+    // Preserve navigation state while lock screen is displayed.
+    val state = rememberSaveableStateHolder()
+    LedgerTheme(themeSettings) {
         Surface(Modifier.fillMaxSize()) {
-            if (sbloccata) {
-                stato.SaveableStateProvider("app") { AppNavigazione(vm) }
-                if (!avvisoAccettato) AvvisoIniziale(onAccetta = vm::accettaAvviso)
+            if (unlocked) {
+                state.SaveableStateProvider("app") { AppNavigation(vm) }
+                if (!noticeAccepted) FirstRunNotice(onAccept = vm::acceptNotice)
             } else {
-                SchermataBlocco(onSbloccato = vm::sblocca)
+                LockScreen(onUnlocked = vm::unlock)
             }
         }
     }

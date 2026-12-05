@@ -1,10 +1,10 @@
 package com.drsprojects.monitoraggiocreditidebiti
 
-import com.drsprojects.monitoraggiocreditidebiti.data.MonitoraggioDao
-import com.drsprojects.monitoraggiocreditidebiti.data.MonitoraggioRepository
-import com.drsprojects.monitoraggiocreditidebiti.data.Pagamento
-import com.drsprojects.monitoraggiocreditidebiti.data.Posizione
-import com.drsprojects.monitoraggiocreditidebiti.data.TipoPosizione
+import com.drsprojects.monitoraggiocreditidebiti.data.LedgerDao
+import com.drsprojects.monitoraggiocreditidebiti.data.LedgerRepository
+import com.drsprojects.monitoraggiocreditidebiti.data.Payment
+import com.drsprojects.monitoraggiocreditidebiti.data.Position
+import com.drsprojects.monitoraggiocreditidebiti.data.PositionType
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
@@ -13,122 +13,122 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
 
-/** DAO in memoria, per provare il repository senza emulatore. */
-private class DaoFinto : MonitoraggioDao {
-    val posizioni = mutableMapOf<Long, Posizione>()
-    val pagamenti = mutableMapOf<Pair<Long, Int>, Pagamento>()
+/** In-memory DAO for testing the repository without an emulator. */
+private class FakeDao : LedgerDao {
+    val positions = mutableMapOf<Long, Position>()
+    val payments = mutableMapOf<Pair<Long, Int>, Payment>()
 
-    override fun osservaPosizioni(): Flow<List<Posizione>> = flowOf(posizioni.values.toList())
-    override fun osservaPosizione(id: Long): Flow<Posizione?> = flowOf(posizioni[id])
-    override fun osservaPagamenti(): Flow<List<Pagamento>> = flowOf(pagamenti.values.toList())
-    override suspend fun posizioniOnce() = posizioni.values.toList()
-    override suspend fun posizioneOnce(id: Long) = posizioni[id]
-    override suspend fun pagamentiDi(posizioneId: Long) = pagamenti.values.filter { it.posizioneId == posizioneId }
-    override suspend fun pagamentiOnce() = pagamenti.values.toList()
+    override fun observePositions(): Flow<List<Position>> = flowOf(positions.values.toList())
+    override fun observePosition(id: Long): Flow<Position?> = flowOf(positions[id])
+    override fun observePayments(): Flow<List<Payment>> = flowOf(payments.values.toList())
+    override suspend fun positionsOnce() = positions.values.toList()
+    override suspend fun positionOnce(id: Long) = positions[id]
+    override suspend fun paymentsFor(positionId: Long) = payments.values.filter { it.positionId == positionId }
+    override suspend fun paymentsOnce() = payments.values.toList()
 
-    override suspend fun salva(posizione: Posizione): Long {
-        val nuova = posizione.id == 0L
-        val id = if (nuova) posizioni.size + 1L else posizione.id
-        posizioni[id] = posizione.copy(id = id)
-        return if (nuova) id else -1
+    override suspend fun save(position: Position): Long {
+        val isNew = position.id == 0L
+        val id = if (isNew) positions.size + 1L else position.id
+        positions[id] = position.copy(id = id)
+        return if (isNew) id else -1
     }
 
-    override suspend fun elimina(posizione: Posizione) {
-        posizioni.remove(posizione.id)
+    override suspend fun delete(position: Position) {
+        positions.remove(position.id)
     }
 
-    override suspend fun cancellaPagamenti(posizioneId: Long) {
-        pagamenti.keys.removeAll { it.first == posizioneId }
+    override suspend fun clearPayments(positionId: Long) {
+        payments.keys.removeAll { it.first == positionId }
     }
 
-    override suspend fun cancellaTuttiPagamenti() = pagamenti.clear()
+    override suspend fun clearAllPayments() = payments.clear()
 
-    override suspend fun cancellaPosizioni() = posizioni.clear()
+    override suspend fun clearPositions() = positions.clear()
 
-    override suspend fun registraPagamento(pagamento: Pagamento) {
-        pagamenti[pagamento.posizioneId to pagamento.numeroRata] = pagamento
+    override suspend fun recordPayment(payment: Payment) {
+        payments[payment.positionId to payment.installmentNumber] = payment
     }
 
-    override suspend fun eliminaPagamento(posizioneId: Long, numeroRata: Int) {
-        pagamenti.remove(posizioneId to numeroRata)
+    override suspend fun deletePayment(positionId: Long, installmentNumber: Int) {
+        payments.remove(positionId to installmentNumber)
     }
 }
 
 class RepositoryTest {
 
-    private val dao = DaoFinto()
-    private val repo = MonitoraggioRepository(dao)
-    private val oggi = LocalDate.of(2025, 4, 15)
+    private val dao = FakeDao()
+    private val repo = LedgerRepository(dao)
+    private val today = LocalDate.of(2025, 4, 15)
 
-    private fun posizione(inizio: LocalDate) = Posizione(
-        tipo = TipoPosizione.DEBITO,
-        nome = "Prestito",
-        controparte = "Banca",
-        capitale = 1200.0,
-        tassoAnnuo = 0.0,
-        durataMesi = 12,
-        dataInizio = inizio,
+    private fun position(startDate: LocalDate) = Position(
+        type = PositionType.DEBT,
+        name = "Prestito",
+        counterparty = "Banca",
+        principal = 1200.0,
+        annualRate = 0.0,
+        termMonths = 12,
+        startDate = startDate,
     )
 
-    private fun registrate() = dao.pagamenti.values.filterNot { it.annullato }.map { it.numeroRata }.sorted()
+    private fun recordedInstallments() = dao.payments.values.filterNot { it.voided }.map { it.installmentNumber }.sorted()
 
     @Test
-    fun unaDataPassataPresumeLeRatePagateFinoAOggi() = runBlocking {
-        repo.salva(posizione(LocalDate.of(2025, 1, 15)), oggi)
+    fun aPastDateAssumesInstallmentsArePaidThroughToday() = runBlocking {
+        repo.save(position(LocalDate.of(2025, 1, 15)), today)
 
-        assertEquals(listOf(1, 2, 3), registrate()) // 15 feb, 15 mar, 15 apr (oggi)
-        assertEquals(LocalDate.of(2025, 2, 15), dao.pagamenti.getValue(1L to 1).dataPagamento)
+        assertEquals(listOf(1, 2, 3), recordedInstallments()) // 15 Feb, 15 Mar, 15 Apr (today)
+        assertEquals(LocalDate.of(2025, 2, 15), dao.payments.getValue(1L to 1).paidOn)
     }
 
     @Test
-    fun siEliminaSoloDallArchivioESiPuoTornareAttivi() = runBlocking {
-        repo.salva(posizione(oggi), oggi)
-        repo.elimina(dao.posizioni.getValue(1))
-        assertEquals(1, dao.posizioni.size) // attiva: non si elimina
+    fun onlyArchivedPositionsCanBeDeletedAndTheyCanBeRestored() = runBlocking {
+        repo.save(position(today), today)
+        repo.delete(dao.positions.getValue(1))
+        assertEquals(1, dao.positions.size) // active: cannot be deleted
 
-        repo.archivia(dao.posizioni.getValue(1))
-        repo.ripristina(dao.posizioni.getValue(1), oggi)
-        assertEquals(false, dao.posizioni.getValue(1).archiviata)
+        repo.archive(dao.positions.getValue(1))
+        repo.restore(dao.positions.getValue(1), today)
+        assertEquals(false, dao.positions.getValue(1).archived)
 
-        repo.archivia(dao.posizioni.getValue(1))
-        repo.elimina(dao.posizioni.getValue(1))
-        assertTrue(dao.posizioni.isEmpty())
+        repo.archive(dao.positions.getValue(1))
+        repo.delete(dao.positions.getValue(1))
+        assertTrue(dao.positions.isEmpty())
     }
 
     @Test
-    fun unaDataOdiernaNonRegistraNulla() = runBlocking {
-        repo.salva(posizione(oggi), oggi)
-        assertTrue(registrate().isEmpty())
+    fun aStartDateOfTodayRecordsNoPayments() = runBlocking {
+        repo.save(position(today), today)
+        assertTrue(recordedInstallments().isEmpty())
     }
 
     @Test
-    fun unaRataPresuntaMaNonPagataRestaTale() = runBlocking {
-        repo.salva(posizione(LocalDate.of(2025, 1, 1)), oggi)
-        repo.annullaPagamento(1, 2)
+    fun aVoidedAssumedPaymentRemainsUnpaid() = runBlocking {
+        repo.save(position(LocalDate.of(2025, 1, 1)), today)
+        repo.voidPayment(1, 2)
 
-        repo.salva(dao.posizioni.getValue(1).copy(nome = "Altro nome"), oggi)
+        repo.save(dao.positions.getValue(1).copy(name = "Another name"), today)
 
-        assertEquals(listOf(1, 3), registrate())
+        assertEquals(listOf(1, 3), recordedInstallments())
     }
 
     @Test
-    fun anticipandoLaDataSiPresumonoSoloLeRateNonAncoraScadute() = runBlocking {
-        repo.salva(posizione(LocalDate.of(2025, 2, 1)), oggi) // scadute 1 e 2
-        repo.annullaPagamento(1, 1)
-        dao.eliminaPagamento(1, 2) // arretrata, mai registrata
+    fun movingTheStartEarlierOnlyAssumesNewlyDueInstallmentsArePaid() = runBlocking {
+        repo.save(position(LocalDate.of(2025, 2, 1)), today) // installments 1 and 2 are due
+        repo.voidPayment(1, 1)
+        dao.deletePayment(1, 2) // overdue but never recorded
 
-        repo.salva(dao.posizioni.getValue(1).copy(dataInizio = LocalDate.of(2024, 12, 1)), oggi)
+        repo.save(dao.positions.getValue(1).copy(startDate = LocalDate.of(2024, 12, 1)), today)
 
-        // Ora scadono 4 rate: si presumono solo la 3 e la 4.
-        assertEquals(listOf(3, 4), registrate())
+        // Four installments are now due, but only 3 and 4 are assumed paid.
+        assertEquals(listOf(3, 4), recordedInstallments())
     }
 
     @Test
-    fun posticipandoLaDataSparisconoLeRateNonPiuScadute() = runBlocking {
-        repo.salva(posizione(LocalDate.of(2025, 1, 1)), oggi)
+    fun movingTheStartLaterRemovesAssumedPaymentsNoLongerDue() = runBlocking {
+        repo.save(position(LocalDate.of(2025, 1, 1)), today)
 
-        repo.salva(dao.posizioni.getValue(1).copy(dataInizio = LocalDate.of(2025, 3, 1)), oggi)
+        repo.save(dao.positions.getValue(1).copy(startDate = LocalDate.of(2025, 3, 1)), today)
 
-        assertEquals(listOf(1), registrate())
+        assertEquals(listOf(1), recordedInstallments())
     }
 }

@@ -1,114 +1,137 @@
 package com.drsprojects.monitoraggiocreditidebiti.data
 
-import com.drsprojects.monitoraggiocreditidebiti.domain.Durata
+import com.drsprojects.monitoraggiocreditidebiti.domain.Term
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.LocalDate
 
-/** Esportazione e importazione di tutti i dati in un file JSON. */
+/** JSON export and import for app data backup. */
 object Backup {
 
-    private const val VERSIONE = 1
+    private const val VERSION = 1
 
-    data class Contenuto(val posizioni: List<Posizione>, val pagamenti: List<Pagamento>)
+    data class Content(val positions: List<Position>, val payments: List<Payment>)
 
-    fun esporta(posizioni: List<Posizione>, pagamenti: List<Pagamento>): String {
-        val convertitori = Convertitori()
-        val radice = JSONObject().put("versione", VERSIONE)
-        radice.put(
-            "posizioni",
+    fun export(positions: List<Position>, payments: List<Payment>): String {
+        val converters = Converters()
+        val root = JSONObject().put("version", VERSION)
+        root.put(
+            "positions",
             JSONArray(
-                posizioni.map { p ->
+                positions.map { p ->
                     JSONObject()
                         .put("id", p.id)
-                        .put("tipo", p.tipo.name)
-                        .put("nome", p.nome)
-                        .put("controparte", p.controparte)
-                        .put("capitale", p.capitale)
-                        .put("tassoAnnuo", p.tassoAnnuo)
-                        .put("durataMesi", p.durataMesi)
-                        .put("dataInizio", p.dataInizio.toString())
-                        .put("note", p.note)
-                        .put("pagamentoAutomatico", p.pagamentoAutomatico)
-                        .put("categoria", p.categoria.name)
-                        .put("dataPrimaRata", p.dataPrimaRata?.toString() ?: JSONObject.NULL)
-                        .put("speseIniziali", p.speseIniziali)
-                        .put("speseRata", p.speseRata)
-                        .put("variazioni", convertitori.aTestoVariazioni(p.variazioni))
-                        .put("versamenti", convertitori.aTestoVersamenti(p.versamenti))
-                        .put("archiviata", p.archiviata)
+                        .put("type", p.type.name)
+                        .put("name", p.name)
+                        .put("counterparty", p.counterparty)
+                        .put("principal", p.principal)
+                        .put("annualRate", p.annualRate)
+                        .put("termMonths", p.termMonths)
+                        .put("startDate", p.startDate.toString())
+                        .put("notes", p.notes)
+                        .put("autoPay", p.autoPay)
+                        .put("category", p.category.name)
+                        .put("firstDueDate", p.firstDueDate?.toString() ?: JSONObject.NULL)
+                        .put("upfrontFees", p.upfrontFees)
+                        .put("installmentFee", p.installmentFee)
+                        .put("rateChanges", converters.rateChangesToText(p.rateChanges))
+                        .put("prepayments", converters.prepaymentsToText(p.prepayments))
+                        .put("archived", p.archived)
                 },
             ),
         )
-        radice.put(
-            "pagamenti",
+        root.put(
+            "payments",
             JSONArray(
-                pagamenti.map { g ->
+                payments.map { g ->
                     JSONObject()
-                        .put("posizioneId", g.posizioneId)
-                        .put("numeroRata", g.numeroRata)
-                        .put("dataPagamento", g.dataPagamento.toString())
-                        .put("importo", g.importo)
-                        .put("automatico", g.automatico)
-                        .put("parziale", g.parziale)
-                        .put("annullato", g.annullato)
+                        .put("positionId", g.positionId)
+                        .put("installmentNumber", g.installmentNumber)
+                        .put("paidOn", g.paidOn.toString())
+                        .put("amount", g.amount)
+                        .put("automatic", g.automatic)
+                        .put("partial", g.partial)
+                        .put("voided", g.voided)
                 },
             ),
         )
-        return radice.toString(2)
+        return root.toString(2)
     }
 
-    /** @throws IllegalArgumentException se il file non è un backup valido. */
-    fun importa(testo: String): Contenuto = try {
-        val radice = JSONObject(testo)
-        require(radice.getInt("versione") == VERSIONE) { "Versione del backup non supportata" }
-        val convertitori = Convertitori()
-        val posizioni = radice.getJSONArray("posizioni").oggetti().map { o ->
-            Posizione(
+    /** @throws IllegalArgumentException if file is not a valid backup. */
+    fun import(text: String): Content = try {
+        val root = JSONObject(text)
+        require(root.optInt("version", root.optInt("versione", -1)) == VERSION) { "Unsupported backup version" }
+        val converters = Converters()
+        val positions = root.getJSONArray(if (root.has("positions")) "positions" else "posizioni").objects().map { o ->
+            Position(
                 id = o.getLong("id"),
-                tipo = TipoPosizione.valueOf(o.getString("tipo")),
-                nome = o.getString("nome"),
-                controparte = o.getString("controparte"),
-                capitale = o.getDouble("capitale"),
-                tassoAnnuo = o.getDouble("tassoAnnuo"),
-                durataMesi = o.getInt("durataMesi"),
-                dataInizio = LocalDate.parse(o.getString("dataInizio")),
-                note = o.optString("note"),
-                pagamentoAutomatico = o.optBoolean("pagamentoAutomatico"),
-                categoria = CategoriaPosizione.valueOf(o.optString("categoria", "ALTRO")),
-                dataPrimaRata = if (o.isNull("dataPrimaRata")) null else LocalDate.parse(o.getString("dataPrimaRata")),
-                speseIniziali = o.optDouble("speseIniziali", 0.0),
-                speseRata = o.optDouble("speseRata", 0.0),
-                variazioni = convertitori.daTestoVariazioni(o.optString("variazioni")),
-                versamenti = convertitori.daTestoVersamenti(o.optString("versamenti")),
-                archiviata = o.optBoolean("archiviata"),
+                type = positionType(o.optString("type", o.optString("tipo"))),
+                name = o.optString("name", o.optString("nome")),
+                counterparty = o.optString("counterparty", o.optString("controparte")),
+                principal = if (o.has("principal")) o.getDouble("principal") else o.getDouble("capitale"),
+                annualRate = if (o.has("annualRate")) o.getDouble("annualRate") else o.getDouble("tassoAnnuo"),
+                termMonths = if (o.has("termMonths")) o.getInt("termMonths") else o.getInt("durataMesi"),
+                startDate = LocalDate.parse(o.optString("startDate", o.optString("dataInizio"))),
+                notes = o.optString("notes", o.optString("note")),
+                autoPay = o.optBoolean("autoPay", o.optBoolean("pagamentoAutomatico")),
+                category = category(o.optString("category", o.optString("categoria", "OTHER"))),
+                firstDueDate = let {
+                    val key = if (o.has("firstDueDate")) "firstDueDate" else "dataPrimaRata"
+                    if (o.isNull(key) || !o.has(key)) null else LocalDate.parse(o.getString(key))
+                },
+                upfrontFees = o.optDouble("upfrontFees", o.optDouble("speseIniziali", 0.0)),
+                installmentFee = o.optDouble("installmentFee", o.optDouble("speseRata", 0.0)),
+                rateChanges = converters.textToRateChanges(o.optString("rateChanges", o.optString("variazioni"))),
+                prepayments = converters.textToPrepayments(
+                    o.optString("prepayments", o.optString("versamenti"))
+                        .replace(":RIDUCI_DURATA", ":REDUCE_TERM")
+                        .replace(":RIDUCI_RATA", ":REDUCE_PAYMENT"),
+                ),
+                archived = o.optBoolean("archived", o.optBoolean("archiviata")),
             )
         }
-        posizioni.forEach {
-            require(it.id > 0 && it.capitale > 0 && it.capitale.isFinite() && it.durataMesi in 1..Durata.MASSIMO_MESI) {
-                "Posizione non valida: ${it.nome}"
+        positions.forEach {
+            require(it.id > 0 && it.principal > 0 && it.principal.isFinite() && it.termMonths in 1..Term.MAX_MONTHS) {
+                "Invalid position: ${it.name}"
             }
         }
-        val identificativi = posizioni.map { it.id }.toSet()
-        require(identificativi.size == posizioni.size) { "Posizioni duplicate" }
-        val pagamenti = radice.getJSONArray("pagamenti").oggetti().map { o ->
-            Pagamento(
-                posizioneId = o.getLong("posizioneId"),
-                numeroRata = o.getInt("numeroRata"),
-                dataPagamento = LocalDate.parse(o.getString("dataPagamento")),
-                importo = o.getDouble("importo"),
-                automatico = o.optBoolean("automatico"),
-                parziale = o.optBoolean("parziale"),
-                annullato = o.optBoolean("annullato"),
+        val ids = positions.map { it.id }.toSet()
+        require(ids.size == positions.size) { "Duplicate position IDs" }
+        val payments = root.getJSONArray(if (root.has("payments")) "payments" else "pagamenti").objects().map { o ->
+            Payment(
+                positionId = if (o.has("positionId")) o.getLong("positionId") else o.getLong("posizioneId"),
+                installmentNumber = if (o.has("installmentNumber")) o.getInt("installmentNumber") else o.getInt("numeroRata"),
+                paidOn = LocalDate.parse(o.optString("paidOn", o.optString("dataPagamento"))),
+                amount = if (o.has("amount")) o.getDouble("amount") else o.getDouble("importo"),
+                automatic = o.optBoolean("automatic", o.optBoolean("automatico")),
+                partial = o.optBoolean("partial", o.optBoolean("parziale")),
+                voided = o.optBoolean("voided", o.optBoolean("annullato")),
             )
         }
-        require(pagamenti.all { it.posizioneId in identificativi && it.numeroRata >= 1 }) { "Pagamenti non validi" }
-        Contenuto(posizioni, pagamenti)
+        require(payments.all { it.positionId in ids && it.installmentNumber >= 1 }) { "Invalid payments" }
+        Content(positions, payments)
     } catch (e: IllegalArgumentException) {
         throw e
     } catch (e: Exception) {
-        throw IllegalArgumentException("Il file non è un backup valido", e)
+        throw IllegalArgumentException("File is not a valid backup", e)
     }
 
-    private fun JSONArray.oggetti(): List<JSONObject> = (0 until length()).map { getJSONObject(it) }
+    // Version 1 backups made before the English refactor used Italian enum names as well as keys.
+    private fun positionType(name: String): PositionType = when (name) {
+        "DEBITO" -> PositionType.DEBT
+        "CREDITO" -> PositionType.CREDIT
+        else -> PositionType.valueOf(name)
+    }
+
+    private fun category(name: String): Category = when (name) {
+        "MUTUO" -> Category.MORTGAGE
+        "PRESTITO_PERSONALE" -> Category.PERSONAL_LOAN
+        "ACQUISTO_RATEALE" -> Category.INSTALLMENT_PURCHASE
+        "PRESTITO_FAMILIARE" -> Category.FAMILY_LOAN
+        "ALTRO" -> Category.OTHER
+        else -> Category.valueOf(name)
+    }
+
+    private fun JSONArray.objects(): List<JSONObject> = (0 until length()).map { getJSONObject(it) }
 }

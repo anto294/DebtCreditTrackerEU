@@ -1,0 +1,10 @@
+<resources>
+    <string name="archive">Archive</string>
+    <string name="archive_action">Archive</string>
+    <string name="restore_to_active">Move back to active</string>
+    <string name="restore">Restore</string>
+    <string name="archive_empty">The archive is empty. You can archive a debt or credit from its detail screen.</string>
+    <string name="archived_notice">Archived: read-only. Move it back to active to edit it.</string>
+    <string name="debt">Debt</string>
+    <string name="credit">Credit</string>
+</resources>

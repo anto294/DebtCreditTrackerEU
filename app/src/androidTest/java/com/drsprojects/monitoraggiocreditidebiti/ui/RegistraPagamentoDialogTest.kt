@@ -10,8 +10,8 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.drsprojects.monitoraggiocreditidebiti.data.Pagamento
-import com.drsprojects.monitoraggiocreditidebiti.domain.Rata
+import com.drsprojects.monitoraggiocreditidebiti.data.Payment
+import com.drsprojects.monitoraggiocreditidebiti.domain.Installment
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -24,13 +24,13 @@ class RegistraPagamentoDialogTest {
     @get:Rule
     val rule = createComposeRule()
 
-    private val rata = Rata(
-        numero = 3,
-        scadenza = LocalDate.of(2025, 4, 1),
-        importo = 421.5,
-        quotaCapitale = 400.0,
-        quotaInteressi = 21.5,
-        residuoDopo = 9_600.0,
+    private val installment = Installment(
+        number = 3,
+        dueDate = LocalDate.of(2025, 4, 1),
+        amount = 421.5,
+        principalPart = 400.0,
+        interestPart = 21.5,
+        balanceAfter = 9_600.0,
     )
 
     @Test
@@ -39,18 +39,18 @@ class RegistraPagamentoDialogTest {
         var dataConfermata: LocalDate? = null
 
         rule.setContent {
-            RegistraPagamentoDialog(
-                rata = rata,
-                pagamento = null,
-                onConferma = { i, d -> importoConfermato = i; dataConfermata = d },
-                onRimuovi = {},
-                onChiudi = {},
+            PaymentDialog(
+                installment = installment,
+                payment = null,
+                onConfirm = { i, d -> importoConfermato = i; dataConfermata = d },
+                onRemove = {},
+                onDismiss = {},
             )
         }
 
-        rule.onNodeWithTag("importo").assertIsDisplayed()
-        rule.onNodeWithTag("importo").performTextReplacement("300,50")
-        rule.onNodeWithTag("conferma").assertIsEnabled().performClick()
+        rule.onNodeWithTag("amount").assertIsDisplayed()
+        rule.onNodeWithTag("amount").performTextReplacement("300,50")
+        rule.onNodeWithTag("confirm").assertIsEnabled().performClick()
 
         assertEquals(300.5, importoConfermato!!, 1e-9)
         // La data si sceglie dal calendario; senza modifiche resta oggi.
@@ -60,42 +60,42 @@ class RegistraPagamentoDialogTest {
     @Test
     fun confermaDisabilitataConImportoNonValido() {
         rule.setContent {
-            RegistraPagamentoDialog(
-                rata = rata,
-                pagamento = null,
-                onConferma = { _, _ -> },
-                onRimuovi = {},
-                onChiudi = {},
+            PaymentDialog(
+                installment = installment,
+                payment = null,
+                onConfirm = { _, _ -> },
+                onRemove = {},
+                onDismiss = {},
             )
         }
 
-        rule.onNodeWithTag("importo").performTextReplacement("abc")
-        rule.onNodeWithTag("conferma").assertIsNotEnabled()
+        rule.onNodeWithTag("amount").performTextReplacement("abc")
+        rule.onNodeWithTag("confirm").assertIsNotEnabled()
     }
 
     @Test
     fun rataGiaPagataMostraRimuoviEPrecompilaConIValoriEsistenti() {
         var rimosso = false
-        val esistente = Pagamento(
-            posizioneId = 1,
-            numeroRata = 3,
-            dataPagamento = LocalDate.of(2025, 4, 2),
-            importo = 410.0,
+        val esistente = Payment(
+            positionId = 1,
+            installmentNumber = 3,
+            paidOn = LocalDate.of(2025, 4, 2),
+            amount = 410.0,
         )
 
         rule.setContent {
-            RegistraPagamentoDialog(
-                rata = rata,
-                pagamento = esistente,
-                onConferma = { _, _ -> },
-                onRimuovi = { rimosso = true },
-                onChiudi = {},
+            PaymentDialog(
+                installment = installment,
+                payment = esistente,
+                onConfirm = { _, _ -> },
+                onRemove = { rimosso = true },
+                onDismiss = {},
             )
         }
 
-        rule.onNodeWithTag("rimuovi").performClick()
+        rule.onNodeWithTag("remove").performClick()
         assertEquals(true, rimosso)
-        rule.onNodeWithTag("importo").assertTextContains("410")
-        rule.onNodeWithTag("data").assertTextContains("02/04/2025")
+        rule.onNodeWithTag("amount").assertTextContains("410")
+        rule.onNodeWithTag("date").assertTextContains("02/04/2025")
     }
 }

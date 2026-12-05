@@ -1,0 +1,52 @@
+package com.drsprojects.monitoraggiocreditidebiti
+
+import com.drsprojects.monitoraggiocreditidebiti.ui.Format
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+import java.time.LocalDate
+
+class FormatTest {
+
+    @Test
+    fun thousandsSeparatorDoesNotShrinkTheAmount() {
+        assertEquals(1500.0, Format.parseAmount("1.500")!!, 1e-9)
+        assertEquals(1500.5, Format.parseAmount("1.500,50")!!, 1e-9)
+        assertEquals(1_250_000.0, Format.parseAmount("1.250.000 €")!!, 1e-9)
+    }
+
+    @Test
+    fun acceptsDecimalsWithCommaOrDot() {
+        assertEquals(1500.5, Format.parseAmount("1500,5")!!, 1e-9)
+        assertEquals(421.55, Format.parseAmount("421.55")!!, 1e-9)
+    }
+
+    @Test
+    fun rejectsAmbiguousOrInvalidAmounts() {
+        listOf("", "abc", "-5", "Infinity", "NaN", "0.500", "1,500.50", "1.50.0", "1e5", "9".repeat(400))
+            .forEach { assertNull(it, Format.parseAmount(it)) }
+    }
+
+    @Test
+    fun inARateTheDotIsDecimal() {
+        assertEquals(3.125, Format.parseRate("3.125")!!, 1e-9)
+        assertEquals(3.5, Format.parseRate("3,5")!!, 1e-9)
+        assertNull(Format.parseRate("Infinity"))
+    }
+
+    @Test
+    fun rejectsImpossibleDates() {
+        assertNull(Format.parseDate("31/02/2026"))
+        assertNull(Format.parseDate("31/4/2026"))
+        assertNull(Format.parseDate("29/02/2025"))
+        assertEquals(LocalDate.of(2024, 2, 29), Format.parseDate("29/02/2024"))
+    }
+
+    @Test
+    fun prefilledFieldsAreReadBackUnchanged() {
+        assertEquals("410", Format.amountInput(410.0))
+        assertEquals("299,71", Format.amountInput(299.708971))
+        assertEquals(100000.0, Format.parseAmount(Format.amountInput(100000.0))!!, 1e-9)
+        assertEquals(3.125, Format.parseRate(Format.numberInput(3.125))!!, 1e-9)
+    }
+}

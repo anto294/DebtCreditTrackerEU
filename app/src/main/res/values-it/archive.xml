@@ -1,0 +1,10 @@
+<resources>
+    <string name="archive">Archivio</string>
+    <string name="archive_action">Archivia</string>
+    <string name="restore_to_active">Riporta tra gli attivi</string>
+    <string name="restore">Ripristina</string>
+    <string name="archive_empty">L’archivio è vuoto. Puoi archiviare un debito o un credito dal suo dettaglio.</string>
+    <string name="archived_notice">Archiviato: sola lettura. Riportalo tra gli attivi per modificarlo.</string>
+    <string name="debt">Debito</string>
+    <string name="credit">Credito</string>
+</resources>

@@ -1,117 +1,101 @@
 package com.drsprojects.monitoraggiocreditidebiti.data
 
-import com.drsprojects.monitoraggiocreditidebiti.domain.Ammortamento
+import com.drsprojects.monitoraggiocreditidebiti.domain.Amortization
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import java.time.LocalDate
 
-/** Operazioni sui dati: unico punto in cui si registrano anche i pagamenti automatici. */
-class MonitoraggioRepository(private val dao: MonitoraggioDao) {
+class LedgerRepository(private val dao: LedgerDao) {
 
-    val posizioni: Flow<List<Posizione>> = dao.osservaPosizioni()
+    val positions: Flow<List<Position>> = dao.observePositions()
 
-    /** Pagamenti effettivi o parziali; le rate segnate come non pagate sono escluse. */
-    val pagamenti: Flow<List<Pagamento>> =
-        dao.osservaPagamenti().map { lista -> lista.filterNot { it.annullato } }
+    val payments: Flow<List<Payment>> =
+        dao.observePayments().map { list -> list.filterNot { it.voided } }
 
-    fun osservaPosizione(id: Long): Flow<Posizione?> = dao.osservaPosizione(id)
+    fun observePosition(id: Long): Flow<Position?> = dao.observePosition(id)
 
-    /**
-     * Salva la posizione. Le rate già scadute di una posizione nuova si presumono pagate.
-     * Se cambia il piano, riallinea i pagamenti automatici; poi registra quelli scaduti.
-     */
-    suspend fun salva(posizione: Posizione, oggi: LocalDate = LocalDate.now()) {
-        val precedente = if (posizione.id != 0L) dao.posizioneOnce(posizione.id) else null
-        val nuovoId = dao.salva(posizione)
-        if (precedente == null) {
-            val salvata = if (posizione.id == 0L) posizione.copy(id = nuovoId) else posizione
-            registraTutti(Ammortamento.pagamentiPregressi(salvata, emptyList(), oggi))
-        } else if (Ammortamento.pianoCambiato(precedente, posizione)) {
-            val esito = Ammortamento.riconcilia(posizione, dao.pagamentiDi(posizione.id), oggi)
-            esito.daEliminare.forEach { dao.eliminaPagamento(posizione.id, it) }
-            registraTutti(esito.daAggiornare)
-            if (precedente.dataInizio != posizione.dataInizio ||
-                precedente.dataPrimaRata != posizione.dataPrimaRata
+    suspend fun save(position: Position, today: LocalDate = LocalDate.now()) {
+        val previous = if (position.id != 0L) dao.positionOnce(position.id) else null
+        val newId = dao.save(position)
+        if (previous == null) {
+            val saved = if (position.id == 0L) position.copy(id = newId) else position
+            recordAll(Amortization.assumedPastPayments(saved, emptyList(), today))
+        } else if (Amortization.scheduleChanged(previous, position)) {
+            val result = Amortization.reconcile(position, dao.paymentsFor(position.id), today)
+            result.toDelete.forEach { dao.deletePayment(position.id, it) }
+            recordAll(result.toUpdate)
+            if (previous.startDate != position.startDate ||
+                previous.firstDueDate != position.firstDueDate
             ) {
-                val esistenti = dao.pagamentiDi(posizione.id)
-                registraTutti(Ammortamento.pagamentiPregressi(posizione, esistenti, oggi, precedente))
+                val existing = dao.paymentsFor(position.id)
+                recordAll(Amortization.assumedPastPayments(position, existing, today, previous))
             }
         }
-        sincronizzaScadenze(oggi)
+        syncDueDates(today)
     }
 
-    suspend fun esportaBackup(): String = Backup.esporta(dao.posizioniOnce(), dao.pagamentiOnce())
+    suspend fun exportBackup(): String = Backup.export(dao.positionsOnce(), dao.paymentsOnce())
 
-    /** Sostituisce tutti i dati con quelli del backup. Se il file non è valido non cambia nulla. */
-    suspend fun importaBackup(testo: String): Int {
-        val contenuto = Backup.importa(testo)
-        dao.sostituisci(contenuto.posizioni, contenuto.pagamenti)
-        sincronizzaScadenze()
-        return contenuto.posizioni.size
+    suspend fun importBackup(text: String): Int {
+        val content = Backup.import(text)
+        dao.replaceData(content.positions, content.payments)
+        syncDueDates()
+        return content.positions.size
     }
 
-    private suspend fun registraTutti(pagamenti: List<Pagamento>) {
-        pagamenti.forEach { dao.registraPagamento(it) }
+    private suspend fun recordAll(payments: List<Payment>) {
+        payments.forEach { dao.recordPayment(it) }
     }
 
-    suspend fun archivia(posizione: Posizione) {
-        dao.salva(posizione.copy(archiviata = true))
+    suspend fun archive(position: Position) {
+        dao.save(position.copy(archived = true))
     }
 
-    /** Riporta tra le attive; se è automatica registra le rate scadute nel frattempo. */
-    suspend fun ripristina(posizione: Posizione, oggi: LocalDate = LocalDate.now()) {
-        dao.salva(posizione.copy(archiviata = false))
-        sincronizzaScadenze(oggi)
+    suspend fun restore(position: Position, today: LocalDate = LocalDate.now()) {
+        dao.save(position.copy(archived = false))
+        syncDueDates(today)
     }
 
-    /** Si elimina solo dall'archivio: le posizioni attive restano dove sono. */
-    suspend fun elimina(posizione: Posizione) {
-        if (dao.posizioneOnce(posizione.id)?.archiviata != true) return
-        dao.cancellaPagamenti(posizione.id)
-        dao.elimina(posizione)
+    suspend fun delete(position: Position) {
+        if (dao.positionOnce(position.id)?.archived != true) return
+        dao.clearPayments(position.id)
+        dao.delete(position)
     }
 
-    /** Pagamento manuale. Se l'importo è inferiore alla rata, è registrato come parziale. */
-    suspend fun registraPagamento(posizioneId: Long, numeroRata: Int, importo: Double, data: LocalDate) {
-        val rata = dao.posizioneOnce(posizioneId)
-            ?.let { Ammortamento.piano(it).getOrNull(numeroRata - 1) }
-        dao.registraPagamento(
-            Pagamento(
-                posizioneId = posizioneId,
-                numeroRata = numeroRata,
-                dataPagamento = data,
-                importo = importo,
-                parziale = rata != null && Ammortamento.eParziale(importo, rata),
+    suspend fun recordPayment(positionId: Long, installmentNumber: Int, amount: Double, date: LocalDate) {
+        val installment = dao.positionOnce(positionId)
+            ?.let { Amortization.schedule(it).getOrNull(installmentNumber - 1) }
+        dao.recordPayment(
+            Payment(
+                positionId = positionId,
+                installmentNumber = installmentNumber,
+                paidOn = date,
+                amount = amount,
+                partial = installment != null && Amortization.isPartial(amount, installment),
             )
         )
     }
 
-    /** Segna la rata come non pagata e lo ricorda, così non viene registrata di nuovo in automatico. */
-    suspend fun annullaPagamento(posizioneId: Long, numeroRata: Int) {
-        dao.registraPagamento(
-            Pagamento(
-                posizioneId = posizioneId,
-                numeroRata = numeroRata,
-                dataPagamento = LocalDate.now(),
-                importo = 0.0,
-                annullato = true,
+    suspend fun voidPayment(positionId: Long, installmentNumber: Int) {
+        dao.recordPayment(
+            Payment(
+                positionId = positionId,
+                installmentNumber = installmentNumber,
+                paidOn = LocalDate.now(),
+                amount = 0.0,
+                voided = true,
             )
         )
     }
 
-    /**
-     * Registra come pagate le rate scadute delle posizioni con pagamento automatico.
-     * Non tocca rate già registrate o annullate, quindi può essere chiamata più volte.
-     * @return numero di pagamenti registrati.
-     */
-    suspend fun sincronizzaScadenze(oggi: LocalDate = LocalDate.now()): Int {
-        val pagamentiPerPosizione = dao.pagamentiOnce().groupBy { it.posizioneId }
-        var registrati = 0
-        for (p in dao.posizioniOnce()) {
-            val nuovi = Ammortamento.pagamentiAutomatici(p, pagamentiPerPosizione[p.id].orEmpty(), oggi)
-            nuovi.forEach { dao.registraPagamento(it) }
-            registrati += nuovi.size
+    suspend fun syncDueDates(today: LocalDate = LocalDate.now()): Int {
+        val paymentsByPosition = dao.paymentsOnce().groupBy { it.positionId }
+        var recorded = 0
+        for (p in dao.positionsOnce()) {
+            val newPayments = Amortization.automaticPayments(p, paymentsByPosition[p.id].orEmpty(), today)
+            newPayments.forEach { dao.recordPayment(it) }
+            recorded += newPayments.size
         }
-        return registrati
+        return recorded
     }
 }

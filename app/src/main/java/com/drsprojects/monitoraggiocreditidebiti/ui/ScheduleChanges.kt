@@ -1,0 +1,240 @@
+package com.drsprojects.monitoraggiocreditidebiti.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import com.drsprojects.monitoraggiocreditidebiti.R
+import com.drsprojects.monitoraggiocreditidebiti.data.Position
+import com.drsprojects.monitoraggiocreditidebiti.data.Prepayment
+import com.drsprojects.monitoraggiocreditidebiti.data.PrepaymentEffect
+import com.drsprojects.monitoraggiocreditidebiti.data.RateChange
+import com.drsprojects.monitoraggiocreditidebiti.domain.PositionSummary
+import java.time.LocalDate
+
+/** Rate changes and extra repayments of a position. */
+@Composable
+fun ScheduleChanges(position: Position, summary: PositionSummary, today: LocalDate, onSave: (Position) -> Unit) {
+    var changingRate by remember { mutableStateOf(false) }
+    var repaying by remember { mutableStateOf(false) }
+
+    Card(
+        Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.modifiche_piano), style = MaterialTheme.typography.titleSmall)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilledTonalButton(
+                    onClick = { changingRate = true },
+                    enabled = !summary.isClosed,
+                    modifier = Modifier.weight(1f).testTag("change-rate"),
+                ) { Text(stringResource(R.string.cambia_tasso)) }
+                FilledTonalButton(
+                    onClick = { repaying = true },
+                    enabled = summary.balance > 0,
+                    modifier = Modifier.weight(1f).testTag("extra-repayment"),
+                ) { Text(stringResource(R.string.versamento_extra)) }
+            }
+            position.rateChanges.forEach { change ->
+                ChangeEntry(
+                    stringResource(R.string.voce_tasso, change.fromInstallment, Format.numberInput(change.annualRate)),
+                ) {
+                    onSave(position.copy(rateChanges = position.rateChanges - change))
+                }
+            }
+            position.prepayments.forEach { prepayment ->
+                ChangeEntry(
+                    stringResource(
+                        R.string.voce_versamento,
+                        Format.date(prepayment.date),
+                        Format.money(prepayment.amount),
+                        stringResource(prepayment.effect.labelRes).lowercase(),
+                    ),
+                ) {
+                    onSave(position.copy(prepayments = position.prepayments - prepayment))
+                }
+            }
+        }
+    }
+
+    if (changingRate) {
+        RateChangeDialog(
+            position = position,
+            suggestedInstallment = summary.nextInstallment?.number ?: 1,
+            onConfirm = { change ->
+                val others = position.rateChanges.filterNot { it.fromInstallment == change.fromInstallment }
+                onSave(position.copy(rateChanges = (others + change).sortedBy { it.fromInstallment }))
+                changingRate = false
+            },
+            onDismiss = { changingRate = false },
+        )
+    }
+    if (repaying) {
+        PrepaymentDialog(
+            position = position,
+            balance = summary.balance,
+            today = today,
+            onConfirm = { prepayment ->
+                onSave(position.copy(prepayments = (position.prepayments + prepayment).sortedBy { it.date }))
+                repaying = false
+            },
+            onDismiss = { repaying = false },
+        )
+    }
+}
+
+@Composable
+private fun ChangeEntry(text: String, onDelete: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        IconButton(onClick = onDelete) {
+            Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.elimina_modifica))
+        }
+    }
+}
+
+@Composable
+private fun RateChangeDialog(
+    position: Position,
+    suggestedInstallment: Int,
+    onConfirm: (RateChange) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var fromText by remember { mutableStateOf(suggestedInstallment.toString()) }
+    var rateText by remember { mutableStateOf("") }
+    val from = fromText.trim().toIntOrNull()?.takeIf { it in 1..position.termMonths }
+    val rate = Format.parseRate(rateText)
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.nuovo_tasso)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = fromText,
+                    onValueChange = { fromText = it },
+                    label = { Text(stringResource(R.string.dalla_rata)) },
+                    isError = from == null,
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                )
+                OutlinedTextField(
+                    value = rateText,
+                    onValueChange = { rateText = it },
+                    label = { Text(stringResource(R.string.tan_annuo)) },
+                    isError = rateText.isNotBlank() && rate == null,
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    modifier = Modifier.testTag("new-rate"),
+                )
+                Text(stringResource(R.string.ricalcolo), style = MaterialTheme.typography.bodySmall)
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = from != null && rate != null,
+                onClick = { if (from != null && rate != null) onConfirm(RateChange(from, rate)) },
+            ) { Text(stringResource(R.string.conferma)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.annulla)) } },
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PrepaymentDialog(
+    position: Position,
+    balance: Double,
+    today: LocalDate,
+    onConfirm: (Prepayment) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var amountText by remember { mutableStateOf("") }
+    var date by remember { mutableStateOf(today) }
+    var effect by remember { mutableStateOf(PrepaymentEffect.REDUCE_TERM) }
+    val amount = Format.parseAmount(amountText)?.takeIf { it > 0 && it <= balance + 0.001 }
+    val dateValid = !date.isBefore(position.startDate) && !date.isAfter(today)
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.versamento_extra)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = amountText,
+                    onValueChange = { amountText = it },
+                    label = { Text(stringResource(R.string.capitale_versato)) },
+                    supportingText = { Text(stringResource(R.string.residuo_valore, Format.money(balance))) },
+                    isError = amountText.isNotBlank() && amount == null,
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    modifier = Modifier.testTag("repaid-amount"),
+                )
+                TextButton(onClick = { amountText = Format.amountInput(balance) }) {
+                    Text(stringResource(R.string.estingui_tutto))
+                }
+                DateField(
+                    date = date,
+                    onDateChange = { date = it },
+                    label = stringResource(R.string.data_versamento),
+                    tag = "repayment-date",
+                )
+                if (!dateValid) {
+                    Text(
+                        stringResource(R.string.data_versamento_errore),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                    PrepaymentEffect.entries.forEachIndexed { index, option ->
+                        SegmentedButton(
+                            selected = effect == option,
+                            onClick = { effect = option },
+                            shape = SegmentedButtonDefaults.itemShape(index, PrepaymentEffect.entries.size),
+                            label = { Text(stringResource(option.labelRes)) },
+                        )
+                    }
+                }
+                Text(stringResource(R.string.penali), style = MaterialTheme.typography.bodySmall)
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = amount != null && dateValid,
+                onClick = { if (amount != null) onConfirm(Prepayment(date, amount, effect)) },
+            ) { Text(stringResource(R.string.conferma)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.annulla)) } },
+    )
+}

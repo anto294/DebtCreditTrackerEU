@@ -1,0 +1,514 @@
+package com.drsprojects.monitoraggiocreditidebiti.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import com.drsprojects.monitoraggiocreditidebiti.R
+import com.drsprojects.monitoraggiocreditidebiti.data.Payment
+import com.drsprojects.monitoraggiocreditidebiti.data.Position
+import com.drsprojects.monitoraggiocreditidebiti.data.PositionType
+import com.drsprojects.monitoraggiocreditidebiti.domain.Amortization
+import com.drsprojects.monitoraggiocreditidebiti.domain.Installment
+import com.drsprojects.monitoraggiocreditidebiti.domain.PositionSummary
+import java.time.LocalDate
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun DetailScreen(
+    id: Long,
+    vm: LedgerViewModel,
+    payments: List<Payment>,
+    onBack: () -> Unit,
+    onEdit: (Position) -> Unit,
+) {
+    val observed by remember(id) { vm.observePosition(id) }.collectAsState(initial = null)
+    var confirmDelete by remember { mutableStateOf(false) }
+    var editing by remember { mutableStateOf<Installment?>(null) }
+    var showPaid by rememberSaveable { mutableStateOf(false) }
+    var showSchedule by rememberSaveable { mutableStateOf(false) }
+    val today by vm.today.collectAsState()
+    val position = observed
+    val paymentsByNumber = payments.filter { it.positionId == id }.associateBy { it.installmentNumber }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(position?.name ?: stringResource(R.string.dettaglio)) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.indietro))
+                    }
+                },
+                actions = {
+                    if (position != null && !position.archived) {
+                        IconButton(onClick = { onEdit(position) }) {
+                            Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.modifica))
+                        }
+                        IconButton(onClick = { vm.archive(position, onBack) }, modifier = Modifier.testTag("archive")) {
+                            Icon(
+                                painterResource(R.drawable.ic_archive),
+                                contentDescription = stringResource(R.string.archive_action),
+                            )
+                        }
+                    } else if (position != null) {
+                        // Deletion is only possible from the archive.
+                        IconButton(onClick = { vm.restore(position) }, modifier = Modifier.testTag("restore")) {
+                            Icon(
+                                painterResource(R.drawable.ic_restore),
+                                contentDescription = stringResource(R.string.restore_to_active),
+                            )
+                        }
+                        IconButton(onClick = { confirmDelete = true }, modifier = Modifier.testTag("delete")) {
+                            Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.elimina))
+                        }
+                    }
+                },
+            )
+        },
+    ) { padding ->
+        if (position == null) {
+            Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
+            }
+        } else {
+            val schedule = remember(position) { Amortization.schedule(position) }
+            val summary = Amortization.summarize(position, paymentsByNumber.values.toList(), today)
+            // Paid installments newest first, open ones in due date order.
+            val (paid, open) = schedule.partition { paymentsByNumber[it.number]?.partial == false }
+            val wording = Wording(position.type)
+
+            LazyColumn(
+                modifier = Modifier.padding(padding),
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                if (position.archived) {
+                    item {
+                        Text(
+                            stringResource(R.string.archived_notice),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                }
+                item { ProgressPanel(position, summary) }
+                item { PositionData(position, summary, onShowSchedule = { showSchedule = true }) }
+                if (!position.archived) {
+                    item { ScheduleChanges(position, summary, today, onSave = { vm.save(it) {} }) }
+                }
+                item {
+                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                        SegmentedButton(
+                            selected = !showPaid,
+                            onClick = { showPaid = false },
+                            shape = SegmentedButtonDefaults.itemShape(0, 2),
+                            modifier = Modifier.testTag("view-open"),
+                            label = { Text(stringResource(wording.openCount, open.size)) },
+                        )
+                        SegmentedButton(
+                            selected = showPaid,
+                            onClick = { showPaid = true },
+                            shape = SegmentedButtonDefaults.itemShape(1, 2),
+                            modifier = Modifier.testTag("view-paid"),
+                            label = { Text(stringResource(wording.paidCount, paid.size)) },
+                        )
+                    }
+                }
+
+                if (showPaid) {
+                    if (paid.isEmpty()) {
+                        item { EmptyMessage(stringResource(R.string.nessuna_registrata)) }
+                    }
+                    items(paid.asReversed(), key = { it.number }) { installment ->
+                        PaidRow(
+                            installment = installment,
+                            payment = paymentsByNumber.getValue(installment.number),
+                            wording = wording,
+                            onOpen = { if (!position.archived) editing = installment },
+                        )
+                    }
+                } else {
+                    if (open.isEmpty()) {
+                        item { EmptyMessage(stringResource(R.string.tutto_saldato)) }
+                    }
+                    items(open, key = { it.number }) { installment ->
+                        OpenRow(
+                            installment = installment,
+                            partial = paymentsByNumber[installment.number],
+                            overdue = installment.dueDate.isBefore(today),
+                            isNext = installment.number == open.first().number,
+                            wording = wording,
+                            onSettle = if (position.archived) null else ({ vm.markPaid(position, installment) }),
+                            onOpen = { if (!position.archived) editing = installment },
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    val installment = editing
+    if (installment != null && position != null) {
+        PaymentDialog(
+            installment = installment,
+            payment = paymentsByNumber[installment.number],
+            onConfirm = { amount, date ->
+                vm.recordPayment(position, installment, amount, date)
+                editing = null
+            },
+            onRemove = {
+                vm.voidPayment(position, installment)
+                editing = null
+            },
+            onDismiss = { editing = null },
+        )
+    }
+
+    if (showSchedule && position != null) {
+        ScheduleDialog(position = position, onClose = { showSchedule = false })
+    }
+
+    if (confirmDelete && position != null) {
+        DeleteConfirmation(
+            name = position.name,
+            onConfirm = {
+                confirmDelete = false
+                vm.delete(position, onBack)
+            },
+            onDismiss = { confirmDelete = false },
+        )
+    }
+}
+
+/** Different wording for debts (pay) and credits (receive). */
+private class Wording(type: PositionType) {
+    private val debt = type == PositionType.DEBT
+    val openCount = if (debt) R.string.da_pagare else R.string.da_incassare
+    val paidCount = if (debt) R.string.pagate else R.string.incassate
+    val settledOn = if (debt) R.string.pagata_il else R.string.incassata_il
+    val action = if (debt) R.string.paga else R.string.incassa
+}
+
+/** Colored panel with progress ring and outstanding balance. */
+@Composable
+private fun ProgressPanel(position: Position, summary: PositionSummary) {
+    val colors = MaterialTheme.colorScheme
+    val fraction = if (summary.totalCount == 0) 0f else summary.paidCount.toFloat() / summary.totalCount
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.large)
+            .background(Brush.linearGradient(listOf(colors.primary, colors.tertiary)))
+            .padding(20.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(20.dp),
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            CircularProgressIndicator(
+                progress = { fraction },
+                modifier = Modifier.size(88.dp),
+                color = colors.onPrimary,
+                trackColor = colors.onPrimary.copy(alpha = 0.25f),
+                strokeWidth = 8.dp,
+            )
+            Text("${(fraction * 100).toInt()}%", style = MaterialTheme.typography.titleLarge, color = colors.onPrimary)
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(stringResource(R.string.residuo), style = MaterialTheme.typography.labelLarge, color = colors.onPrimary)
+            Text(Format.money(summary.balance), style = MaterialTheme.typography.headlineMedium, color = colors.onPrimary)
+            Text(
+                stringResource(R.string.rate_controparte, summary.paidCount, summary.totalCount, position.counterparty),
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.onPrimary,
+            )
+        }
+    }
+}
+
+@Composable
+private fun PositionData(position: Position, summary: PositionSummary, onShowSchedule: () -> Unit) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    Card(
+        Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(
+                Modifier.fillMaxWidth().clickable { expanded = !expanded }.testTag("data-card"),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.dati), style = MaterialTheme.typography.titleSmall)
+                    if (!expanded) {
+                        Text(
+                            stringResource(
+                                R.string.sintesi_dati,
+                                Format.money(summary.currentInstallment),
+                                Format.numberInput(position.annualRate),
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                IconButton(onClick = onShowSchedule, modifier = Modifier.testTag("schedule-info")) {
+                    Icon(Icons.Default.Info, contentDescription = stringResource(R.string.info_piano))
+                }
+                Icon(
+                    if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                    contentDescription = stringResource(if (expanded) R.string.chiudi_dati else R.string.mostra_dati),
+                )
+            }
+            if (!expanded) return@Column
+            DataRow(stringResource(R.string.categoria), stringResource(position.category.labelRes))
+            DataRow(stringResource(R.string.capitale), Format.money(position.principal))
+            DataRow(
+                stringResource(R.string.tan),
+                stringResource(R.string.percentuale, Format.numberInput(position.annualRate)),
+            )
+            DataRow(stringResource(R.string.durata), stringResource(R.string.numero_mesi, position.termMonths))
+            DataRow(stringResource(R.string.data_erogazione), Format.date(position.startDate))
+            DataRow(stringResource(R.string.rata_mensile), Format.money(summary.currentInstallment))
+            DataRow(stringResource(R.string.interessi_totali), Format.money(summary.totalInterest))
+            position.firstDueDate?.let { DataRow(stringResource(R.string.prima_rata), Format.date(it)) }
+            if (position.upfrontFees > 0) {
+                DataRow(stringResource(R.string.spese_iniziali), Format.money(position.upfrontFees))
+            }
+            if (position.installmentFee > 0) {
+                DataRow(stringResource(R.string.spese_rata), Format.money(position.installmentFee))
+            }
+            val aprc = remember(position) { Amortization.aprc(position) }
+            if (aprc != null) DataRow(stringResource(R.string.taeg), Format.percent(aprc))
+            DataRow(
+                stringResource(R.string.registrazione_automatica),
+                stringResource(if (position.autoPay) R.string.si else R.string.no),
+            )
+            if (position.notes.isNotBlank()) {
+                Text(position.notes, style = MaterialTheme.typography.bodySmall)
+            }
+        }
+    }
+}
+
+@Composable
+private fun DataRow(label: String, value: String) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value, style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+/** Compact row of a settled installment: tap to edit or remove the payment. */
+@Composable
+private fun PaidRow(installment: Installment, payment: Payment, wording: Wording, onOpen: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Card(
+        onClick = onOpen,
+        modifier = Modifier.fillMaxWidth().testTag("installment-${installment.number}"),
+        colors = CardDefaults.cardColors(containerColor = colors.surfaceContainer),
+    ) {
+        Row(
+            Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Box(Modifier.size(36.dp).clip(CircleShape).background(colors.primary), contentAlignment = Alignment.Center) {
+                Icon(Icons.Default.Check, contentDescription = null, tint = colors.onPrimary)
+            }
+            Column(Modifier.weight(1f)) {
+                Text(
+                    stringResource(R.string.rata_numero, installment.number),
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                Text(
+                    stringResource(wording.settledOn, Format.date(payment.paidOn)),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant,
+                )
+            }
+            Text(Format.money(payment.amount), style = MaterialTheme.typography.titleMedium, color = colors.primary)
+        }
+    }
+}
+
+/** Open installment with a button to settle it. Tap the row to enter amount and date. */
+@Composable
+private fun OpenRow(
+    installment: Installment,
+    partial: Payment?,
+    overdue: Boolean,
+    isNext: Boolean,
+    wording: Wording,
+    onSettle: (() -> Unit)?,
+    onOpen: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val background = when {
+        overdue -> colors.errorContainer
+        isNext -> colors.primaryContainer
+        else -> colors.surfaceContainer
+    }
+    val content = when {
+        overdue -> colors.onErrorContainer
+        isNext -> colors.onPrimaryContainer
+        else -> colors.onSurface
+    }
+    Card(
+        onClick = onOpen,
+        modifier = Modifier.fillMaxWidth().testTag("installment-${installment.number}"),
+        colors = CardDefaults.cardColors(containerColor = background, contentColor = content),
+    ) {
+        Row(
+            Modifier.padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                val title = when {
+                    overdue -> R.string.rata_scaduta
+                    isNext -> R.string.rata_prossima
+                    else -> R.string.rata_numero
+                }
+                Text(stringResource(title, installment.number), style = MaterialTheme.typography.labelLarge)
+                Text(Format.money(installment.amount), style = MaterialTheme.typography.titleLarge)
+                Text(
+                    stringResource(R.string.scadenza_il, Format.date(installment.dueDate)),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                Text(
+                    stringResource(
+                        R.string.capitale_interessi,
+                        Format.money(installment.principalPart),
+                        Format.money(installment.interestPart),
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                if (partial != null) {
+                    Text(
+                        stringResource(R.string.acconto, Format.money(partial.amount), Format.date(partial.paidOn)),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+            }
+            if (onSettle != null) {
+                FilledTonalButton(onClick = onSettle, modifier = Modifier.testTag("settle-${installment.number}")) {
+                    Text(stringResource(wording.action))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun EmptyMessage(message: String) {
+    Text(message, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(24.dp))
+}
+
+/** Records an installment with chosen amount and date; an existing record can also be removed. */
+@Composable
+internal fun PaymentDialog(
+    installment: Installment,
+    payment: Payment?,
+    onConfirm: (amount: Double, date: LocalDate) -> Unit,
+    onRemove: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var amountText by remember { mutableStateOf(Format.amountInput(payment?.amount ?: installment.amount)) }
+    var date by remember { mutableStateOf(payment?.paidOn ?: LocalDate.now()) }
+    val amount = Format.parseAmount(amountText)
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.titolo_pagamento, installment.number, Format.date(installment.dueDate))) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = amountText,
+                    onValueChange = { amountText = it },
+                    label = { Text(stringResource(R.string.importo_pagato)) },
+                    supportingText = {
+                        if (amount != null && amount > 0 && amount < installment.amount) {
+                            Text(stringResource(R.string.acconto_avviso))
+                        } else if (amount != null && amount > installment.amount) {
+                            Text(stringResource(R.string.eccedenza_avviso))
+                        }
+                    },
+                    singleLine = true,
+                    isError = amountText.isNotBlank() && amount == null,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    modifier = Modifier.fillMaxWidth().testTag("amount"),
+                )
+                DateField(date = date, onDateChange = { date = it }, label = stringResource(R.string.data_pagamento), tag = "date")
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = amount != null && amount > 0,
+                onClick = { if (amount != null) onConfirm(amount, date) },
+                modifier = Modifier.testTag("confirm"),
+            ) { Text(stringResource(R.string.conferma)) }
+        },
+        dismissButton = {
+            if (payment != null) {
+                TextButton(onClick = onRemove, modifier = Modifier.testTag("remove")) {
+                    Text(stringResource(R.string.rimuovi_pagamento))
+                }
+            } else {
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.annulla)) }
+            }
+        },
+    )
+}

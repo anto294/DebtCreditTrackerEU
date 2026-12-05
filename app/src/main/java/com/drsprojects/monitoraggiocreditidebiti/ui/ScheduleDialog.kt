@@ -1,0 +1,175 @@
+package com.drsprojects.monitoraggiocreditidebiti.ui
+
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.drsprojects.monitoraggiocreditidebiti.R
+import com.drsprojects.monitoraggiocreditidebiti.data.Position
+import com.drsprojects.monitoraggiocreditidebiti.domain.Amortization
+import com.drsprojects.monitoraggiocreditidebiti.domain.Csv
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+
+/** Relative column widths: number, due date, payment, principal, interest, balance. */
+private val ColumnWeights = listOf(0.6f, 1.35f, 1.1f, 1.1f, 1.05f, 1.45f)
+
+/** Full-screen table with the estimated amortization schedule. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ScheduleDialog(position: Position, onClose: () -> Unit) {
+    val schedule = remember(position) { Amortization.schedule(position) }
+    val aprc = remember(position) { Amortization.aprc(position) }
+    val totalFees = schedule.sumOf { it.fee }
+
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
+        if (uri != null) {
+            scope.launch(Dispatchers.IO) {
+                runCatching {
+                    context.contentResolver.openOutputStream(uri, "wt")?.use {
+                        it.write(Csv.schedule(schedule).toByteArray())
+                    }
+                }
+            }
+        }
+    }
+
+    Dialog(
+        onDismissRequest = onClose,
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+    ) {
+        DialogSystemBars()
+        Scaffold(
+            modifier = Modifier.fillMaxSize().testTag("schedule"),
+            topBar = {
+                TopAppBar(
+                    title = { Text(stringResource(R.string.piano_stimato)) },
+                    actions = {
+                        TextButton(onClick = { export.launch("amortization-schedule.csv") }) {
+                            Text(stringResource(R.string.csv))
+                        }
+                    },
+                    navigationIcon = {
+                        IconButton(onClick = onClose) {
+                            Icon(Icons.Default.Close, contentDescription = stringResource(R.string.chiudi))
+                        }
+                    },
+                )
+            },
+        ) { padding ->
+            Column(Modifier.padding(padding).padding(horizontal = 8.dp)) {
+                Text(
+                    stringResource(R.string.piano_nota),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
+                )
+                TableRow(
+                    cells = listOf(
+                        stringResource(R.string.colonna_numero),
+                        stringResource(R.string.colonna_scadenza),
+                        stringResource(R.string.colonna_rata),
+                        stringResource(R.string.colonna_capitale),
+                        stringResource(R.string.colonna_interessi),
+                        stringResource(R.string.colonna_residuo),
+                    ),
+                    modifier = Modifier.background(MaterialTheme.colorScheme.primaryContainer),
+                    bold = true,
+                )
+                LazyColumn(Modifier.weight(1f)) {
+                    itemsIndexed(schedule, key = { _, it -> it.number }) { index, installment ->
+                        TableRow(
+                            cells = listOf(
+                                installment.number.toString(),
+                                Format.shortDate(installment.dueDate),
+                                Format.figure(installment.amount),
+                                Format.figure(installment.principalPart),
+                                Format.figure(installment.interestPart),
+                                Format.figure(installment.balanceAfter),
+                            ),
+                            modifier = if (index % 2 == 1) {
+                                Modifier.background(MaterialTheme.colorScheme.surfaceContainer)
+                            } else {
+                                Modifier
+                            },
+                        )
+                    }
+                }
+                HorizontalDivider()
+                Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                    Text(
+                        stringResource(R.string.totale_rate, Format.money(schedule.sumOf { it.amount })),
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                    Text(
+                        stringResource(
+                            R.string.capitale_interessi,
+                            Format.money(schedule.sumOf { it.principalPart }),
+                            Format.money(schedule.sumOf { it.interestPart }),
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    if (totalFees > 0) {
+                        Text(
+                            stringResource(R.string.spese_sulle_rate, Format.money(totalFees)),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
+                    if (aprc != null) {
+                        Text(
+                            stringResource(R.string.taeg_valore, Format.percent(aprc)),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TableRow(cells: List<String>, modifier: Modifier = Modifier, bold: Boolean = false) {
+    Row(modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp)) {
+        cells.forEachIndexed { index, text ->
+            Text(
+                text,
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal,
+                textAlign = if (index >= 2) TextAlign.End else TextAlign.Start,
+                maxLines = 1,
+                modifier = Modifier.weight(ColumnWeights[index]),
+            )
+        }
+    }
+}
