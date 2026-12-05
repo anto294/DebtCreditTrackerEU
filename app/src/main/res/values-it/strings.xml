@@ -1,0 +1,250 @@
+<resources>
+    <!-- Nome breve: nel launcher non viene troncato. -->
+    <string name="app_name">Le mie rate</string>
+
+    <string name="indietro">Indietro</string>
+    <string name="annulla">Annulla</string>
+    <string name="conferma">Conferma</string>
+    <string name="ok">OK</string>
+    <string name="chiudi">Chiudi</string>
+
+    <!-- Avviso al primo avvio -->
+    <string name="avviso_titolo">App in pieno sviluppo</string>
+    <string name="avviso_sviluppo">Questa app è ancora in sviluppo: può contenere errori, cambiare o perdere dati. Fai un backup di ciò che ti serve.</string>
+    <string name="avviso_responsabilita">Calcoli, rate, scadenze e TAEG sono solo indicativi. In ogni caso non ci assumiamo alcuna responsabilità per l’uso dell’app, nei limiti consentiti dalla legge. Fanno fede i contratti e i documenti ufficiali.</string>
+    <string name="avviso_conferma">Ho capito</string>
+
+    <!-- Lista -->
+    <string name="titolo_lista">Monitoraggio</string>
+    <string name="menu">Menu</string>
+    <string name="panoramica">Panoramica</string>
+    <string name="impostazioni">Impostazioni</string>
+    <string name="nuova_posizione">Nuova posizione</string>
+    <string name="debiti">Debiti</string>
+    <string name="crediti">Crediti</string>
+    <string name="debiti_residui">Debiti residui</string>
+    <string name="crediti_residui">Crediti residui</string>
+    <string name="al_mese">%1$s al mese</string>
+    <plurals name="scadute">
+        <item quantity="one">%1$d scaduta</item>
+        <item quantity="other">%1$d scadute</item>
+    </plurals>
+    <plurals name="aperte">
+        <item quantity="one">%1$d aperta</item>
+        <item quantity="other">%1$d aperte</item>
+    </plurals>
+    <string name="rata_importo">rata %1$s</string>
+    <string name="rate_pagate">%1$d di %2$d rate pagate</string>
+    <string name="prossima_il">prossima %1$s</string>
+    <string name="nessun_debito">Nessun debito registrato</string>
+    <string name="nessun_credito">Nessun credito registrato</string>
+    <string name="premi_piu">Premi + per aggiungerne uno.</string>
+    <string name="cerca">Cerca nome o controparte</string>
+    <string name="chiuse">Chiuse (%1$d)</string>
+    <string name="nessun_risultato">Nessun risultato con questi filtri.</string>
+
+    <!-- Categorie -->
+    <string name="categoria">Categoria</string>
+    <string name="scegli_categoria">Scegli categoria</string>
+    <string name="selezionata">Selezionata</string>
+    <string name="cat_mutuo">Mutuo</string>
+    <string name="cat_prestito_personale">Prestito personale</string>
+    <string name="cat_acquisto_rateale">Acquisto a rate</string>
+    <string name="cat_prestito_familiare">Prestito a familiari</string>
+    <string name="cat_altro">Altro</string>
+
+    <!-- Form -->
+    <string name="esempio_controparte">Es. Intesa Sanpaolo, o un nome</string>
+    <string name="caricamento">Caricamento…</string>
+    <string name="modifica">Modifica</string>
+    <string name="nuovo_debito">Nuovo debito</string>
+    <string name="nuovo_credito">Nuovo credito</string>
+    <string name="campi_obbligatori">* campi obbligatori</string>
+    <string name="dettagli">Dettagli</string>
+    <string name="campo_nome">Nome (es. Mutuo casa) *</string>
+    <string name="controparte_debito">Banca, finanziaria o persona</string>
+    <string name="controparte_credito">Debitore (persona o azienda)</string>
+    <string name="condizioni">Condizioni economiche</string>
+    <string name="importo_debito">Importo finanziato (€) *</string>
+    <string name="importo_credito">Importo prestato (€) *</string>
+    <string name="campo_tan">TAN annuo (%) *</string>
+    <string name="campo_durata">Durata *</string>
+    <string name="mesi_totali">%1$d mesi in totale</string>
+    <string name="durata_massima">Massimo %1$d mesi (50 anni)</string>
+    <string name="mesi">Mesi</string>
+    <string name="anni">Anni</string>
+    <string name="campo_spese_iniziali">Spese iniziali (€)</string>
+    <string name="campo_spese_rata">Spese per rata (€)</string>
+    <string name="date_note">Date e note</string>
+    <string name="campo_erogazione">Data erogazione *</string>
+    <string name="prima_diversa">Prima rata in una data diversa</string>
+    <string name="prima_diversa_descrizione">Altrimenti scade un mese dopo l’erogazione.</string>
+    <string name="campo_prima_rata">Data prima rata *</string>
+    <string name="prima_rata_errore">La prima rata deve seguire l’erogazione.</string>
+    <plurals name="pregresse_pagate">
+        <item quantity="one">%1$d rata già scaduta sarà segnata come pagata.</item>
+        <item quantity="other">%1$d rate già scadute saranno segnate come pagate.</item>
+    </plurals>
+    <plurals name="pregresse_incassate">
+        <item quantity="one">%1$d rata già scaduta sarà segnata come incassata.</item>
+        <item quantity="other">%1$d rate già scadute saranno segnate come incassate.</item>
+    </plurals>
+    <string name="note">Note</string>
+    <string name="automazione">Automazione</string>
+    <string name="registra_automaticamente">Registra rate automaticamente</string>
+    <string name="registra_automaticamente_descrizione">Alla scadenza, ogni rata viene segnata come pagata.</string>
+    <string name="da_completare">Da completare: %1$s</string>
+    <string name="salva">Salva</string>
+    <string name="manca_nome">Nome</string>
+    <string name="manca_importo">Importo</string>
+    <string name="manca_tan">TAN</string>
+    <string name="manca_durata">Durata</string>
+    <string name="manca_spese">Spese</string>
+    <string name="manca_prima_rata">Data prima rata</string>
+    <string name="rata_stimata">Rata mensile stimata: %1$s</string>
+    <string name="info_piano">Piano di ammortamento stimato</string>
+    <string name="totale_rate">Totale rate: %1$s</string>
+    <string name="taeg_valore">TAEG stimato: %1$s</string>
+    <string name="compila">Compila importo, TAN e durata per vedere la rata.</string>
+    <string name="nota_calcolo">Ammortamento alla francese (rata costante). Il TAEG considera solo le spese indicate.</string>
+
+    <!-- Dettaglio -->
+    <string name="dettaglio">Dettaglio</string>
+    <string name="elimina">Elimina</string>
+    <string name="eliminare_titolo">Eliminare “%1$s”?</string>
+    <string name="eliminare_testo">Verranno eliminati anche i pagamenti registrati. Operazione non reversibile.</string>
+    <string name="da_pagare">Da pagare (%1$d)</string>
+    <string name="da_incassare">Da incassare (%1$d)</string>
+    <string name="pagate">Pagate (%1$d)</string>
+    <string name="incassate">Incassate (%1$d)</string>
+    <string name="pagata_il">Pagata il %1$s</string>
+    <string name="incassata_il">Incassata il %1$s</string>
+    <string name="paga">Paga</string>
+    <string name="incassa">Incassa</string>
+    <string name="residuo">Residuo</string>
+    <string name="rate_controparte">%1$d di %2$d rate · %3$s</string>
+    <string name="dati">Dati</string>
+    <string name="sintesi_dati">Rata %1$s · TAN %2$s %%</string>
+    <string name="mostra_dati">Mostra i dati</string>
+    <string name="chiudi_dati">Chiudi i dati</string>
+    <string name="capitale">Capitale</string>
+    <string name="tan">TAN</string>
+    <string name="percentuale">%1$s %%</string>
+    <string name="durata">Durata</string>
+    <string name="numero_mesi">%1$d mesi</string>
+    <string name="data_erogazione">Data erogazione</string>
+    <string name="rata_mensile">Rata mensile</string>
+    <string name="interessi_totali">Interessi totali</string>
+    <string name="prima_rata">Prima rata</string>
+    <string name="spese_iniziali">Spese iniziali</string>
+    <string name="spese_rata">Spese per rata</string>
+    <string name="taeg">TAEG stimato</string>
+    <string name="registrazione_automatica">Registrazione automatica</string>
+    <string name="si">Sì</string>
+    <string name="no">No</string>
+    <string name="rata_numero">Rata %1$d</string>
+    <string name="rata_scaduta">Rata %1$d · scaduta</string>
+    <string name="rata_prossima">Rata %1$d · prossima</string>
+    <string name="scadenza_il">Scadenza %1$s</string>
+    <string name="capitale_interessi">Capitale %1$s · Interessi %2$s</string>
+    <string name="acconto">Acconto %1$s il %2$s</string>
+    <string name="nessuna_registrata">Ancora nessuna rata registrata.</string>
+    <string name="tutto_saldato">Tutto saldato.</string>
+    <string name="titolo_pagamento">Rata %1$d · scadenza %2$s</string>
+    <string name="importo_pagato">Importo pagato (€)</string>
+    <string name="acconto_avviso">Acconto: la rata resta aperta.</string>
+    <string name="eccedenza_avviso">L’eccedenza non ricalcola il piano.</string>
+    <string name="data_pagamento">Data pagamento</string>
+    <string name="rimuovi_pagamento">Rimuovi pagamento</string>
+
+    <!-- Modifiche al piano -->
+    <string name="modifiche_piano">Modifiche al piano</string>
+    <string name="cambia_tasso">Cambia tasso</string>
+    <string name="versamento_extra">Versamento extra</string>
+    <string name="voce_tasso">Dalla rata %1$d: TAN %2$s %%</string>
+    <string name="voce_versamento">%1$s · %2$s · %3$s</string>
+    <string name="elimina_modifica">Elimina modifica</string>
+    <string name="nuovo_tasso">Nuovo tasso</string>
+    <string name="dalla_rata">Dalla rata numero</string>
+    <string name="tan_annuo">TAN annuo (%)</string>
+    <string name="ricalcolo">La rata viene ricalcolata sul residuo.</string>
+    <string name="capitale_versato">Capitale versato (€)</string>
+    <string name="residuo_valore">Residuo: %1$s</string>
+    <string name="estingui_tutto">Estingui tutto</string>
+    <string name="data_versamento">Data versamento</string>
+    <string name="data_versamento_errore">La data deve essere tra l’erogazione e oggi.</string>
+    <string name="riduci_durata">Riduci durata</string>
+    <string name="riduci_rata">Riduci rata</string>
+    <string name="penali">Eventuali penali non sono calcolate.</string>
+
+    <!-- Panoramica -->
+    <string name="saldo_netto">Saldo netto (crediti − debiti)</string>
+    <string name="pagare_nel_mese">Da pagare entro fine mese</string>
+    <string name="incassare_nel_mese">Da incassare entro fine mese</string>
+    <string name="prossime_scadenze">Prossime scadenze</string>
+    <string name="nessuna_aperta">Nessuna rata aperta.</string>
+    <string name="da_pagare_il">Da pagare il %1$s</string>
+    <string name="da_incassare_il">Da incassare il %1$s</string>
+
+    <!-- Impostazioni -->
+    <string name="modalita">Modalità</string>
+    <string name="sistema">Sistema</string>
+    <string name="chiaro">Chiaro</string>
+    <string name="scuro">Scuro</string>
+    <string name="colore">Colore</string>
+    <string name="verde">Verde</string>
+    <string name="blu">Blu</string>
+    <string name="viola">Viola</string>
+    <string name="arancio">Arancio</string>
+    <string name="dinamico">Dinamico</string>
+    <string name="promemoria">Promemoria delle scadenze</string>
+    <string name="promemoria_descrizione">Una notifica prima della scadenza e il giorno stesso.</string>
+    <plurals name="giorni">
+        <item quantity="one">%1$d giorno</item>
+        <item quantity="other">%1$d giorni</item>
+    </plurals>
+    <string name="permesso_negato">Permesso negato: abilita le notifiche dalle impostazioni di Android.</string>
+    <string name="backup">Backup dei dati</string>
+    <string name="backup_avviso">Il file contiene i tuoi dati in chiaro: conservalo in un posto sicuro.</string>
+    <string name="esporta">Esporta</string>
+    <string name="importa">Importa</string>
+    <string name="ripristinare_titolo">Ripristinare il backup?</string>
+    <string name="ripristinare_testo">Tutti i dati presenti nell’app saranno sostituiti da quelli del file.</string>
+    <string name="sostituisci">Sostituisci</string>
+    <string name="backup_salvato">Backup salvato.</string>
+    <string name="backup_fallito">Salvataggio non riuscito.</string>
+    <string name="ripristino_riuscito">Posizioni ripristinate: %1$d.</string>
+    <string name="ripristino_fallito">Importazione non riuscita: il file non è un backup valido.</string>
+
+    <!-- Sicurezza -->
+    <string name="sblocca_dati">Sblocca i tuoi dati</string>
+    <string name="app_bloccata">App bloccata</string>
+    <string name="sblocca">Sblocca</string>
+    <string name="blocco">Blocco dell’app</string>
+    <string name="blocco_descrizione">Richiede impronta, volto o PIN del telefono.</string>
+    <string name="blocco_non_disponibile">Imposta prima un blocco schermo sul telefono.</string>
+    <string name="conferma_identita">Conferma la tua identità</string>
+
+    <!-- Piano -->
+    <string name="piano_stimato">Piano stimato</string>
+    <string name="csv">CSV</string>
+    <string name="piano_nota">Importi in euro. Ammortamento alla francese; la rata include le spese per rata.</string>
+    <string name="colonna_numero">#</string>
+    <string name="colonna_scadenza">Scadenza</string>
+    <string name="colonna_rata">Rata</string>
+    <string name="colonna_capitale">Capitale</string>
+    <string name="colonna_interessi">Interessi</string>
+    <string name="colonna_residuo">Residuo</string>
+    <string name="spese_sulle_rate">Spese sulle rate %1$s</string>
+
+    <!-- Notifiche -->
+    <string name="canale_scadenze">Scadenze delle rate</string>
+    <string name="scade_oggi">La rata %1$d scade oggi.</string>
+    <plurals name="scade_tra">
+        <item quantity="one">La rata %2$d scade domani.</item>
+        <item quantity="other">La rata %2$d scade tra %1$d giorni.</item>
+    </plurals>
+    <string name="scaduta_il">La rata %1$d è scaduta il %2$s.</string>
+    <string name="segna_pagata">Segna pagata</string>
+    <string name="segna_incassata">Segna incassata</string>
+</resources>

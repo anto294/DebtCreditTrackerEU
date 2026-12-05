@@ -24,15 +24,15 @@ android {
 
     buildTypes {
         release {
-            // Solo per provare in locale la build ottimizzata: ./gradlew installRelease -PfirmaDebug
-            // Per pubblicare serve una chiave di firma propria.
-            if (project.hasProperty("firmaDebug")) {
+            // Local testing of the optimized build only: ./gradlew installRelease -PdebugSigning
+            // Publishing requires your own signing key.
+            if (project.hasProperty("debugSigning")) {
                 signingConfig = signingConfigs.getByName("debug")
             }
             optimization {
                 enable = true
-                // Tutta l'app: limitando R8 ai soli pacchetti androidx e kotlin la release
-                // andava in crash all'avvio (IllegalAccessError).
+                // Whole app: restricting R8 to the androidx and kotlin packages made the
+                // release build crash on startup (IllegalAccessError).
             }
         }
     }
@@ -50,7 +50,7 @@ ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
 
-// Gli schemi Room servono ai test di migrazione.
+// Room schemas are needed by the migration tests.
 android {
     sourceSets {
         getByName("androidTest") {
@@ -83,7 +83,7 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     testImplementation(libs.junit)
-    // In JVM org.json di Android è solo uno stub.
+    // On the JVM, Android's org.json is only a stub.
     testImplementation(libs.json)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

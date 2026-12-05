@@ -1,46 +1,45 @@
-# Informativa sulla privacy – Le mie rate
+# Privacy policy – My Payments
 
-> **Bozza da completare e far verificare** prima della pubblicazione. Non è un parere legale.
-> La stessa informativa è nell'app: `app/src/main/res/values/privacy.xml` (e `values-en`).
-> Compilare il titolare in entrambi e tenere i testi allineati.
+> **Draft to be completed and reviewed** before publishing. This is not legal advice.
+> The same policy ships in the app: `app/src/main/res/values/privacy.xml` (and `values-it`).
+> Fill in the data controller in both and keep the texts aligned.
 
-**Titolare del trattamento:** [nome o ragione sociale] – [indirizzo] – [email di contatto]
-**Ultimo aggiornamento:** [data]
+**Data controller:** [name or company] – [address] – [contact email]
+**Last updated:** 5 December 2026
 
-## Quali dati tratta l'app
-I dati che inserisci: nomi e importi di finanziamenti e prestiti, controparti (anche nomi di persone),
-tassi, date, pagamenti e note, oltre alle preferenze (tema, promemoria, blocco).
+## What data the app processes
+The data you enter: names and amounts of loans, counterparties (including people's names), rates,
+dates, payments and notes, plus your preferences (theme, reminders, lock).
 
-## Dove stanno i dati
-Restano sul tuo dispositivo, nello spazio privato dell'app. L'app non ha il permesso di accesso a
-Internet, non ha account, pubblicità o strumenti di analisi, e non invia dati al titolare.
+## Where the data is kept
+On your device, in the app's private storage. The app has no Internet access permission, no accounts,
+advertising or analytics, and sends no data to the controller.
 
-## Quando i dati possono lasciare il dispositivo
-- **Backup di Android:** se il backup del sistema è attivo, i dati dell'app possono essere copiati nel
-  tuo account Google o trasferiti a un nuovo telefono. Si gestisce dalle impostazioni di Android.
-- **Esportazioni:** quando esporti un backup (JSON) o un piano (CSV), il file va dove lo scegli tu.
-  I file non sono cifrati.
+## When data may leave the device
+- **Android backup:** if system backup is on, app data may be copied to your Google account or
+  transferred to a new phone. This is managed in Android settings.
+- **Exports:** when you export a backup (JSON) or a schedule (CSV), the file goes where you choose.
+  Files are not encrypted.
 
-## Persone di cui inserisci il nome
-Se registri prestiti con altre persone, inserisci solo i dati necessari e trattali nel rispetto
-della normativa applicabile.
+## People whose names you enter
+If you record loans with other people, enter only the data you need and handle it in line with
+applicable law.
 
-## Permessi
-- **Notifiche:** per i promemoria delle scadenze, solo se li attivi.
-- **Biometria / blocco schermo:** per il blocco dell'app. L'app riceve solo l'esito dell'autenticazione,
-  mai impronte o immagini del volto.
-- Altri permessi tecnici (riattivazione dopo il riavvio, stato della rete, esecuzione in background)
-  sono richiesti dalla libreria che pianifica i controlli periodici.
+## Permissions
+- **Notifications:** due date reminders, only if you turn them on.
+- **Biometrics / screen lock:** the app lock. The app only receives the authentication result.
+- Other technical permissions (restart after reboot, network state, background execution) are
+  required by the library that schedules periodic checks.
 
-## Conservazione e cancellazione
-I dati restano finché non li elimini. Puoi cancellare le singole voci, cancellare i dati dell'app dalle
-impostazioni di Android o disinstallarla. Eventuali copie nel backup di Android e i file esportati
-vanno eliminati separatamente.
+## Retention and deletion
+Data is kept until you delete it. You can archive and then delete entries, clear the app data in
+Android settings or uninstall the app. Copies in Android backup and exported files must be deleted
+separately.
 
-## I tuoi diritti (GDPR)
-Poiché il titolare non riceve i tuoi dati, li consulti, correggi, esporti ed elimini direttamente
-nell'app. Per domande scrivi a [email]. Puoi proporre reclamo all'autorità di controllo (in Italia, il
-Garante per la protezione dei dati personali).
+## Your rights (GDPR)
+Since the controller does not receive your data, you view, correct, export and delete it directly in
+the app. For questions, write to the controller. You may lodge a complaint with your data protection
+authority (in Italy, the Garante per la protezione dei dati personali).
 
-## Natura dei calcoli
-Rate, piani e TAEG sono stime a scopo informativo e non sostituiscono i documenti contrattuali.
+## About the calculations
+Installments, schedules and APRC are informative estimates and do not replace contract documents.
