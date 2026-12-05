@@ -1,6 +1,9 @@
 package com.drsprojects.monitoraggiocreditidebiti.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -258,17 +261,35 @@ private fun Avanzamento(p: Posizione, r: RiepilogoPosizione) {
 
 @Composable
 private fun DatiPosizione(p: Posizione, r: RiepilogoPosizione, onInfo: () -> Unit) {
+    var espanso by rememberSaveable { mutableStateOf(false) }
     Card(
         Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("Dati", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+            Row(
+                Modifier.fillMaxWidth().clickable { espanso = !espanso }.testTag("dati"),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text("Dati", style = MaterialTheme.typography.titleSmall)
+                    if (!espanso) {
+                        Text(
+                            "Rata ${Formato.euro(r.rataMensile)} · TAN ${Formato.numeroInput(p.tassoAnnuo)} %",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
                 IconButton(onClick = onInfo, modifier = Modifier.testTag("info-piano")) {
                     Icon(Icons.Default.Info, contentDescription = "Piano di ammortamento stimato")
                 }
+                Icon(
+                    if (espanso) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                    contentDescription = if (espanso) "Chiudi i dati" else "Mostra i dati",
+                )
             }
+            if (!espanso) return@Column
             Riga("Categoria", p.categoria.etichetta)
             Riga("Capitale", Formato.euro(p.capitale))
             Riga("TAN", "${Formato.numeroInput(p.tassoAnnuo)} %")
@@ -414,12 +435,9 @@ internal fun RegistraPagamentoDialog(
     onChiudi: () -> Unit,
 ) {
     var importo by remember { mutableStateOf(Formato.importoInput(pagamento?.importo ?: rata.importo)) }
-    var data by remember {
-        mutableStateOf(Formato.data(pagamento?.dataPagamento ?: LocalDate.now()))
-    }
+    var data by remember { mutableStateOf(pagamento?.dataPagamento ?: LocalDate.now()) }
     val importoNum = Formato.parseImporto(importo)
-    val dataNum = Formato.parseData(data)
-    val valido = importoNum != null && importoNum > 0 && dataNum != null
+    val valido = importoNum != null && importoNum > 0
 
     AlertDialog(
         onDismissRequest = onChiudi,
@@ -442,20 +460,13 @@ internal fun RegistraPagamentoDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.fillMaxWidth().testTag("importo"),
                 )
-                OutlinedTextField(
-                    value = data,
-                    onValueChange = { data = it },
-                    label = { Text("Data pagamento (gg/mm/aaaa)") },
-                    singleLine = true,
-                    isError = data.isNotBlank() && dataNum == null,
-                    modifier = Modifier.fillMaxWidth().testTag("data"),
-                )
+                CampoData(data = data, onData = { data = it }, label = "Data pagamento", tag = "data")
             }
         },
         confirmButton = {
             TextButton(
                 enabled = valido,
-                onClick = { if (importoNum != null && dataNum != null) onConferma(importoNum, dataNum) },
+                onClick = { if (importoNum != null) onConferma(importoNum, data) },
                 modifier = Modifier.testTag("conferma"),
             ) { Text("Conferma") }
         },

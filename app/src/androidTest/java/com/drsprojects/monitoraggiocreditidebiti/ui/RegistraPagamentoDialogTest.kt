@@ -50,27 +50,11 @@ class RegistraPagamentoDialogTest {
 
         rule.onNodeWithTag("importo").assertIsDisplayed()
         rule.onNodeWithTag("importo").performTextReplacement("300,50")
-        rule.onNodeWithTag("data").performTextReplacement("15/3/2025")
         rule.onNodeWithTag("conferma").assertIsEnabled().performClick()
 
         assertEquals(300.5, importoConfermato!!, 1e-9)
-        assertEquals(LocalDate.of(2025, 3, 15), dataConfermata)
-    }
-
-    @Test
-    fun confermaDisabilitataConDataNonValida() {
-        rule.setContent {
-            RegistraPagamentoDialog(
-                rata = rata,
-                pagamento = null,
-                onConferma = { _, _ -> },
-                onRimuovi = {},
-                onChiudi = {},
-            )
-        }
-
-        rule.onNodeWithTag("data").performTextReplacement("31/31/2025")
-        rule.onNodeWithTag("conferma").assertIsNotEnabled()
+        // La data si sceglie dal calendario; senza modifiche resta oggi.
+        assertEquals(LocalDate.now(), dataConfermata)
     }
 
     @Test

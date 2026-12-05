@@ -1,6 +1,5 @@
 package com.drsprojects.monitoraggiocreditidebiti.ui
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,14 +13,11 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -33,9 +29,7 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -55,9 +49,7 @@ import com.drsprojects.monitoraggiocreditidebiti.domain.Ammortamento
 import com.drsprojects.monitoraggiocreditidebiti.domain.Durata
 import com.drsprojects.monitoraggiocreditidebiti.domain.UnitaDurata
 import kotlinx.coroutines.flow.flowOf
-import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneOffset
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -112,7 +104,6 @@ private fun FormContenuto(
     var dataErogazione by rememberSaveable {
         mutableStateOf(esistente?.dataInizio?.toEpochDay() ?: LocalDate.now().toEpochDay())
     }
-    var mostraCalendario by rememberSaveable { mutableStateOf(false) }
     var mostraPiano by rememberSaveable { mutableStateOf(false) }
     // Impedisce che un doppio tocco su Salva crei due posizioni.
     var salvataggioInCorso by remember { mutableStateOf(false) }
@@ -251,19 +242,12 @@ private fun FormContenuto(
             }
 
             Sezione("Date e note") {
-                Box(Modifier.fillMaxWidth().testTag("data-erogazione")) {
-                    OutlinedTextField(
-                        value = Formato.data(data),
-                        onValueChange = {},
-                        readOnly = true,
-                        label = { Text("Data erogazione *") },
-                        trailingIcon = { Icon(Icons.Default.DateRange, contentDescription = null) },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    // Area sopra il campo che apre il calendario.
-                    Box(Modifier.matchParentSize().clickable { mostraCalendario = true })
-                }
+                CampoData(
+                    data = data,
+                    onData = { dataErogazione = it.toEpochDay() },
+                    label = "Data erogazione *",
+                    tag = "data-erogazione",
+                )
                 val pregresse = if (esistente == null && durataMesi != null) {
                     Ammortamento.numeroScadute(data, durataMesi, LocalDate.now())
                 } else {
@@ -360,31 +344,6 @@ private fun FormContenuto(
             ),
             onChiudi = { mostraPiano = false },
         )
-    }
-
-    if (mostraCalendario) {
-        val statoCalendario = rememberDatePickerState(
-            initialSelectedDateMillis = data.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
-        )
-        DatePickerDialog(
-            onDismissRequest = { mostraCalendario = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    statoCalendario.selectedDateMillis?.let { millis ->
-                        dataErogazione = Instant.ofEpochMilli(millis)
-                            .atZone(ZoneOffset.UTC)
-                            .toLocalDate()
-                            .toEpochDay()
-                    }
-                    mostraCalendario = false
-                }) { Text("OK") }
-            },
-            dismissButton = {
-                TextButton(onClick = { mostraCalendario = false }) { Text("Annulla") }
-            },
-        ) {
-            DatePicker(state = statoCalendario)
-        }
     }
 }
 
