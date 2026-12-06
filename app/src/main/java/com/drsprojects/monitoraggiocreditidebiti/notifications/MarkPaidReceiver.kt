@@ -8,6 +8,7 @@ import com.drsprojects.monitoraggiocreditidebiti.data.AppDatabase
 import com.drsprojects.monitoraggiocreditidebiti.data.LedgerRepository
 import com.drsprojects.monitoraggiocreditidebiti.domain.Amortization
 import com.drsprojects.monitoraggiocreditidebiti.security.LockPreferences
+import com.drsprojects.monitoraggiocreditidebiti.widget.NextDueWidget
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -32,6 +33,10 @@ class MarkPaidReceiver : BroadcastReceiver() {
                     LedgerRepository.create(database).recordPayment(positionId, number, installment.amount, LocalDate.now())
                 }
                 NotificationManagerCompat.from(context).cancel(Notifier.notificationId(positionId, number))
+                // The home screen widget must not keep showing the installment that was just settled.
+                NextDueWidget.update(context)
+            } catch (_: Exception) {
+                // The notification stays: the user can retry from it or from the app. A receiver must never crash the app.
             } finally {
                 pending.finish()
             }

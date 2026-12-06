@@ -6,6 +6,9 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.core.content.FileProvider
 import java.io.File
+import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
 import java.util.UUID
 
 /** Copies the files chosen by the user into the app's private storage and opens them again. */
@@ -30,13 +33,26 @@ class AttachmentFiles(context: Context) {
         val target = File(folder, fileName)
         try {
             checkNotNull(resolver.openInputStream(source)).use { input ->
-                target.outputStream().use { input.copyTo(it) }
+                target.outputStream().use { output -> copyLimited(input, output) }
             }
         } catch (e: Exception) {
             target.delete()
             throw e
         }
         return Copied(name, mime, fileName)
+    }
+
+    /** Copies at most [MAX_BYTES]: a huge file must not fill the storage of the phone. */
+    private fun copyLimited(input: InputStream, output: OutputStream) {
+        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+        var total = 0L
+        while (true) {
+            val count = input.read(buffer)
+            if (count < 0) break
+            total += count
+            if (total > MAX_BYTES) throw IOException("Attachment too large")
+            output.write(buffer, 0, count)
+        }
     }
 
     fun delete(attachment: Attachment) = delete(attachment.fileName)
@@ -58,7 +74,10 @@ class AttachmentFiles(context: Context) {
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
 
-    private companion object {
-        const val FOLDER = "attachments"
+    companion object {
+        private const val FOLDER = "attachments"
+
+        /** Largest attachment accepted (contracts and receipts are far smaller). */
+        const val MAX_BYTES = 25L * 1024 * 1024
     }
 }

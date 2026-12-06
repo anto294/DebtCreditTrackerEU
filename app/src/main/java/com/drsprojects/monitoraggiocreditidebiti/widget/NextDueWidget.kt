@@ -29,6 +29,8 @@ class NextDueWidgetProvider : AppWidgetProvider() {
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 NextDueWidget.render(context, manager, appWidgetIds)
+            } catch (_: Exception) {
+                // A widget refresh is cosmetic: it must never crash the app.
             } finally {
                 pending.finish()
             }
@@ -49,7 +51,13 @@ object NextDueWidget {
         val manager = AppWidgetManager.getInstance(context)
         val ids = manager.getAppWidgetIds(ComponentName(context, NextDueWidgetProvider::class.java))
         if (ids.isEmpty()) return
-        CoroutineScope(Dispatchers.IO).launch { render(context, manager, ids) }
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                render(context, manager, ids)
+            } catch (_: Exception) {
+                // Same as above.
+            }
+        }
     }
 
     suspend fun render(context: Context, manager: AppWidgetManager, ids: IntArray) {

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="operation_failed">The change could not be saved. Nothing was modified.</string>
+</resources>

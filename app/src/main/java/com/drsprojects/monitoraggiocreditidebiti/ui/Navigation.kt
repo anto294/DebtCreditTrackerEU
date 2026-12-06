@@ -1,6 +1,11 @@
 package com.drsprojects.monitoraggiocreditidebiti.ui
 
+import android.widget.Toast
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.drsprojects.monitoraggiocreditidebiti.R
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.navigation.NavBackStackEntry
@@ -21,6 +26,21 @@ fun AppNavigation(vm: LedgerViewModel) {
     val payments by vm.payments.collectAsState()
     val theme by vm.theme.collectAsState()
     val today by vm.today.collectAsState()
+
+    // Results of the writes: close the screen that asked for them, or tell that nothing was changed.
+    val context = LocalContext.current
+    val failedMessage = stringResource(R.string.operation_failed)
+    LaunchedEffect(vm) {
+        vm.events.collect { event ->
+            val route = navController.currentDestination?.route.orEmpty()
+            when (event) {
+                LedgerEvent.SAVED -> if (route.startsWith("form/")) navController.popBackStack()
+                LedgerEvent.ARCHIVED, LedgerEvent.DELETED ->
+                    if (route.startsWith("detail/")) navController.popBackStack()
+                LedgerEvent.FAILED -> Toast.makeText(context, failedMessage, Toast.LENGTH_LONG).show()
+            }
+        }
+    }
 
     // Closes a screen only if it is still the current one: a double tap does not empty the stack.
     fun close(entry: NavBackStackEntry) {
@@ -104,7 +124,7 @@ fun AppNavigation(vm: LedgerViewModel) {
                 today = today,
                 onOpen = { id -> open("detail/$id") },
                 onRestore = vm::restore,
-                onDelete = { vm.delete(it) {} },
+                onDelete = vm::delete,
                 onBack = { close(entry) },
             )
         }

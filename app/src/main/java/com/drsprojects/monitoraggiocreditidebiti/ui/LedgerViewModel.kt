@@ -18,6 +18,7 @@ import com.drsprojects.monitoraggiocreditidebiti.data.LedgerRepository
 import com.drsprojects.monitoraggiocreditidebiti.data.Payment
 import com.drsprojects.monitoraggiocreditidebiti.data.Position
 import com.drsprojects.monitoraggiocreditidebiti.data.Subscription
+import com.drsprojects.monitoraggiocreditidebiti.data.runCatchingCancellable
 import com.drsprojects.monitoraggiocreditidebiti.domain.Installment
 import com.drsprojects.monitoraggiocreditidebiti.notifications.ReminderPreferences
 import com.drsprojects.monitoraggiocreditidebiti.notifications.ReminderSettings
@@ -25,11 +26,13 @@ import com.drsprojects.monitoraggiocreditidebiti.notifications.ReminderWorker
 import com.drsprojects.monitoraggiocreditidebiti.security.AppLock
 import com.drsprojects.monitoraggiocreditidebiti.security.LockPreferences
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -38,9 +41,40 @@ import java.time.LocalDate
 /** Translated message to show, with an optional number. */
 data class UiMessage(@StringRes val textRes: Int, val number: Int = 0)
 
+/**
+ * One-off results of an operation, delivered exactly once to whoever is on screen. They are events and
+ * not state: a rotation must not replay them.
+ */
+enum class LedgerEvent {
+    /** A position was saved from its form: the form can close. */
+    SAVED,
+
+    /** The position was archived or deleted from its detail screen: the screen can close. */
+    ARCHIVED,
+    DELETED,
+
+    /** A write failed and nothing was changed. */
+    FAILED,
+}
+
 class LedgerViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repository = LedgerRepository.create(AppDatabase.get(application))
+
+    private val _events = Channel<LedgerEvent>(Channel.BUFFERED)
+    val events: Flow<LedgerEvent> = _events.receiveAsFlow()
+
+    /**
+     * Runs a write in the scope of the ViewModel, so that a rotation cannot cancel it halfway.
+     * [onSuccess] is sent as an event; a failure is always reported with [LedgerEvent.FAILED].
+     */
+    private fun write(onSuccess: LedgerEvent? = null, block: suspend () -> Unit) {
+        viewModelScope.launch {
+            val result = runCatchingCancellable { block() }
+            val event = if (result.isSuccess) onSuccess else LedgerEvent.FAILED
+            if (event != null) _events.send(event)
+        }
+    }
 
     val positions: StateFlow<List<Position>> = repository.positions
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
@@ -51,24 +85,16 @@ class LedgerViewModel(application: Application) : AndroidViewModel(application) 
     val incomes: StateFlow<List<Income>> = repository.incomes
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    fun saveIncome(income: Income) {
-        viewModelScope.launch { repository.saveIncome(income) }
-    }
+    fun saveIncome(income: Income) = write { repository.saveIncome(income) }
 
-    fun deleteIncome(income: Income) {
-        viewModelScope.launch { repository.deleteIncome(income) }
-    }
+    fun deleteIncome(income: Income) = write { repository.deleteIncome(income) }
 
     val subscriptions: StateFlow<List<Subscription>> = repository.subscriptions
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    fun saveSubscription(subscription: Subscription) {
-        viewModelScope.launch { repository.saveSubscription(subscription) }
-    }
+    fun saveSubscription(subscription: Subscription) = write { repository.saveSubscription(subscription) }
 
-    fun deleteSubscription(subscription: Subscription) {
-        viewModelScope.launch { repository.deleteSubscription(subscription) }
-    }
+    fun deleteSubscription(subscription: Subscription) = write { repository.deleteSubscription(subscription) }
 
     // Current date
 
@@ -79,7 +105,7 @@ class LedgerViewModel(application: Application) : AndroidViewModel(application) 
     /** Call on every return to the foreground: the day may have changed. */
     fun onResumed() {
         _today.value = LocalDate.now()
-        viewModelScope.launch { repository.syncDueDates() }
+        write { repository.syncDueDates() }
     }
 
     // Theme
@@ -157,10 +183,10 @@ class LedgerViewModel(application: Application) : AndroidViewModel(application) 
     /** Outcome of the last backup operation. */
     val backupMessage: StateFlow<UiMessage?> = _backupMessage.asStateFlow()
 
-    /** @param password if not empty the file is encrypted with it. */
+    /** @param password if not empty the file is encrypted with it; it is wiped when done. */
     fun exportBackup(destination: Uri, password: CharArray = CharArray(0)) {
         viewModelScope.launch {
-            _backupMessage.value = runCatching {
+            _backupMessage.value = runCatchingCancellable {
                 val plain = repository.exportBackup()
                 withContext(Dispatchers.IO) {
                     val text = if (password.isEmpty()) plain else BackupCrypto.encrypt(plain, password)
@@ -168,7 +194,7 @@ class LedgerViewModel(application: Application) : AndroidViewModel(application) 
                     checkNotNull(resolver.openOutputStream(destination, "wt")).use { it.write(text.toByteArray()) }
                 }
                 UiMessage(R.string.backup_saved)
-            }.getOrElse { UiMessage(R.string.backup_failed) }
+            }.also { password.fill('\u0000') }.getOrElse { UiMessage(R.string.backup_failed) }
         }
     }
 
@@ -180,10 +206,13 @@ class LedgerViewModel(application: Application) : AndroidViewModel(application) 
         _passwordRequest.value = null
     }
 
-    /** @param password needed only if the file is encrypted: if missing it is requested through [passwordRequest]. */
+    /**
+     * @param password needed only if the file is encrypted: if missing it is requested through
+     * [passwordRequest]. It is wiped when done.
+     */
     fun importBackup(source: Uri, password: CharArray? = null) {
         viewModelScope.launch {
-            _backupMessage.value = runCatching {
+            val outcome = runCatchingCancellable {
                 val raw = withContext(Dispatchers.IO) {
                     val resolver = getApplication<Application>().contentResolver
                     checkNotNull(resolver.openInputStream(source)).use(Backup::read)
@@ -202,9 +231,13 @@ class LedgerViewModel(application: Application) : AndroidViewModel(application) 
                 // Restoring replaces every position: files of the old ones are no longer reachable.
                 withContext(Dispatchers.IO) { attachmentFiles.purgeExcept(emptySet()) }
                 UiMessage(R.string.restore_succeeded, count)
-            }.getOrElse {
+            }
+            password?.fill('\u0000')
+            _backupMessage.value = outcome.getOrElse {
                 // A wrong password keeps the request open so that the user can try again.
-                if (it is WrongPasswordException) UiMessage(R.string.backup_wrong_password) else {
+                if (it is WrongPasswordException) {
+                    UiMessage(R.string.backup_wrong_password)
+                } else {
                     _passwordRequest.value = null
                     UiMessage(R.string.restore_failed)
                 }
@@ -216,33 +249,22 @@ class LedgerViewModel(application: Application) : AndroidViewModel(application) 
 
     fun observePosition(id: Long): Flow<Position?> = repository.observePosition(id)
 
-    /** Inserts if id == 0, otherwise updates. */
-    fun save(position: Position, onDone: () -> Unit) {
-        viewModelScope.launch {
-            repository.save(position)
-            onDone()
-        }
-    }
+    /** Inserts if id == 0, otherwise updates. Closes the form: see [LedgerEvent.SAVED]. */
+    fun save(position: Position) = write(LedgerEvent.SAVED) { repository.save(position) }
 
-    fun archive(position: Position, onDone: () -> Unit) {
-        viewModelScope.launch {
-            repository.archive(position)
-            onDone()
-        }
-    }
+    /** Saves a change to the schedule (rate, extra repayment) without leaving the screen. */
+    fun updateSchedule(position: Position) = write { repository.save(position) }
 
-    fun restore(position: Position) {
-        viewModelScope.launch { repository.restore(position) }
-    }
+    fun archive(position: Position) = write(LedgerEvent.ARCHIVED) { repository.archive(position) }
 
-    fun delete(position: Position, onDone: () -> Unit) {
-        viewModelScope.launch {
-            val attachments = repository.attachmentsFor(position.id)
-            repository.delete(position)
-            // The rows are removed with the position; the files are removed here.
-            withContext(Dispatchers.IO) { attachments.forEach(attachmentFiles::delete) }
-            onDone()
-        }
+    fun restore(position: Position) = write { repository.restore(position) }
+
+    /** Only archived positions are deleted. Closes the detail screen when it was open: see [LedgerEvent.DELETED]. */
+    fun delete(position: Position) = write(LedgerEvent.DELETED) {
+        val attachments = repository.attachmentsFor(position.id)
+        repository.delete(position)
+        // The rows are removed with the position; the files are removed here.
+        withContext(Dispatchers.IO) { attachments.forEach(attachmentFiles::delete) }
     }
 
     // Attachments
@@ -261,25 +283,30 @@ class LedgerViewModel(application: Application) : AndroidViewModel(application) 
 
     fun addAttachment(position: Position, source: Uri) {
         viewModelScope.launch {
-            runCatching {
+            val outcome = runCatchingCancellable {
                 val copied = withContext(Dispatchers.IO) { attachmentFiles.copy(source) }
-                repository.addAttachment(
-                    Attachment(
-                        positionId = position.id,
-                        name = copied.name,
-                        mimeType = copied.mimeType,
-                        fileName = copied.fileName,
-                    ),
-                )
-            }.onFailure { _attachmentError.value = true }
+                try {
+                    repository.addAttachment(
+                        Attachment(
+                            positionId = position.id,
+                            name = copied.name,
+                            mimeType = copied.mimeType,
+                            fileName = copied.fileName,
+                        ),
+                    )
+                } catch (e: Exception) {
+                    // The row was not written (the position may be gone): do not leave the file behind.
+                    withContext(Dispatchers.IO) { attachmentFiles.delete(copied.fileName) }
+                    throw e
+                }
+            }
+            if (outcome.isFailure) _attachmentError.value = true
         }
     }
 
-    fun removeAttachment(attachment: Attachment) {
-        viewModelScope.launch {
-            repository.removeAttachment(attachment)
-            withContext(Dispatchers.IO) { attachmentFiles.delete(attachment) }
-        }
+    fun removeAttachment(attachment: Attachment) = write {
+        repository.removeAttachment(attachment)
+        withContext(Dispatchers.IO) { attachmentFiles.delete(attachment) }
     }
 
     fun viewIntent(attachment: Attachment) = attachmentFiles.viewIntent(attachment)
@@ -289,11 +316,9 @@ class LedgerViewModel(application: Application) : AndroidViewModel(application) 
         recordPayment(position, installment, installment.amount, LocalDate.now())
 
     /** Manual payment with chosen amount and date. */
-    fun recordPayment(position: Position, installment: Installment, amount: Double, date: LocalDate) {
-        viewModelScope.launch { repository.recordPayment(position.id, installment.number, amount, date) }
-    }
+    fun recordPayment(position: Position, installment: Installment, amount: Double, date: LocalDate) =
+        write { repository.recordPayment(position.id, installment.number, amount, date) }
 
-    fun voidPayment(position: Position, installment: Installment) {
-        viewModelScope.launch { repository.voidPayment(position.id, installment.number) }
-    }
+    fun voidPayment(position: Position, installment: Installment) =
+        write { repository.voidPayment(position.id, installment.number) }
 }

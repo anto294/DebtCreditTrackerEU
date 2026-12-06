@@ -164,7 +164,7 @@ fun DetailScreen(
                 }
                 item { AttachmentsCard(position, vm) }
                 if (!position.archived) {
-                    item { ScheduleChanges(position, summary, today, onSave = { vm.save(it) {} }) }
+                    item { ScheduleChanges(position, summary, today, onSave = vm::updateSchedule) }
                     val next = open.firstOrNull()
                     if (position.type == PositionType.CREDIT && next != null) {
                         item {
@@ -265,7 +265,7 @@ fun DetailScreen(
             name = position.name,
             onConfirm = {
                 confirmArchive = false
-                vm.archive(position, onBack)
+                vm.archive(position)
             },
             onDismiss = { confirmArchive = false },
         )
@@ -287,7 +287,7 @@ fun DetailScreen(
             name = position.name,
             onConfirm = {
                 confirmDelete = false
-                vm.delete(position, onBack)
+                vm.delete(position)
             },
             onDismiss = { confirmDelete = false },
         )

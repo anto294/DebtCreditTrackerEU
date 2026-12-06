@@ -107,7 +107,7 @@ fun FormScreen(
             onSave = { position ->
                 // A name typed again becomes a suggestion again.
                 counterpartyPrefs.unhide(position.counterparty)
-                vm.save(position, onDone)
+                vm.save(position)
             },
             onBack = onDone,
             knownCounterparties = knownCounterparties,
@@ -164,6 +164,13 @@ internal fun FormContent(
     var showSchedule by rememberSaveable { mutableStateOf(false) }
     // Prevent a double tap on Save from creating two positions.
     var saving by remember { mutableStateOf(false) }
+    // If the save fails the form stays open: Save must work again.
+    LaunchedEffect(saving) {
+        if (saving) {
+            delay(2_000)
+            saving = false
+        }
+    }
 
     val principalAmount = Format.parseAmount(principal)?.takeIf { it > 0 }
     val rateValue = Format.parseRate(annualRate)
