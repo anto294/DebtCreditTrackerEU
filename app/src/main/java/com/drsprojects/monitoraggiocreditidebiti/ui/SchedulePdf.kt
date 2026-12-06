@@ -30,9 +30,9 @@ object SchedulePdf {
         val small = Paint(text).apply { textSize = 8f; color = 0xFF555555.toInt() }
         val line = Paint().apply { color = 0xFFBBBBBB.toInt(); strokeWidth = 0.5f }
 
-        // Right edges of the columns; the first two are left-aligned.
+        // The first two columns are left-aligned at their x; the numeric ones end at their x (right-aligned).
         val right = PAGE_WIDTH - MARGIN
-        val columns = floatArrayOf(MARGIN, MARGIN + 40f, MARGIN + 215f, MARGIN + 295f, MARGIN + 375f, right)
+        val columns = floatArrayOf(MARGIN, MARGIN + 40f, MARGIN + 250f, MARGIN + 340f, MARGIN + 430f, right)
         val headers = listOf(
             R.string.column_number, R.string.column_due, R.string.column_installment,
             R.string.column_principal, R.string.column_interest, R.string.column_balance,
@@ -43,9 +43,7 @@ object SchedulePdf {
                 if (i < 2) {
                     canvas.drawText(cell, columns[i], y, paint)
                 } else {
-                    // Numeric columns are right-aligned to the next column boundary.
-                    val edge = if (i == cells.lastIndex) right else columns[i + 1] - 8f
-                    canvas.drawText(cell, edge - paint.measureText(cell), y, paint)
+                    canvas.drawText(cell, columns[i] - paint.measureText(cell), y, paint)
                 }
             }
         }
