@@ -51,10 +51,22 @@
     <string name="cat_personal_loan">Prestito personale</string>
     <string name="cat_hire_purchase">Acquisto a rate</string>
     <string name="cat_family_loan">Prestito a familiari</string>
+    <string name="cat_car">Auto o veicolo</string>
+    <string name="cat_electronics">Elettronica</string>
+    <string name="cat_travel">Viaggi</string>
+    <string name="cat_education">Istruzione</string>
+    <string name="cat_health">Salute</string>
+    <string name="cat_home_improvement">Ristrutturazione e arredo</string>
+    <string name="cat_business">Attività</string>
     <string name="cat_other">Altro</string>
+    <string name="action_in_seconds">%1$s (%2$d)</string>
+    <string name="archive_title">Archiviare “%1$s”?</string>
+    <string name="archive_text">Uscirà dall’elenco attivo e non conterà più nella panoramica e nei promemoria. Potrai ripristinarla dall’archivio.</string>
+    <string name="restore_position_title">Ripristinare “%1$s”?</string>
+    <string name="restore_position_text">Tornerà nell’elenco attivo.</string>
 
     <!-- Form -->
-    <string name="counterparty_example">Es. Intesa Sanpaolo, o un nome</string>
+    <string name="counterparty_example">Scrivi un nome: verrà salvato per la prossima volta</string>
     <string name="loading">Caricamento…</string>
     <string name="edit">Modifica</string>
     <string name="new_debt">Nuovo debito</string>

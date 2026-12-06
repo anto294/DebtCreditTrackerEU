@@ -47,9 +47,21 @@
     <string name="cat_personal_loan">Personal loan</string>
     <string name="cat_hire_purchase">Hire purchase</string>
     <string name="cat_family_loan">Family loan</string>
+    <string name="cat_car">Car or vehicle</string>
+    <string name="cat_electronics">Electronics</string>
+    <string name="cat_travel">Travel</string>
+    <string name="cat_education">Education</string>
+    <string name="cat_health">Health</string>
+    <string name="cat_home_improvement">Home improvement</string>
+    <string name="cat_business">Business</string>
     <string name="cat_other">Other</string>
+    <string name="action_in_seconds">%1$s (%2$d)</string>
+    <string name="archive_title">Archive “%1$s”?</string>
+    <string name="archive_text">It will leave the active list and stop counting in the overview and reminders. You can restore it from the archive.</string>
+    <string name="restore_position_title">Restore “%1$s”?</string>
+    <string name="restore_position_text">It will go back to the active list.</string>
 
-    <string name="counterparty_example">E.g. Intesa Sanpaolo, or a name</string>
+    <string name="counterparty_example">Type a name; it is saved for next time</string>
     <string name="loading">Loading…</string>
     <string name="edit">Edit</string>
     <string name="new_debt">New debt</string>
