@@ -1,5 +1,6 @@
 package com.drsprojects.monitoraggiocreditidebiti.ui
 
+import android.app.Activity
 import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -138,6 +139,12 @@ fun AppNavigation(vm: LedgerViewModel) {
                 onBack = { close(entry) },
                 sections = {
                     LanguageSection()
+                    val currency by vm.currency.collectAsStateWithLifecycle()
+                    CurrencySection(currency) {
+                        vm.setCurrency(it)
+                        // The screens format every amount while they are drawn: draw them again.
+                        (context as? Activity)?.recreate()
+                    }
                     val reminders by vm.reminders.collectAsStateWithLifecycle()
                     ReminderSection(reminders, onChange = vm::setReminders)
                     val lockEnabled by vm.lockEnabled.collectAsStateWithLifecycle()

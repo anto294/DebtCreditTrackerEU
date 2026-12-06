@@ -2,11 +2,72 @@ package com.drsprojects.monitoraggiocreditidebiti
 
 import com.drsprojects.monitoraggiocreditidebiti.ui.Format
 import org.junit.Assert.assertEquals
+import org.junit.After
 import org.junit.Assert.assertNull
+import org.junit.Before
 import org.junit.Test
 import java.time.LocalDate
+import java.util.Locale
 
 class FormatTest {
+
+    private val originalLocale = Locale.getDefault()
+
+    @Before
+    fun italianEuro() {
+        Locale.setDefault(Locale.ITALY)
+        Format.currencyCode = "EUR"
+    }
+
+    @After
+    fun restore() {
+        Locale.setDefault(originalLocale)
+        Format.currencyCode = "EUR"
+    }
+
+    @Test
+    fun theCurrencyChangesTheSymbolButNotTheAmount() {
+        assertEquals("1.234,50 €", Format.money(1234.5))
+        Format.currencyCode = "CHF"
+        assertEquals(true, Format.money(1234.5).contains("CHF"))
+        assertEquals(true, Format.money(1234.5).contains("1.234,50"))
+    }
+
+    @Test
+    fun numbersFollowTheLanguage() {
+        Locale.setDefault(Locale.US)
+        assertEquals("€1,234.50", Format.money(1234.5))
+        assertEquals("1,234.50", Format.figure(1234.5))
+        assertEquals(1234.5, Format.parseAmount("1,234.50")!!, 1e-9)
+        assertEquals(1234.5, Format.parseAmount("1234.5")!!, 1e-9)
+        assertEquals(1234.5, Format.parseAmount("€ 1,234.50")!!, 1e-9)
+        assertEquals("299.71", Format.amountInput(299.708971))
+        assertNull(Format.parseAmount("1.234,50"))
+    }
+
+    @Test
+    fun aLanguageThatGroupsWithSpacesIsRead() {
+        Locale.setDefault(Locale.FRANCE)
+        assertEquals(1234.5, Format.parseAmount("1 234,50")!!, 1e-9)
+        assertEquals(1234.5, Format.parseAmount(Format.figure(1234.5))!!, 1e-9)
+    }
+
+    @Test
+    fun formattingIsSafeFromManyThreadsAtOnce() {
+        val expected = Format.money(98765.43)
+        val failures = java.util.concurrent.ConcurrentLinkedQueue<String>()
+        val threads = List(8) {
+            Thread {
+                repeat(5_000) {
+                    val text = Format.money(98765.43)
+                    if (text != expected) failures += text
+                }
+            }
+        }
+        threads.forEach(Thread::start)
+        threads.forEach(Thread::join)
+        assertEquals(emptyList<String>(), failures.toList())
+    }
 
     @Test
     fun thousandsSeparatorDoesNotShrinkTheAmount() {

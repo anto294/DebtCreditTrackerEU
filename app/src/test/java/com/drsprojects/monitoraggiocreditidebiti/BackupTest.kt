@@ -13,6 +13,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Test
 import java.time.LocalDate
+import java.util.Locale
 
 class BackupTest {
 
@@ -99,9 +100,33 @@ class BackupTest {
     @Test
     fun csvHasOneRowPerInstallment() {
         val schedule = Amortization.schedule(position.copy(prepayments = emptyList()))
-        val rows = Csv.schedule(schedule).trim().lines()
+        val headers = List(Csv.COLUMNS) { "column $it" }
+        val rows = Csv.schedule(schedule, headers, Locale.ITALY).trim().lines()
         assertEquals(schedule.size + 1, rows.size)
         assertEquals(8, rows[1].split(';').size)
         assertEquals("2025-03-05", rows[1].split(';')[1])
+        // Decimal comma, as the spreadsheet of an Italian user expects it.
+        assertEquals(true, rows[1].split(';')[2].matches(Regex("\\d+,\\d{2}")))
+    }
+
+    @Test
+    fun csvFollowsTheSeparatorsOfTheLanguage() {
+        val schedule = Amortization.schedule(position.copy(prepayments = emptyList()))
+        val headers = List(Csv.COLUMNS) { "column $it" }
+
+        val english = Csv.schedule(schedule, headers, Locale.US).lines()[1].split(',')
+        val italian = Csv.schedule(schedule, headers, Locale.ITALY).lines()[1].split(';')
+
+        assertEquals(8, english.size)
+        assertEquals(english[2].replace('.', ','), italian[2])
+        assertEquals(headers.joinToString(";"), Csv.schedule(schedule, headers, Locale.ITALY).lines()[0])
+    }
+
+    @Test
+    fun aHeaderWithTheSeparatorIsQuoted() {
+        val headers = List(Csv.COLUMNS) { "a;b" }
+        assertEquals(true, Csv.schedule(emptyList(), headers, Locale.ITALY).startsWith("\"a;b\";\"a;b\""))
+        // In a language that uses the comma as separator the semicolon needs no quotes.
+        assertEquals(true, Csv.schedule(emptyList(), headers, Locale.US).startsWith("a;b,a;b"))
     }
 }

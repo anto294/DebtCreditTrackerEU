@@ -36,6 +36,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.drsprojects.monitoraggiocreditidebiti.widget.NextDueWidget
 import java.time.LocalDate
 
 /** Translated message to show, with an optional number. */
@@ -123,6 +124,24 @@ class LedgerViewModel(application: Application) : AndroidViewModel(application) 
         themePreferences.save(settings)
     }
 
+    // Currency
+
+    private val currencyPreferences = CurrencyPreferences(application)
+    private val _currency = MutableStateFlow(currencyPreferences.code)
+    val currency: StateFlow<String> = _currency.asStateFlow()
+
+    /** Only relabels the amounts: they are not converted. */
+    fun setCurrency(code: String) {
+        if (Currencies.isValid(code)) applyCurrency(code)
+    }
+
+    private fun applyCurrency(code: String) {
+        currencyPreferences.code = code
+        Format.currencyCode = code
+        _currency.value = code
+        NextDueWidget.update(getApplication())
+    }
+
     // First run notice
 
     private val noticePreferences = NoticePreferences(application)
@@ -187,7 +206,7 @@ class LedgerViewModel(application: Application) : AndroidViewModel(application) 
     fun exportBackup(destination: Uri, password: CharArray = CharArray(0)) {
         viewModelScope.launch {
             _backupMessage.value = runCatchingCancellable {
-                val plain = repository.exportBackup()
+                val plain = repository.exportBackup(Format.currencyCode)
                 withContext(Dispatchers.IO) {
                     val text = if (password.isEmpty()) plain else BackupCrypto.encrypt(plain, password)
                     val resolver = getApplication<Application>().contentResolver
@@ -227,7 +246,10 @@ class LedgerViewModel(application: Application) : AndroidViewModel(application) 
                     raw
                 }
                 _passwordRequest.value = null
-                val count = repository.importBackup(text).positions.size
+                val restored = repository.importBackup(text)
+                // The amounts of the file are in its currency (the euro for the backups made before the choice existed).
+                if (restored.currency != Format.currencyCode) applyCurrency(restored.currency)
+                val count = restored.positions.size
                 // Restoring replaces every position: files of the old ones are no longer reachable.
                 withContext(Dispatchers.IO) { attachmentFiles.purgeExcept(emptySet()) }
                 UiMessage(R.string.restore_succeeded, count)

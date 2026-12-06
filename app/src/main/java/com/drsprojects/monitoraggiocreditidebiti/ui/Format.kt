@@ -1,27 +1,77 @@
 package com.drsprojects.monitoraggiocreditidebiti.ui
 
+import com.drsprojects.monitoraggiocreditidebiti.data.Backup
 import java.math.BigDecimal
 import java.math.RoundingMode
+import java.text.DecimalFormatSymbols
 import java.text.NumberFormat
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.ResolverStyle
+import java.util.Currency
 import java.util.Locale
 
-/** Formatting and parsing. Amounts and dates follow the Italian (euro area) conventions. */
+/**
+ * Formatting and parsing of amounts and dates. Numbers follow the language of the phone (or the one chosen
+ * for the app) and the currency chosen in the settings; dates are day first, as in the whole of Europe.
+ */
 object Format {
-    private val currency = NumberFormat.getCurrencyInstance(Locale.ITALY)
+
+    /** ISO 4217 code of the currency of every amount. Set at startup and when the user changes it. */
+    @Volatile
+    var currencyCode: String = Backup.DEFAULT_CURRENCY
+
+    /**
+     * [NumberFormat] is not thread-safe and amounts are formatted from the screen, the reminder worker and the
+     * widget at the same time: every thread has its own copy, rebuilt when the language or the currency change.
+     */
+    private class Formats(val locale: Locale, val code: String) {
+        val symbols: DecimalFormatSymbols = DecimalFormatSymbols.getInstance(locale)
+        val money: NumberFormat = NumberFormat.getCurrencyInstance(locale).apply {
+            currency = Currency.getInstance(code)
+        }
+        val figure: NumberFormat = NumberFormat.getNumberInstance(locale).apply {
+            minimumFractionDigits = 2
+            maximumFractionDigits = 2
+        }
+        val grouped: Regex?
+        val plain = Regex("\\d+([.,]\\d{1,2})?")
+
+        init {
+            val grouping = symbols.groupingSeparator
+            // Where the groups are separated by a space the spaces are simply removed before reading.
+            grouped = if (grouping.isWhitespace() || grouping == NO_BREAK_SPACE || grouping == NARROW_NO_BREAK_SPACE) {
+                null
+            } else {
+                val group = Regex.escape(grouping.toString())
+                val decimal = Regex.escape(symbols.decimalSeparator.toString())
+                Regex("[1-9]\\d{0,2}($group\\d{3})+($decimal\\d{1,2})?")
+            }
+        }
+    }
+
+    private const val NO_BREAK_SPACE = ' '
+    private const val NARROW_NO_BREAK_SPACE = ' '
+
+    private val cache = ThreadLocal<Formats?>()
+
+    private fun formats(): Formats {
+        val locale = Locale.getDefault()
+        val code = currencyCode
+        val cached = cache.get()
+        if (cached != null && cached.locale == locale && cached.code == code) return cached
+        return Formats(locale, code).also(cache::set)
+    }
+
     private val dateFormat = DateTimeFormatter.ofPattern("dd/MM/yyyy")
     private val shortDateFormat = DateTimeFormatter.ofPattern("dd/MM/yy")
 
     // STRICT: impossible dates such as 31/02 are rejected instead of silently adjusted.
     private val inputDateFormat = DateTimeFormatter.ofPattern("d/M/uuuu").withResolverStyle(ResolverStyle.STRICT)
 
-    private val groupedAmount = Regex("[1-9]\\d{0,2}(\\.\\d{3})+(,\\d{1,2})?")
-    private val plainAmount = Regex("\\d+([.,]\\d{1,2})?")
     private val ratePattern = Regex("\\d{1,3}([.,]\\d{1,4})?")
 
-    fun money(amount: Double): String = currency.format(amount)
+    fun money(amount: Double): String = formats().money.format(amount)
 
     fun date(date: LocalDate): String = date.format(dateFormat)
 
@@ -31,14 +81,20 @@ object Format {
         runCatching { LocalDate.parse(text.trim(), inputDateFormat) }.getOrNull()
 
     /**
-     * Amount: "1.500" and "1.500,50" use the dot for thousands, "1500,5" and "1500.5" are
-     * decimals. At most two decimals; null if it cannot be interpreted.
+     * Amount typed by the user, in the format of the language: with the dot for thousands and the comma for decimals
+     * ("1.500,50") or the other way round, depending on the language. A single separator followed by one or two digits
+     * is always a decimal ("1500,5" and "1500.5"). At most two decimals; null if it cannot be interpreted.
      */
     fun parseAmount(text: String): Double? {
-        val trimmed = text.trim().removeSuffix("€").trim()
+        val formats = formats()
+        // Currency symbols (€, CHF, £...) may be typed, and spaces may separate the groups.
+        var trimmed = text.trim().filterNot { Character.getType(it) == Character.CURRENCY_SYMBOL.toInt() }.trim()
+        if (formats.grouped == null) trimmed = trimmed.filterNot { it.isWhitespace() || it == NO_BREAK_SPACE || it == NARROW_NO_BREAK_SPACE }
         val normalized = when {
-            groupedAmount.matches(trimmed) -> trimmed.replace(".", "").replace(',', '.')
-            plainAmount.matches(trimmed) -> trimmed.replace(',', '.')
+            formats.grouped?.matches(trimmed) == true ->
+                trimmed.replace(formats.symbols.groupingSeparator.toString(), "")
+                    .replace(formats.symbols.decimalSeparator, '.')
+            formats.plain.matches(trimmed) -> trimmed.replace(',', '.')
             else -> return null
         }
         return normalized.toDoubleOrNull()?.takeIf { it.isFinite() }
@@ -50,9 +106,9 @@ object Format {
         return if (ratePattern.matches(trimmed)) trimmed.replace(',', '.').toDouble() else null
     }
 
-    /** Number to prefill a text field, with decimal comma. */
+    /** Number to prefill a text field, with the decimal separator of the language. */
     fun numberInput(value: Double): String =
-        BigDecimal.valueOf(value).stripTrailingZeros().toPlainString().replace('.', ',')
+        BigDecimal.valueOf(value).stripTrailingZeros().toPlainString().withLocalDecimal()
 
     /** Amount to prefill a text field, rounded to cents. */
     fun amountInput(value: Double): String =
@@ -60,14 +116,12 @@ object Format {
             .setScale(2, RoundingMode.HALF_UP)
             .stripTrailingZeros()
             .toPlainString()
-            .replace('.', ',')
+            .withLocalDecimal()
+
+    private fun String.withLocalDecimal(): String = replace('.', formats().symbols.decimalSeparator)
 
     /** Amount without currency symbol, for tables: "1.234,50". */
-    fun figure(value: Double): String =
-        NumberFormat.getNumberInstance(Locale.ITALY).apply {
-            minimumFractionDigits = 2
-            maximumFractionDigits = 2
-        }.format(value)
+    fun figure(value: Double): String = formats().figure.format(value)
 
     /** "5,12 %" */
     fun percent(value: Double): String = "${figure(value)} %"

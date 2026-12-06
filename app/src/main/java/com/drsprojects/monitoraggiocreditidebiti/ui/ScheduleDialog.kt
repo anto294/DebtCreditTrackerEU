@@ -37,8 +37,13 @@ import com.drsprojects.monitoraggiocreditidebiti.R
 import com.drsprojects.monitoraggiocreditidebiti.data.Position
 import com.drsprojects.monitoraggiocreditidebiti.domain.Amortization
 import com.drsprojects.monitoraggiocreditidebiti.domain.Csv
+import android.net.Uri
+import android.widget.Toast
+import com.drsprojects.monitoraggiocreditidebiti.data.runCatchingCancellable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.OutputStream
 
 /** Relative column widths: number, due date, payment, principal, interest, balance. */
 private val ColumnWeights = listOf(0.6f, 1.35f, 1.1f, 1.1f, 1.05f, 1.45f)
@@ -53,28 +58,31 @@ fun ScheduleDialog(position: Position, onClose: () -> Unit) {
 
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
-        if (uri != null) {
-            scope.launch(Dispatchers.IO) {
-                runCatching {
-                    context.contentResolver.openOutputStream(uri, "wt")?.use {
-                        it.write(Csv.schedule(schedule).toByteArray())
-                    }
-                }
+    val csvHeaders = listOf(
+        R.string.column_number, R.string.column_due, R.string.column_installment, R.string.column_principal,
+        R.string.column_interest, R.string.column_fees, R.string.column_balance, R.string.column_rate,
+    ).map { stringResource(it) }
+    val savedMessage = stringResource(R.string.export_saved)
+    val failedMessage = stringResource(R.string.export_failed)
+
+    /** Writes the file chosen by the user, then says whether it worked. */
+    fun save(uri: Uri, write: (OutputStream) -> Unit) {
+        scope.launch(Dispatchers.IO) {
+            val saved = runCatchingCancellable {
+                checkNotNull(context.contentResolver.openOutputStream(uri, "wt")).use(write)
+            }.isSuccess
+            withContext(Dispatchers.Main) {
+                Toast.makeText(context, if (saved) savedMessage else failedMessage, Toast.LENGTH_SHORT).show()
             }
         }
     }
 
+    val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
+        if (uri != null) save(uri) { it.write(Csv.schedule(schedule, csvHeaders).toByteArray()) }
+    }
+
     val exportPdf = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
-        if (uri != null) {
-            scope.launch(Dispatchers.IO) {
-                runCatching {
-                    context.contentResolver.openOutputStream(uri, "wt")?.use {
-                        SchedulePdf.write(context, position, schedule, aprc, it)
-                    }
-                }
-            }
-        }
+        if (uri != null) save(uri) { SchedulePdf.write(context, position, schedule, aprc, it) }
     }
 
     Dialog(

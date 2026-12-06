@@ -1,27 +1,45 @@
 package com.drsprojects.monitoraggiocreditidebiti.domain
 
+import java.text.DecimalFormatSymbols
 import java.util.Locale
 
-/** CSV for euro-area spreadsheets: semicolon delimiter and decimal comma. */
+/**
+ * CSV for spreadsheets, written the way the spreadsheet of the same language expects it: where the decimal
+ * separator is the comma the fields are separated by a semicolon, otherwise by a comma.
+ */
 object Csv {
 
-    fun schedule(installments: List<Installment>): String = buildString {
-        appendLine("Installment;Due date;Amount;Principal;Interest;Fees;Balance;Nominal rate")
-        installments.forEach {
-            appendLine(
-                listOf(
-                    it.number.toString(),
-                    it.dueDate.toString(),
-                    number(it.amount),
-                    number(it.principalPart),
-                    number(it.interestPart),
-                    number(it.fee),
-                    number(it.balanceAfter),
-                    number(it.annualRate),
-                ).joinToString(";"),
-            )
+    /** The eight columns, in order: number, due date, amount, principal, interest, fees, balance, nominal rate. */
+    const val COLUMNS = 8
+
+    fun schedule(
+        installments: List<Installment>,
+        headers: List<String>,
+        locale: Locale = Locale.getDefault(),
+    ): String {
+        require(headers.size == COLUMNS) { "Expected $COLUMNS headers" }
+        val separator = if (DecimalFormatSymbols.getInstance(locale).decimalSeparator == ',') ';' else ','
+        fun number(value: Double) = String.format(locale, "%.2f", value)
+        return buildString {
+            appendLine(headers.joinToString(separator.toString()) { field(it, separator) })
+            installments.forEach {
+                appendLine(
+                    listOf(
+                        it.number.toString(),
+                        it.dueDate.toString(),
+                        number(it.amount),
+                        number(it.principalPart),
+                        number(it.interestPart),
+                        number(it.fee),
+                        number(it.balanceAfter),
+                        number(it.annualRate),
+                    ).joinToString(separator.toString()),
+                )
+            }
         }
     }
 
-    private fun number(value: Double): String = String.format(Locale.ITALY, "%.2f", value)
+    /** Quotes a text field that contains the separator, a quote or a line break. */
+    private fun field(text: String, separator: Char): String =
+        if (text.any { it == separator || it == '"' || it == '\n' }) "\"${text.replace("\"", "\"\"")}\"" else text
 }
