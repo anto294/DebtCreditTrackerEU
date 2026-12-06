@@ -1,7 +1,9 @@
 package com.drsprojects.monitoraggiocreditidebiti.data
 
 import org.json.JSONObject
+import java.nio.CharBuffer
 import java.security.SecureRandom
+import javax.crypto.AEADBadTagException
 import javax.crypto.Cipher
 import javax.crypto.Mac
 import javax.crypto.spec.GCMParameterSpec
@@ -14,12 +16,21 @@ class WrongPasswordException(cause: Throwable? = null) : Exception("Wrong passwo
  * Password-based encryption of the backup text: PBKDF2-HMAC-SHA256 derives an AES-256 key,
  * AES-GCM encrypts and authenticates. The result is a small JSON envelope so that
  * an encrypted backup can be told apart from a plain one.
+ *
+ * Version 2 also authenticates the envelope header (format, version, iterations) as GCM associated
+ * data, so it cannot be changed without the file being rejected. Version 1 files, written by the
+ * first releases with 200,000 iterations and no associated data, can still be read.
  */
 object BackupCrypto {
 
     private const val FORMAT = "encrypted-backup"
-    private const val VERSION = 1
-    private const val ITERATIONS = 200_000
+    private const val VERSION = 2
+    private const val LEGACY_VERSION = 1
+
+    /** OWASP recommendation (2023) for PBKDF2-HMAC-SHA256. */
+    private const val ITERATIONS = 600_000
+    private const val LEGACY_ITERATIONS = 200_000
+    private const val MAX_ITERATIONS = 1_000_000
     private const val SALT_BYTES = 16
     private const val IV_BYTES = 12
     private const val KEY_BYTES = 32
@@ -31,16 +42,27 @@ object BackupCrypto {
         false
     }
 
-    fun encrypt(plain: String, password: CharArray, random: SecureRandom = SecureRandom()): String {
+    fun encrypt(plain: String, password: CharArray, random: SecureRandom = SecureRandom()): String =
+        encrypt(plain, password, random, VERSION, ITERATIONS)
+
+    /** Also used by the tests to produce files in the format of the first releases. */
+    internal fun encrypt(
+        plain: String,
+        password: CharArray,
+        random: SecureRandom,
+        version: Int,
+        iterations: Int,
+    ): String {
         val salt = ByteArray(SALT_BYTES).also(random::nextBytes)
         val iv = ByteArray(IV_BYTES).also(random::nextBytes)
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-        cipher.init(Cipher.ENCRYPT_MODE, key(password, salt, ITERATIONS), GCMParameterSpec(TAG_BITS, iv))
-        val data = cipher.doFinal(plain.toByteArray())
+        cipher.init(Cipher.ENCRYPT_MODE, key(password, salt, iterations), GCMParameterSpec(TAG_BITS, iv))
+        if (version >= VERSION) cipher.updateAAD(header(version, iterations))
+        val data = cipher.doFinal(plain.toByteArray(Charsets.UTF_8))
         return JSONObject()
             .put("format", FORMAT)
-            .put("version", VERSION)
-            .put("iterations", ITERATIONS)
+            .put("version", version)
+            .put("iterations", iterations)
             .put("salt", salt.toHex())
             .put("iv", iv.toHex())
             .put("data", data.toHex())
@@ -57,27 +79,40 @@ object BackupCrypto {
         } catch (e: Exception) {
             throw IllegalArgumentException("Not an encrypted backup", e)
         }
-        require(envelope.optString("format") == FORMAT && envelope.optInt("version") == VERSION) {
+        val version = envelope.optInt("version")
+        require(envelope.optString("format") == FORMAT && version in LEGACY_VERSION..VERSION) {
             "Not an encrypted backup"
         }
-        val iterations = envelope.optInt("iterations", ITERATIONS)
+        val iterations = envelope.optInt("iterations", LEGACY_ITERATIONS)
         // A forged file must not be able to make the derivation run for minutes.
-        require(iterations in 1..1_000_000) { "Invalid backup" }
+        require(iterations in 1..MAX_ITERATIONS) { "Invalid backup" }
         return try {
             val salt = envelope.getString("salt").fromHex()
             val iv = envelope.getString("iv").fromHex()
             val cipher = Cipher.getInstance("AES/GCM/NoPadding")
             cipher.init(Cipher.DECRYPT_MODE, key(password, salt, iterations), GCMParameterSpec(TAG_BITS, iv))
+            if (version >= VERSION) cipher.updateAAD(header(version, iterations))
             cipher.doFinal(envelope.getString("data").fromHex()).decodeToString()
-        } catch (e: java.security.GeneralSecurityException) {
+        } catch (e: AEADBadTagException) {
             throw WrongPasswordException(e)
         } catch (e: Exception) {
             throw IllegalArgumentException("Invalid backup", e)
         }
     }
 
-    private fun key(password: CharArray, salt: ByteArray, iterations: Int): SecretKeySpec =
-        SecretKeySpec(pbkdf2(String(password).toByteArray(), salt, iterations), "AES")
+    private fun header(version: Int, iterations: Int): ByteArray =
+        "$FORMAT|$version|$iterations".toByteArray(Charsets.UTF_8)
+
+    private fun key(password: CharArray, salt: ByteArray, iterations: Int): SecretKeySpec {
+        val bytes = Charsets.UTF_8.encode(CharBuffer.wrap(password)).let { buffer ->
+            ByteArray(buffer.remaining()).also(buffer::get)
+        }
+        try {
+            return SecretKeySpec(pbkdf2(bytes, salt, iterations), "AES")
+        } finally {
+            bytes.fill(0)
+        }
+    }
 
     /** PBKDF2 with HMAC-SHA256 (RFC 8018), written out because the platform one needs API 26. */
     private fun pbkdf2(password: ByteArray, salt: ByteArray, iterations: Int): ByteArray {
@@ -99,7 +134,7 @@ object BackupCrypto {
     private fun ByteArray.toHex(): String = joinToString("") { "%02x".format(it) }
 
     private fun String.fromHex(): ByteArray {
-        require(length % 2 == 0)
+        require(length % 2 == 0 && all { it in '0'..'9' || it in 'a'..'f' || it in 'A'..'F' })
         return ByteArray(length / 2) { substring(it * 2, it * 2 + 2).toInt(16).toByte() }
     }
 }

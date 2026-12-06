@@ -49,6 +49,36 @@ class BackupCryptoTest {
     }
 
     @Test
+    fun filesOfTheFirstReleasesCanStillBeRead() {
+        val legacy = BackupCrypto.encrypt("old data", password, java.security.SecureRandom(), 1, 200_000)
+        assertEquals("old data", BackupCrypto.decrypt(legacy, password))
+    }
+
+    @Test
+    fun newFilesUseTheStrongerDerivation() {
+        val envelope = org.json.JSONObject(BackupCrypto.encrypt("data", password))
+        assertEquals(2, envelope.getInt("version"))
+        assertEquals(600_000, envelope.getInt("iterations"))
+    }
+
+    @Test
+    fun theHeaderIsAuthenticated() {
+        val encrypted = org.json.JSONObject(BackupCrypto.encrypt("data", password))
+        // Lowering the iterations would not make the file readable and must be refused, not retried.
+        val tampered = org.json.JSONObject(encrypted.toString()).put("iterations", 1_000)
+        assertThrows(Exception::class.java) { BackupCrypto.decrypt(tampered.toString(), password) }
+        // The version cannot be downgraded to skip the authentication of the header either.
+        val downgraded = org.json.JSONObject(encrypted.toString()).put("version", 1)
+        assertThrows(Exception::class.java) { BackupCrypto.decrypt(downgraded.toString(), password) }
+    }
+
+    @Test
+    fun nonHexContentIsRejected() {
+        val encrypted = org.json.JSONObject(BackupCrypto.encrypt("data", password)).put("salt", "+1+1+1+1")
+        assertThrows(IllegalArgumentException::class.java) { BackupCrypto.decrypt(encrypted.toString(), password) }
+    }
+
+    @Test
     fun plainFileIsNotAnEncryptedBackup() {
         assertThrows(IllegalArgumentException::class.java) {
             BackupCrypto.decrypt(Backup.export(emptyList(), emptyList()), password)
