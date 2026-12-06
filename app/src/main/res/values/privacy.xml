@@ -1,16 +1,16 @@
 <resources>
-    <string name="privacy_controller_contact">[name or company] – [address] – [contact email]</string>
+    <string name="privacy_controller_contact">The developer does not collect or receive your data. For privacy questions write to info@drsprojects.app.</string>
 
     <string name="privacy_title">Privacy policy</string>
     <string name="privacy_last_updated">Last updated: 5 December 2026</string>
 
-    <string name="privacy_controller">Data controller</string>
+    <string name="privacy_controller">Contact</string>
 
     <string name="privacy_data">What data the app processes</string>
     <string name="privacy_data_text">The data you enter: names and amounts of loans, counterparties (including people’s names), your monthly income, rates, dates, payments and notes, documents you attach (copied into the app’s private storage), plus your preferences (theme, reminders, lock).</string>
 
     <string name="privacy_storage">Where the data is kept</string>
-    <string name="privacy_storage_text">It stays on your device, in the app’s private storage. The app has no Internet access permission, no accounts, advertising or analytics, and sends no data to the controller.</string>
+    <string name="privacy_storage_text">It stays on your device, in the app’s private storage. The app has no Internet access permission, no accounts, advertising or analytics, and sends no data to the developer.</string>
 
     <string name="privacy_off_device">When data may leave the device</string>
     <string name="privacy_off_device_text">If Android backup is on, app data may be copied to your Google account or transferred to a new phone: this is managed in Android settings. When you export a backup or a schedule, the file goes where you choose and is not encrypted.</string>
@@ -25,7 +25,7 @@
     <string name="privacy_retention_text">Data is kept until you delete it. You can delete single entries, clear the app data in Android settings or uninstall the app. Copies in Android backup and exported files must be deleted separately.</string>
 
     <string name="privacy_rights">Your rights (GDPR)</string>
-    <string name="privacy_rights_text">Since the controller does not receive your data, you view, correct, export and delete it directly in the app. For questions, write to the controller. You may lodge a complaint with your data protection authority.</string>
+    <string name="privacy_rights_text">Since the developer does not receive your data, you view, correct, export and delete it directly in the app. For questions, write to info@drsprojects.app. You may lodge a complaint with your data protection authority.</string>
 
     <string name="privacy_calculations">About the calculations</string>
     <string name="privacy_calculations_text">Installments, schedules and APRC are informative estimates and do not replace contract documents.</string>

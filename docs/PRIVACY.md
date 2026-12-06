@@ -2,9 +2,9 @@
 
 > **Draft to be completed and reviewed** before publishing. This is not legal advice.
 > The same policy ships in the app: `app/src/main/res/values/privacy.xml` (and `values-it`).
-> Fill in the data controller in both and keep the texts aligned.
+> Keep the texts aligned.
 
-**Data controller:** [name or company] – [address] – [contact email]
+**Contact:** the developer does not collect or receive your data. For privacy questions write to info@drsprojects.app.
 **Last updated:** 5 December 2026
 
 ## What data the app processes
@@ -13,7 +13,7 @@ dates, payments and notes, plus your preferences (theme, reminders, lock).
 
 ## Where the data is kept
 On your device, in the app's private storage. The app has no Internet access permission, no accounts,
-advertising or analytics, and sends no data to the controller.
+advertising or analytics, and sends no data to the developer.
 
 ## When data may leave the device
 - **Android backup:** if system backup is on, app data may be copied to your Google account or
@@ -37,8 +37,8 @@ Android settings or uninstall the app. Copies in Android backup and exported fil
 separately.
 
 ## Your rights (GDPR)
-Since the controller does not receive your data, you view, correct, export and delete it directly in
-the app. For questions, write to the controller. You may lodge a complaint with your data protection
+Since the developer does not receive your data, you view, correct, export and delete it directly in
+the app. For questions, write to info@drsprojects.app. You may lodge a complaint with your data protection
 authority (in Italy, the Garante per la protezione dei dati personali).
 
 ## About the calculations
