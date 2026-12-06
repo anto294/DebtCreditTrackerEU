@@ -13,7 +13,7 @@
     <string name="privacy_storage_text">It stays on your device, in the app’s private storage. The app has no Internet access permission, no accounts, advertising or analytics, and sends no data to the developer.</string>
 
     <string name="privacy_off_device">When data may leave the device</string>
-    <string name="privacy_off_device_text">If Android backup is on, app data may be copied to your Google account or transferred to a new phone: this is managed in Android settings. When you export a backup or a schedule, the file goes where you choose and is not encrypted.</string>
+    <string name="privacy_off_device_text">If Android backup is on, app data may be copied to your Google account or transferred to a new phone: this is managed in Android settings. When you export a backup or a schedule, the file goes where you choose. A backup can be encrypted with a password you set; otherwise, and for schedules, the content is not encrypted.</string>
 
     <string name="privacy_third_parties">People whose names you enter</string>
     <string name="privacy_third_parties_text">If you record loans with other people, enter only the data you need and handle it in line with applicable law.</string>

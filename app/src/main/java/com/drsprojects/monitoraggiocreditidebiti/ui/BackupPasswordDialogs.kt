@@ -1,0 +1,115 @@
+package com.drsprojects.monitoraggiocreditidebiti.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import com.drsprojects.monitoraggiocreditidebiti.R
+
+private const val MIN_PASSWORD_LENGTH = 8
+
+/** Optional password for the exported file: empty means an unencrypted file. */
+@Composable
+fun ExportPasswordDialog(onDismiss: () -> Unit, onConfirm: (CharArray) -> Unit) {
+    var password by remember { mutableStateOf("") }
+    var repeat by remember { mutableStateOf("") }
+    val tooShort = password.isNotEmpty() && password.length < MIN_PASSWORD_LENGTH
+    val mismatch = password != repeat
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.backup_password_title)) },
+        text = {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.backup_password_help), style = MaterialTheme.typography.bodyMedium)
+                OutlinedTextField(
+                    value = password,
+                    onValueChange = { password = it },
+                    label = { Text(stringResource(R.string.backup_password)) },
+                    singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    isError = tooShort,
+                    supportingText = if (tooShort) {
+                        { Text(stringResource(R.string.backup_password_short, MIN_PASSWORD_LENGTH)) }
+                    } else {
+                        null
+                    },
+                    modifier = Modifier.fillMaxWidth().testTag("backup-password"),
+                )
+                OutlinedTextField(
+                    value = repeat,
+                    onValueChange = { repeat = it },
+                    label = { Text(stringResource(R.string.backup_password_repeat)) },
+                    singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    isError = mismatch && repeat.isNotEmpty(),
+                    supportingText = if (mismatch && repeat.isNotEmpty()) {
+                        { Text(stringResource(R.string.backup_password_mismatch)) }
+                    } else {
+                        null
+                    },
+                    modifier = Modifier.fillMaxWidth().testTag("backup-password-repeat"),
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = !tooShort && !mismatch,
+                onClick = { onConfirm(password.toCharArray()) },
+                modifier = Modifier.testTag("backup-password-confirm"),
+            ) { Text(stringResource(R.string.export_data)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+/** Asks for the password of an encrypted backup. */
+@Composable
+fun ImportPasswordDialog(wrongPassword: Boolean, onDismiss: () -> Unit, onConfirm: (CharArray) -> Unit) {
+    var password by remember { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.backup_password_needed)) },
+        text = {
+            OutlinedTextField(
+                value = password,
+                onValueChange = { password = it },
+                label = { Text(stringResource(R.string.backup_password)) },
+                singleLine = true,
+                visualTransformation = PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                isError = wrongPassword,
+                supportingText = if (wrongPassword) {
+                    { Text(stringResource(R.string.backup_wrong_password)) }
+                } else {
+                    null
+                },
+                modifier = Modifier.fillMaxWidth().testTag("backup-import-password"),
+            )
+        },
+        confirmButton = {
+            TextButton(
+                enabled = password.isNotEmpty(),
+                onClick = { onConfirm(password.toCharArray()) },
+            ) { Text(stringResource(R.string.import_data)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}

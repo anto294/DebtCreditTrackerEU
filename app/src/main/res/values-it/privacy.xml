@@ -15,7 +15,7 @@
     <string name="privacy_storage_text">Restano sul tuo dispositivo, nello spazio privato dell’app. L’app non ha il permesso di accesso a Internet, non ha account, pubblicità o strumenti di analisi, e non invia dati allo sviluppatore.</string>
 
     <string name="privacy_off_device">Quando i dati possono lasciare il dispositivo</string>
-    <string name="privacy_off_device_text">Se il backup di Android è attivo, i dati dell’app possono essere copiati nel tuo account Google o trasferiti a un nuovo telefono: si gestisce dalle impostazioni di Android. Quando esporti un backup o un piano, il file va dove lo scegli tu e non è cifrato.</string>
+    <string name="privacy_off_device_text">Se il backup di Android è attivo, i dati dell’app possono essere copiati nel tuo account Google o trasferiti a un nuovo telefono: si gestisce dalle impostazioni di Android. Quando esporti un backup o un piano, il file va dove lo scegli tu. Un backup può essere cifrato con una password che imposti tu; altrimenti, e per i piani, il contenuto non è cifrato.</string>
 
     <string name="privacy_third_parties">Persone di cui inserisci il nome</string>
     <string name="privacy_third_parties_text">Se registri prestiti con altre persone, inserisci solo i dati necessari e trattali nel rispetto della normativa applicabile.</string>

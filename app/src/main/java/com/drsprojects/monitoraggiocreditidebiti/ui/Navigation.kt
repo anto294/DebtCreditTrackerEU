@@ -110,7 +110,15 @@ fun AppNavigation(vm: LedgerViewModel) {
                     ReminderSection(reminders, onChange = vm::setReminders)
                     val lockEnabled by vm.lockEnabled.collectAsState()
                     LockSection(lockEnabled, onChange = vm::setLockEnabled)
-                    BackupSection(message = backupMessage, onExport = vm::exportBackup, onImport = vm::importBackup)
+                    val passwordRequest by vm.passwordRequest.collectAsState()
+                    BackupSection(
+                        message = backupMessage,
+                        onExport = vm::exportBackup,
+                        onImport = { vm.importBackup(it) },
+                        passwordRequest = passwordRequest,
+                        onPassword = vm::importBackup,
+                        onCancelPassword = vm::cancelPasswordRequest,
+                    )
                     PrivacySection()
                 },
             )

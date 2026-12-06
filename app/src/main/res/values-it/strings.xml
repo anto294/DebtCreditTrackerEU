@@ -256,8 +256,16 @@
     </plurals>
     <string name="permission_denied">Permesso negato: abilita le notifiche dalle impostazioni di Android.</string>
     <string name="backup">Backup dei dati</string>
-    <string name="backup_warning">Il file contiene i tuoi dati in chiaro: conservalo in un posto sicuro.</string>
+    <string name="backup_warning">Senza password il file contiene i tuoi dati in chiaro: conservalo in un posto sicuro. Se imposti una password e la dimentichi, il backup non si può recuperare.</string>
     <string name="export_data">Esporta</string>
+    <string name="backup_password_title">Proteggi il backup</string>
+    <string name="backup_password_help">Scegli una password per cifrare il file, oppure lascia vuoti i due campi per esportarlo in chiaro. La password non si può recuperare.</string>
+    <string name="backup_password">Password</string>
+    <string name="backup_password_repeat">Ripeti la password</string>
+    <string name="backup_password_short">Almeno %1$d caratteri</string>
+    <string name="backup_password_mismatch">Le password non coincidono</string>
+    <string name="backup_password_needed">Backup cifrato: inserisci la password</string>
+    <string name="backup_wrong_password">Password errata, oppure file danneggiato.</string>
     <string name="import_data">Importa</string>
     <string name="restore_title">Ripristinare il backup?</string>
     <string name="restore_text">Tutti i dati presenti nell’app saranno sostituiti da quelli del file.</string>

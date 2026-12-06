@@ -8,6 +8,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -25,10 +28,21 @@ import java.time.LocalDate
 
 /** Export and restore of all data in a file chosen by the user. */
 @Composable
-fun BackupSection(message: UiMessage?, onExport: (Uri) -> Unit, onImport: (Uri) -> Unit) {
+fun BackupSection(
+    message: UiMessage?,
+    onExport: (Uri, CharArray) -> Unit,
+    onImport: (Uri) -> Unit,
+    passwordRequest: Uri? = null,
+    onPassword: (Uri, CharArray) -> Unit = { _, _ -> },
+    onCancelPassword: () -> Unit = {},
+) {
     var pendingImport by remember { mutableStateOf<Uri?>(null) }
+    var askExportPassword by remember { mutableStateOf(false) }
+    // Password chosen for the export, kept until the user has picked where to save the file.
+    var exportPassword by remember { mutableStateOf(CharArray(0)) }
     val create = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) {
-        if (it != null) onExport(it)
+        if (it != null) onExport(it, exportPassword)
+        exportPassword = CharArray(0)
     }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { pendingImport = it }
 
@@ -37,8 +51,8 @@ fun BackupSection(message: UiMessage?, onExport: (Uri) -> Unit, onImport: (Uri) 
         Text(stringResource(R.string.backup_warning), style = MaterialTheme.typography.bodySmall)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilledTonalButton(
-                onClick = { create.launch("payments-backup-${LocalDate.now()}.json") },
-                modifier = Modifier.weight(1f),
+                onClick = { askExportPassword = true },
+                modifier = Modifier.weight(1f).testTag("export-backup"),
             ) { Text(stringResource(R.string.export_data)) }
             FilledTonalButton(
                 onClick = { pick.launch(arrayOf("application/json", "application/octet-stream", "text/plain")) },
@@ -52,6 +66,24 @@ fun BackupSection(message: UiMessage?, onExport: (Uri) -> Unit, onImport: (Uri) 
                 color = MaterialTheme.colorScheme.primary,
             )
         }
+    }
+
+    if (askExportPassword) {
+        ExportPasswordDialog(
+            onDismiss = { askExportPassword = false },
+            onConfirm = { password ->
+                askExportPassword = false
+                exportPassword = password
+                create.launch("payments-backup-${LocalDate.now()}.json")
+            },
+        )
+    }
+    if (passwordRequest != null) {
+        ImportPasswordDialog(
+            wrongPassword = message?.textRes == R.string.backup_wrong_password,
+            onDismiss = onCancelPassword,
+            onConfirm = { onPassword(passwordRequest, it) },
+        )
     }
 
     val source = pendingImport

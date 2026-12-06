@@ -247,8 +247,16 @@
     </plurals>
     <string name="permission_denied">Permission denied: enable notifications in Android settings.</string>
     <string name="backup">Data backup</string>
-    <string name="backup_warning">The file contains your data unencrypted: keep it somewhere safe.</string>
+    <string name="backup_warning">Without a password the file contains your data unencrypted: keep it somewhere safe. If you set a password and forget it, the backup cannot be recovered.</string>
     <string name="export_data">Export</string>
+    <string name="backup_password_title">Protect the backup</string>
+    <string name="backup_password_help">Choose a password to encrypt the file, or leave both fields empty to export it unencrypted. The password cannot be recovered.</string>
+    <string name="backup_password">Password</string>
+    <string name="backup_password_repeat">Repeat the password</string>
+    <string name="backup_password_short">At least %1$d characters</string>
+    <string name="backup_password_mismatch">The passwords do not match</string>
+    <string name="backup_password_needed">Encrypted backup: enter the password</string>
+    <string name="backup_wrong_password">Wrong password, or the file is damaged.</string>
     <string name="import_data">Import</string>
     <string name="restore_title">Restore the backup?</string>
     <string name="restore_text">All data in the app will be replaced by the file contents.</string>

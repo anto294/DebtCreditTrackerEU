@@ -19,7 +19,8 @@ advertising or analytics, and sends no data to the developer.
 - **Android backup:** if system backup is on, app data may be copied to your Google account or
   transferred to a new phone. This is managed in Android settings.
 - **Exports:** when you export a backup (JSON) or a schedule (CSV), the file goes where you choose.
-  Files are not encrypted.
+  A backup can be encrypted with a password you choose (AES-256); without one, and for CSV files,
+  the content is not encrypted.
 
 ## People whose names you enter
 If you record loans with other people, enter only the data you need and handle it in line with

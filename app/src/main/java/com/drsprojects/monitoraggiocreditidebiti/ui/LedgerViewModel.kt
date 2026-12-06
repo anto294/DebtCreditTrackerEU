@@ -10,6 +10,8 @@ import com.drsprojects.monitoraggiocreditidebiti.R
 import com.drsprojects.monitoraggiocreditidebiti.data.AppDatabase
 import com.drsprojects.monitoraggiocreditidebiti.data.Attachment
 import com.drsprojects.monitoraggiocreditidebiti.data.AttachmentFiles
+import com.drsprojects.monitoraggiocreditidebiti.data.BackupCrypto
+import com.drsprojects.monitoraggiocreditidebiti.data.WrongPasswordException
 import com.drsprojects.monitoraggiocreditidebiti.data.Income
 import com.drsprojects.monitoraggiocreditidebiti.data.LedgerRepository
 import com.drsprojects.monitoraggiocreditidebiti.data.Payment
@@ -142,11 +144,13 @@ class LedgerViewModel(application: Application) : AndroidViewModel(application) 
     /** Outcome of the last backup operation. */
     val backupMessage: StateFlow<UiMessage?> = _backupMessage.asStateFlow()
 
-    fun exportBackup(destination: Uri) {
+    /** @param password if not empty the file is encrypted with it. */
+    fun exportBackup(destination: Uri, password: CharArray = CharArray(0)) {
         viewModelScope.launch {
             _backupMessage.value = runCatching {
-                val text = repository.exportBackup()
+                val plain = repository.exportBackup()
                 withContext(Dispatchers.IO) {
+                    val text = if (password.isEmpty()) plain else BackupCrypto.encrypt(plain, password)
                     val resolver = getApplication<Application>().contentResolver
                     checkNotNull(resolver.openOutputStream(destination, "wt")).use { it.write(text.toByteArray()) }
                 }
@@ -155,18 +159,43 @@ class LedgerViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    fun importBackup(source: Uri) {
+    private val _passwordRequest = MutableStateFlow<Uri?>(null)
+    /** File waiting for the password of an encrypted backup. */
+    val passwordRequest: StateFlow<Uri?> = _passwordRequest.asStateFlow()
+
+    fun cancelPasswordRequest() {
+        _passwordRequest.value = null
+    }
+
+    /** @param password needed only if the file is encrypted: if missing it is requested through [passwordRequest]. */
+    fun importBackup(source: Uri, password: CharArray? = null) {
         viewModelScope.launch {
             _backupMessage.value = runCatching {
-                val text = withContext(Dispatchers.IO) {
+                val raw = withContext(Dispatchers.IO) {
                     val resolver = getApplication<Application>().contentResolver
                     checkNotNull(resolver.openInputStream(source)).use { it.readBytes().decodeToString() }
                 }
+                val text = if (BackupCrypto.isEncrypted(raw)) {
+                    if (password == null) {
+                        _passwordRequest.value = source
+                        return@launch
+                    }
+                    withContext(Dispatchers.Default) { BackupCrypto.decrypt(raw, password) }
+                } else {
+                    raw
+                }
+                _passwordRequest.value = null
                 val count = repository.importBackup(text)
                 // Restoring replaces every position: files of the old ones are no longer reachable.
                 withContext(Dispatchers.IO) { attachmentFiles.purgeExcept(emptySet()) }
                 UiMessage(R.string.restore_succeeded, count)
-            }.getOrElse { UiMessage(R.string.restore_failed) }
+            }.getOrElse {
+                // A wrong password keeps the request open so that the user can try again.
+                if (it is WrongPasswordException) UiMessage(R.string.backup_wrong_password) else {
+                    _passwordRequest.value = null
+                    UiMessage(R.string.restore_failed)
+                }
+            }
         }
     }
 
