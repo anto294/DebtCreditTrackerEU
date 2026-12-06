@@ -24,4 +24,5 @@ class AppContainer(context: Context) {
 
 /** The [AppContainer] of the running application. */
 val Context.container: AppContainer
-    get() = (applicationContext as LedgerApplication).container
+    get() = (applicationContext as? LedgerApplication)?.container
+        ?: error("The application is not a LedgerApplication: declare it in the manifest")
