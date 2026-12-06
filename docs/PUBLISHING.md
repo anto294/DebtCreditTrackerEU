@@ -3,7 +3,10 @@
 Notes based on the current code. Play policies change: verify in Play Console.
 
 ## To do
-- [ ] Complete `docs/PRIVACY.md` and the in-app policy, publish it at a web address and link it in Play Console.
+- [ ] Review `docs/PRIVACY.md` and the in-app policy (contact and "no data collected" statement are filled in;
+      update the date on every change), publish it at a web address and link it in Play Console.
+      Free option: GitHub repository Settings > Pages > deploy from branch `main`, folder `/docs`; the
+      policy is then served at `https://anto294.github.io/DebtCreditTrackerEU/PRIVACY`.
 - [ ] Create the upload key and enable Play App Signing. `-PdebugSigning` is for local testing only.
 - [ ] Build the bundle: `./gradlew bundleRelease`.
 - [ ] Choose the final `applicationId` (it cannot change after publishing).

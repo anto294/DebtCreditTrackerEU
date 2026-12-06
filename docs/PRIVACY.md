@@ -5,7 +5,7 @@
 > Keep the texts aligned.
 
 **Contact:** the developer does not collect or receive your data. For privacy questions write to info@drsprojects.app.
-**Last updated:** 5 December 2026
+**Last updated:** 6 December 2026
 
 ## What data the app processes
 The data you enter: names and amounts of loans, counterparties (including people's names), rates,
