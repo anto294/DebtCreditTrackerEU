@@ -1,63 +1,68 @@
-# DebtCreditTrackerEU (Le mie rate)
+# DebtCreditTracker EU
 
-An Android application built with Jetpack Compose and Material 3 for tracking debts, credits, loans, and installments with French amortization schedules.
+[![CI](https://github.com/anto294/DebtCreditTrackerEU/actions/workflows/ci.yml/badge.svg)](https://github.com/anto294/DebtCreditTrackerEU/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/anto294/DebtCreditTrackerEU/actions/workflows/codeql.yml/badge.svg)](https://github.com/anto294/DebtCreditTrackerEU/actions/workflows/codeql.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+![Android 7.0+](https://img.shields.io/badge/Android-7.0%2B-3DDC84?logo=android&logoColor=white)
 
-## 📱 Features
+Offline Android app to track **debts and credits** — mortgages, car loans, instalment purchases, loans to
+friends and family — with French amortization, due-date reminders and a home-screen widget.
+Everything stays on the device: no account, no server, no tracking.
 
-- **Debt & Credit Management**: Track mortgages, personal loans, installment purchases, family loans, and custom credits.
-- **French Amortization Calculation**: Automatic calculation of monthly payments, principal vs. interest breakdown, remaining balance, and APR (TAEG).
-- **Payment Tracking**:
-  - Automatic recording of past due installments.
-  - Manual payment logging with custom dates and amounts.
-  - Support for partial payments (down payments) and payment cancellations.
-- **Advanced Financial Tools**:
-  - Variable interest rate tracking starting from specific installments.
-  - Lump-sum extra repayments (reducing duration or payment amount) and early payoff.
-  - Full amortization schedule table viewer.
-- **Overview & Statistics**: Net balance, debt vs. credit comparison, end-of-month dues, and upcoming reminders.
-- **Reminders & Notifications**: Scheduled background checks via WorkManager with customizable notice periods (1, 3, or 7 days).
-- **Security**: Biometric (Fingerprint/Face) or PIN app lock with screen content protection in recent apps.
-- **Data Management**:
-  - Full JSON backup & restore.
-  - Export amortization schedules to CSV.
-  - Position archiving for closed loans.
-- **UI & Personalization**:
-  - Built with 100% Jetpack Compose and Material 3.
-  - Dynamic Material You color scheme (Android 12+) and custom color palettes.
-  - Light, Dark, and System theme support.
-  - English base language with Italian localization (`values-it`).
+<p align="center">
+  <img src="docs/screenshots/list.png" width="190" alt="List of positions" />
+  <img src="docs/screenshots/detail.png" width="190" alt="Position detail with balance chart" />
+  <img src="docs/screenshots/summary.png" width="190" alt="Summary with income load" />
+  <img src="docs/screenshots/charts.png" width="190" alt="Next 12 months chart" />
+</p>
 
-## 🛠️ Tech Stack & Architecture
+## Features
 
-- **Language**: Kotlin
-- **UI Framework**: Jetpack Compose, Material 3
-- **Database**: Room with KSP
-- **Asynchronous**: Kotlin Coroutines & Flow
-- **Background Work**: WorkManager
-- **Security**: AndroidX Biometric API
-- **Design Pattern**: MVVM (Model-View-ViewModel) + Repository Pattern
-- **Min SDK**: 24 (Android 7.0)
-- **Target / Compile SDK**: 37
+- **Debts and credits** with categories, counterparties, notes and attached documents.
+- **French amortization**: instalment, interest/principal split, remaining balance and APR (TAEG),
+  variable rates, lump-sum prepayments and early payoff; full schedule exportable as **PDF or CSV**.
+- **Payments**: automatic recording of past instalments, manual and partial payments, cancellations.
+- **Overview**: net balance, income-to-instalments ratio with a warning threshold, balance and
+  12-month charts, search, filters (overdue, category) and sorting.
+- **Reminders** via WorkManager (1, 3 or 7 days before) with a "mark as paid" action.
+- **Home-screen widget** with the next instalments (hidden while the app lock is on).
+- **Privacy and security**: biometric / device-credential app lock, screen protection in recents,
+  JSON backup optionally **encrypted with a password** (PBKDF2-HMAC-SHA256 + AES-256-GCM).
+  See the [privacy policy](docs/PRIVACY.md).
+- **Personalisation**: light/dark/system theme, colour palettes and Material You, per-app language
+  (English, Italian), accessibility roles and labels for TalkBack.
 
-## 🚀 Building the Project
+## Tech stack
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/anto294/DebtCreditTrackerEU.git
-   ```
-2. Open the project in **Android Studio (Ladybug or newer)**.
-3. Build and run the project:
-   ```bash
-   ./gradlew assembleDebug
-   ```
+Kotlin · Jetpack Compose + Material 3 · Navigation Compose · Room (KSP) · Coroutines/Flow ·
+WorkManager · AndroidX Biometric · classic `AppWidgetProvider` · R8 · core library desugaring.
+MVVM with a repository layer; min SDK 24, target/compile SDK 37.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-## 🧪 Testing
+## Build and test
 
-Run unit tests:
+Requires JDK 17+ (Android Studio's bundled JBR works).
+
 ```bash
-./gradlew testDebugUnitTest
+./gradlew assembleDebug            # debug APK
+./gradlew testDebugUnitTest        # unit tests
+./gradlew lintDebug                # Android lint
+./gradlew connectedDebugAndroidTest  # UI tests, needs an emulator or device
+./gradlew assembleRelease          # R8-optimised, unsigned
 ```
 
-## 📄 License
+CI runs wrapper validation, lint, unit tests, release build, instrumented tests on API 30 and 34,
+CodeQL and dependency review. Pushing a `vX.Y.Z` tag builds a GitHub release with APK, AAB, R8 mapping
+and checksums. Publishing to Google Play is described in [docs/PUBLISHING.md](docs/PUBLISHING.md).
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
+
+## Disclaimer
+
+Calculations, instalments, due dates and APR are indicative only; contracts and official documents prevail.
+
+## License
+
+[MIT](LICENSE)
