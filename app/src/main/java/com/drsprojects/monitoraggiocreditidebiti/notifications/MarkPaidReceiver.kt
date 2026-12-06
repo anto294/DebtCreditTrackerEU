@@ -4,8 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationManagerCompat
-import com.drsprojects.monitoraggiocreditidebiti.data.AppDatabase
-import com.drsprojects.monitoraggiocreditidebiti.data.LedgerRepository
+import com.drsprojects.monitoraggiocreditidebiti.container
 import com.drsprojects.monitoraggiocreditidebiti.domain.Amortization
 import com.drsprojects.monitoraggiocreditidebiti.security.LockPreferences
 import com.drsprojects.monitoraggiocreditidebiti.widget.NextDueWidget
@@ -25,12 +24,12 @@ class MarkPaidReceiver : BroadcastReceiver() {
         val pending = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val database = AppDatabase.get(context)
-                val installment = database.dao().positionOnce(positionId)
+                val container = context.container
+                val installment = container.dao.positionOnce(positionId)
                     ?.takeUnless { it.archived }
                     ?.let { Amortization.schedule(it).getOrNull(number - 1) }
                 if (installment != null) {
-                    LedgerRepository.create(database).recordPayment(positionId, number, installment.amount, LocalDate.now())
+                    container.repository.recordPayment(positionId, number, installment.amount, LocalDate.now())
                 }
                 NotificationManagerCompat.from(context).cancel(Notifier.notificationId(positionId, number))
                 // The home screen widget must not keep showing the installment that was just settled.

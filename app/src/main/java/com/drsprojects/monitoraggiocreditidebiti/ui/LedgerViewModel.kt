@@ -7,7 +7,10 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.drsprojects.monitoraggiocreditidebiti.R
-import com.drsprojects.monitoraggiocreditidebiti.data.AppDatabase
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.drsprojects.monitoraggiocreditidebiti.container
 import com.drsprojects.monitoraggiocreditidebiti.data.Attachment
 import com.drsprojects.monitoraggiocreditidebiti.data.AttachmentFiles
 import com.drsprojects.monitoraggiocreditidebiti.data.Backup
@@ -59,9 +62,10 @@ enum class LedgerEvent {
     FAILED,
 }
 
-class LedgerViewModel(application: Application) : AndroidViewModel(application) {
-
-    private val repository = LedgerRepository.create(AppDatabase.get(application))
+class LedgerViewModel(
+    application: Application,
+    private val repository: LedgerRepository,
+) : AndroidViewModel(application) {
 
     private val _events = Channel<LedgerEvent>(Channel.BUFFERED)
     val events: Flow<LedgerEvent> = _events.receiveAsFlow()
@@ -355,4 +359,14 @@ class LedgerViewModel(application: Application) : AndroidViewModel(application) 
 
     fun voidPayment(position: Position, installment: Installment) =
         write { repository.voidPayment(position.id, installment.number) }
+
+    companion object {
+        /** Builds the ViewModel with the repository of the application container. */
+        val Factory: ViewModelProvider.Factory = viewModelFactory {
+            initializer {
+                val application = this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as Application
+                LedgerViewModel(application, application.container.repository)
+            }
+        }
+    }
 }

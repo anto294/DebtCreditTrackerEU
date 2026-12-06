@@ -36,7 +36,7 @@ import com.drsprojects.monitoraggiocreditidebiti.widget.NextDueWidget
  */
 class MainActivity : AppCompatActivity() {
 
-    private val vm: LedgerViewModel by viewModels()
+    private val vm: LedgerViewModel by viewModels { LedgerViewModel.Factory }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

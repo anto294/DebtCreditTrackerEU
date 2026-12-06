@@ -31,6 +31,7 @@ Single-module app (`:app`), package `com.drsprojects.monitoraggiocreditidebiti`.
   A wrong password fails the GCM tag check; version 1 files (200 000 iterations) can still be read.
   The importer refuses files over 20 MB and numbers that would break the schedule.
 - **No network permission.** There is no server; see [PRIVACY.md](PRIVACY.md).
+- **Dependencies**: `AppContainer` (created by `LedgerApplication`) holds the database, the DAO and the repository. The ViewModel gets the repository from a factory, and the reminder worker, the notification receiver and the widget read it from the same container, so there is one instance per process. It is hand-written on purpose; a DI framework would replace only this class.
 - **Language**: `AppCompatDelegate.setApplicationLocales`, so the choice also works below Android 13.
 - **Strings**: English base in `values/`, Italian in `values-it/`; code and keys are English.
 

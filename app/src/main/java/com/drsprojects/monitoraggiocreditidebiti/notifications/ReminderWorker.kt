@@ -9,14 +9,13 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.drsprojects.monitoraggiocreditidebiti.R
-import com.drsprojects.monitoraggiocreditidebiti.data.AppDatabase
+import com.drsprojects.monitoraggiocreditidebiti.container
 import com.drsprojects.monitoraggiocreditidebiti.data.Income
 import com.drsprojects.monitoraggiocreditidebiti.data.Payment
 import com.drsprojects.monitoraggiocreditidebiti.data.Position
 import com.drsprojects.monitoraggiocreditidebiti.domain.Digest
 import com.drsprojects.monitoraggiocreditidebiti.ui.Format
 import com.drsprojects.monitoraggiocreditidebiti.ui.LoadPreferences
-import com.drsprojects.monitoraggiocreditidebiti.data.LedgerRepository
 import com.drsprojects.monitoraggiocreditidebiti.domain.Reminders
 import com.drsprojects.monitoraggiocreditidebiti.domain.SubscriptionReminder
 import com.drsprojects.monitoraggiocreditidebiti.domain.Subscriptions
@@ -33,10 +32,10 @@ open class ReminderWorker(context: Context, parameters: WorkerParameters) : Coro
         val settings = preferences.load()
         if (!settings.enabled || !Notifier.hasPermission(applicationContext)) return Result.success()
 
-        val database = AppDatabase.get(applicationContext)
-        val dao = database.dao()
+        val container = applicationContext.container
+        val dao = container.dao
         val today = LocalDate.now()
-        LedgerRepository.create(database).syncDueDates(today)
+        container.repository.syncDueDates(today)
         // One read of each table for the whole run.
         val positions = dao.positionsOnce()
         val payments = dao.paymentsOnce()

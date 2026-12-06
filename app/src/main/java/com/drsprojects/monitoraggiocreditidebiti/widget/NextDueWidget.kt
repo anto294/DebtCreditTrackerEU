@@ -10,7 +10,7 @@ import android.view.View
 import android.widget.RemoteViews
 import com.drsprojects.monitoraggiocreditidebiti.MainActivity
 import com.drsprojects.monitoraggiocreditidebiti.R
-import com.drsprojects.monitoraggiocreditidebiti.data.AppDatabase
+import com.drsprojects.monitoraggiocreditidebiti.container
 import com.drsprojects.monitoraggiocreditidebiti.data.PositionType
 import com.drsprojects.monitoraggiocreditidebiti.domain.Analytics
 import com.drsprojects.monitoraggiocreditidebiti.security.LockPreferences
@@ -77,7 +77,7 @@ object NextDueWidget {
             // With the app lock on, amounts must not be readable from the home screen.
             showMessage(views, app.getString(R.string.widget_locked))
         } else {
-            val dao = AppDatabase.get(app).dao()
+            val dao = app.container.dao
             val today = LocalDate.now()
             val upcoming = Analytics.overview(dao.positionsOnce(), dao.paymentsOnce(), today, ROWS).upcoming
             if (upcoming.isEmpty()) {
