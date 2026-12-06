@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
@@ -59,6 +61,7 @@ fun CategoryPicker(category: Category, onPick: (Category) -> Unit) {
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
             )
+            Column(Modifier.verticalScroll(rememberScrollState())) {
             Category.entries.forEach { option ->
                 ListItem(
                     leadingContent = { Icon(option.icon(), contentDescription = null) },
@@ -78,6 +81,7 @@ fun CategoryPicker(category: Category, onPick: (Category) -> Unit) {
                 }
             }
             Spacer(Modifier.height(24.dp))
+            }
         }
     }
 }

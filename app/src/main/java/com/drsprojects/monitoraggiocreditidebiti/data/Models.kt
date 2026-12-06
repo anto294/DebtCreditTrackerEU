@@ -11,7 +11,21 @@ import java.time.LocalDate
 /** DEBT = money I have to pay back, CREDIT = money owed to me. */
 enum class PositionType { DEBT, CREDIT }
 
-enum class Category { MORTGAGE, PERSONAL_LOAN, INSTALLMENT_PURCHASE, FAMILY_LOAN, OTHER }
+/** Stored by name: new values can be added without a database migration. */
+enum class Category {
+    MORTGAGE,
+    CAR,
+    PERSONAL_LOAN,
+    INSTALLMENT_PURCHASE,
+    ELECTRONICS,
+    TRAVEL,
+    FAMILY_LOAN,
+    EDUCATION,
+    HEALTH,
+    HOME_IMPROVEMENT,
+    BUSINESS,
+    OTHER,
+}
 
 /** What happens to the schedule after an extra repayment. */
 enum class PrepaymentEffect { REDUCE_TERM, REDUCE_PAYMENT }

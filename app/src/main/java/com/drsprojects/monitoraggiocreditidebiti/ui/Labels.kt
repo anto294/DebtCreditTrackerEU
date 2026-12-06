@@ -11,9 +11,16 @@ import com.drsprojects.monitoraggiocreditidebiti.domain.TermUnit
 val Category.labelRes: Int
     @StringRes get() = when (this) {
         Category.MORTGAGE -> R.string.cat_mortgage
+        Category.CAR -> R.string.cat_car
         Category.PERSONAL_LOAN -> R.string.cat_personal_loan
         Category.INSTALLMENT_PURCHASE -> R.string.cat_hire_purchase
+        Category.ELECTRONICS -> R.string.cat_electronics
+        Category.TRAVEL -> R.string.cat_travel
         Category.FAMILY_LOAN -> R.string.cat_family_loan
+        Category.EDUCATION -> R.string.cat_education
+        Category.HEALTH -> R.string.cat_health
+        Category.HOME_IMPROVEMENT -> R.string.cat_home_improvement
+        Category.BUSINESS -> R.string.cat_business
         Category.OTHER -> R.string.cat_other
     }
 
