@@ -7,6 +7,8 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-06
+
 ### Changed
 - A cleaner home screen: filtering and sorting are two icon buttons next to the search field instead
   of two rows of chips. The filter button shows how many filters are on and has a "Clear filters"
@@ -14,6 +16,7 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 - The entry form asks for the first installment date. The disbursement date is optional, behind a
   switch, and only refines the APRC; without it, it is taken as one month before the first
   installment.
+- The search field says just "Search", so the text is no longer cut off.
 
 ### Fixed
 - The first installment can now be due on the disbursement date. Only an earlier date is rejected.
@@ -66,6 +69,7 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 
 First public release.
 
+[1.2.0]: https://github.com/anto294/DebtCreditTrackerEU/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/anto294/DebtCreditTrackerEU/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/anto294/DebtCreditTrackerEU/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/anto294/DebtCreditTrackerEU/compare/v1.0.0...v1.0.1
