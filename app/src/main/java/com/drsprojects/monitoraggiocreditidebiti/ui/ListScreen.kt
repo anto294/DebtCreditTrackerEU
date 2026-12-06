@@ -52,7 +52,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -232,7 +231,7 @@ private fun SummaryPanel(type: PositionType, balance: Double, monthly: Double, o
         Modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.large)
-            .background(Brush.linearGradient(listOf(colors.primary, colors.tertiary)))
+            .background(heroBrush())
             .padding(20.dp),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -283,11 +282,8 @@ private fun PositionCard(position: Position, summary: PositionSummary, onClick: 
                     contentAlignment = Alignment.Center,
                     modifier = Modifier.size(48.dp).clip(CircleShape).background(colors.primaryContainer),
                 ) {
-                    Icon(
-                        position.category.icon(),
-                        contentDescription = stringResource(position.category.labelRes),
-                        tint = colors.onPrimaryContainer,
-                    )
+                    // The category is written right next to it: TalkBack must not read it twice.
+                    Icon(position.category.icon(), contentDescription = null, tint = colors.onPrimaryContainer)
                 }
                 Column(Modifier.weight(1f)) {
                     Text(position.name, style = MaterialTheme.typography.titleMedium)

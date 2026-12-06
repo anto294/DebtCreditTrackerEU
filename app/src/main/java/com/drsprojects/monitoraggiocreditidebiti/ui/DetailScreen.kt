@@ -50,7 +50,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import android.content.Intent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -78,14 +77,17 @@ fun DetailScreen(
     onEdit: (Position) -> Unit,
 ) {
     val observed by remember(id) { vm.observePosition(id) }.collectAsStateWithLifecycle(initialValue = null)
-    var confirmDelete by remember { mutableStateOf(false) }
-    var confirmArchive by remember { mutableStateOf(false) }
-    var confirmRestore by remember { mutableStateOf(false) }
-    var editing by remember { mutableStateOf<Installment?>(null) }
+    // Dialogs survive a rotation: the installment being edited is remembered by its number.
+    var confirmDelete by rememberSaveable { mutableStateOf(false) }
+    var confirmArchive by rememberSaveable { mutableStateOf(false) }
+    var confirmRestore by rememberSaveable { mutableStateOf(false) }
+    var editingNumber by rememberSaveable { mutableStateOf<Int?>(null) }
     var showPaid by rememberSaveable { mutableStateOf(false) }
     var showSchedule by rememberSaveable { mutableStateOf(false) }
     val today by vm.today.collectAsStateWithLifecycle()
     val position = observed
+    val schedule = remember(position) { position?.let(Amortization::schedule).orEmpty() }
+    val editing = editingNumber?.let { number -> schedule.getOrNull(number - 1) }
     val paymentsByNumber = remember(payments, id) {
         payments.filter { it.positionId == id }.associateBy { it.installmentNumber }
     }
@@ -131,7 +133,6 @@ fun DetailScreen(
                 CircularProgressIndicator()
             }
         } else {
-            val schedule = remember(position) { Amortization.schedule(position) }
             val summary = remember(position, paymentsByNumber, today) {
                 Amortization.summarize(position, paymentsByNumber.values.toList(), today)
             }
@@ -222,7 +223,7 @@ fun DetailScreen(
                             installment = installment,
                             payment = paymentsByNumber.getValue(installment.number),
                             wording = wording,
-                            onOpen = { if (!position.archived) editing = installment },
+                            onOpen = { if (!position.archived) editingNumber = installment.number },
                         )
                     }
                 } else {
@@ -237,7 +238,7 @@ fun DetailScreen(
                             isNext = installment.number == open.first().number,
                             wording = wording,
                             onSettle = if (position.archived) null else ({ vm.markPaid(position, installment) }),
-                            onOpen = { if (!position.archived) editing = installment },
+                            onOpen = { if (!position.archived) editingNumber = installment.number },
                         )
                     }
                 }
@@ -252,13 +253,13 @@ fun DetailScreen(
             payment = paymentsByNumber[installment.number],
             onConfirm = { amount, date ->
                 vm.recordPayment(position, installment, amount, date)
-                editing = null
+                editingNumber = null
             },
             onRemove = {
                 vm.voidPayment(position, installment)
-                editing = null
+                editingNumber = null
             },
-            onDismiss = { editing = null },
+            onDismiss = { editingNumber = null },
         )
     }
 
@@ -318,7 +319,7 @@ private fun ProgressPanel(position: Position, summary: PositionSummary) {
         Modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.large)
-            .background(Brush.linearGradient(listOf(colors.primary, colors.tertiary)))
+            .background(heroBrush())
             .padding(20.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(20.dp),
@@ -538,8 +539,9 @@ internal fun PaymentDialog(
     onRemove: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var amountText by remember { mutableStateOf(Format.amountInput(payment?.amount ?: installment.amount)) }
-    var date by remember { mutableStateOf(payment?.paidOn ?: LocalDate.now()) }
+    var amountText by rememberSaveable { mutableStateOf(Format.amountInput(payment?.amount ?: installment.amount)) }
+    var dateEpochDay by rememberSaveable { mutableStateOf((payment?.paidOn ?: LocalDate.now()).toEpochDay()) }
+    val date = LocalDate.ofEpochDay(dateEpochDay)
     val amount = Format.parseAmount(amountText)
 
     AlertDialog(
@@ -563,7 +565,7 @@ internal fun PaymentDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.fillMaxWidth().testTag("amount"),
                 )
-                DateField(date = date, onDateChange = { date = it }, label = stringResource(R.string.payment_date), tag = "date")
+                DateField(date = date, onDateChange = { dateEpochDay = it.toEpochDay() }, label = stringResource(R.string.payment_date), tag = "date")
             }
         },
         confirmButton = {

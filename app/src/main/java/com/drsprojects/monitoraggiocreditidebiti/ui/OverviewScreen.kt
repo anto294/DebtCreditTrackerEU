@@ -28,7 +28,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -119,7 +118,7 @@ private fun NetBalance(overview: Overview) {
         Modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.large)
-            .background(Brush.linearGradient(listOf(colors.primary, colors.tertiary)))
+            .background(heroBrush())
             .padding(20.dp),
     ) {
         Text(stringResource(R.string.net_balance), style = MaterialTheme.typography.labelLarge, color = colors.onPrimary)

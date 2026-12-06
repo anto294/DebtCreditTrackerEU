@@ -84,6 +84,7 @@ fun SubscriptionsScreen(
 ) {
     // null = closed, a subscription with id 0 = new one.
     var editing by rememberSaveable(stateSaver = SubscriptionSaver) { mutableStateOf<Subscription?>(null) }
+    var confirmDelete by rememberSaveable { mutableStateOf(false) }
     val sorted = Subscriptions.sorted(subscriptions, today)
 
     Scaffold(
@@ -143,12 +144,23 @@ fun SubscriptionsScreen(
                 onSave(it)
                 editing = null
             },
-            onDelete = {
-                onDelete(subscription)
-                editing = null
-            },
+            onDelete = { confirmDelete = true },
             onClose = { editing = null },
         )
+        if (confirmDelete) {
+            ConfirmDialog(
+                title = stringResource(R.string.subscription_delete_title),
+                text = stringResource(R.string.subscription_delete_text, subscription.name),
+                confirmLabel = stringResource(R.string.delete),
+                onConfirm = {
+                    onDelete(subscription)
+                    confirmDelete = false
+                    editing = null
+                },
+                onDismiss = { confirmDelete = false },
+                tag = "confirm-subscription",
+            )
+        }
     }
 }
 

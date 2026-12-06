@@ -70,7 +70,7 @@ class SubscriptionsScreenTest {
 
         assertEquals(1, stored.size)
         assertEquals(BillingUnit.YEAR, stored[0].periodUnit)
-        rule.onNodeWithTag("subscriptions-total-month").assertTextContains("2,50", substring = true)
+        rule.onNodeWithTag("subscriptions-total-month").assertTextContains(Format.money(2.5), substring = true)
 
         rule.onNodeWithTag("subscription-1").performClick()
         rule.onNodeWithTag("subscription-amount").performTextReplacement("45")
@@ -79,6 +79,9 @@ class SubscriptionsScreenTest {
 
         rule.onNodeWithTag("subscription-1").performClick()
         rule.onNodeWithTag("subscription-delete").performClick()
+        // Deleting asks for confirmation: nothing is removed before it.
+        assertEquals(1, stored.size)
+        rule.onNodeWithTag("confirm-subscription").performClick()
         assertEquals(0, stored.size)
         rule.onNodeWithTag("subscriptions-empty").assertExists()
     }

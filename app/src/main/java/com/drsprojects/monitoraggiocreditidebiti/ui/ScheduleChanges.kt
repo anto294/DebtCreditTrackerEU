@@ -29,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,8 +50,8 @@ import java.time.LocalDate
 /** Rate changes and extra repayments of a position. */
 @Composable
 fun ScheduleChanges(position: Position, summary: PositionSummary, today: LocalDate, onSave: (Position) -> Unit) {
-    var changingRate by remember { mutableStateOf(false) }
-    var repaying by remember { mutableStateOf(false) }
+    var changingRate by rememberSaveable { mutableStateOf(false) }
+    var repaying by rememberSaveable { mutableStateOf(false) }
     var menuOpen by remember { mutableStateOf(false) }
 
     Card(
@@ -155,9 +156,11 @@ private fun RateChangeDialog(
     onConfirm: (RateChange) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var fromText by remember { mutableStateOf(suggestedInstallment.toString()) }
-    var rateText by remember { mutableStateOf("") }
-    val from = fromText.trim().toIntOrNull()?.takeIf { it in 1..position.termMonths }
+    var fromText by rememberSaveable { mutableStateOf(suggestedInstallment.toString()) }
+    var rateText by rememberSaveable { mutableStateOf("") }
+    // A new rate applies to the installments still to come: the ones already settled keep their amount.
+    val earliest = suggestedInstallment.coerceIn(1, position.termMonths)
+    val from = fromText.trim().toIntOrNull()?.takeIf { it in earliest..position.termMonths }
     val rate = Format.parseRate(rateText)
 
     AlertDialog(
@@ -170,6 +173,7 @@ private fun RateChangeDialog(
                     onValueChange = { fromText = it },
                     label = { Text(stringResource(R.string.from_installment)) },
                     isError = from == null,
+                    supportingText = { Text(stringResource(R.string.rate_change_from_hint, earliest, position.termMonths)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 )
@@ -204,9 +208,10 @@ private fun PrepaymentDialog(
     onConfirm: (Prepayment) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var amountText by remember { mutableStateOf("") }
-    var date by remember { mutableStateOf(today) }
-    var effect by remember { mutableStateOf(PrepaymentEffect.REDUCE_TERM) }
+    var amountText by rememberSaveable { mutableStateOf("") }
+    var dateEpochDay by rememberSaveable { mutableStateOf(today.toEpochDay()) }
+    val date = LocalDate.ofEpochDay(dateEpochDay)
+    var effect by rememberSaveable { mutableStateOf(PrepaymentEffect.REDUCE_TERM) }
     val amount = Format.parseAmount(amountText)?.takeIf { it > 0 && it <= balance + 0.001 }
     val dateValid = !date.isBefore(position.startDate) && !date.isAfter(today)
     val outcome = if (amount != null && dateValid) {
@@ -235,7 +240,7 @@ private fun PrepaymentDialog(
                 }
                 DateField(
                     date = date,
-                    onDateChange = { date = it },
+                    onDateChange = { dateEpochDay = it.toEpochDay() },
                     label = stringResource(R.string.extra_payment_date),
                     tag = "repayment-date",
                 )

@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -36,8 +37,8 @@ fun BackupSection(
     onPassword: (Uri, CharArray) -> Unit = { _, _ -> },
     onCancelPassword: () -> Unit = {},
 ) {
-    var pendingImport by remember { mutableStateOf<Uri?>(null) }
-    var askExportPassword by remember { mutableStateOf(false) }
+    var pendingImport by rememberSaveable { mutableStateOf<Uri?>(null) }
+    var askExportPassword by rememberSaveable { mutableStateOf(false) }
     // Password chosen for the export, kept until the user has picked where to save the file.
     var exportPassword by remember { mutableStateOf(CharArray(0)) }
     val create = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) {

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rate_change_from_hint">From installment %1$d (the next one to pay) to %2$d</string>
+    <string name="subscription_delete_title">Delete subscription?</string>
+    <string name="subscription_delete_text">“%1$s” will be removed from the list and from the reminders.</string>
+</resources>
