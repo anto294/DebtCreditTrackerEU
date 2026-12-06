@@ -25,6 +25,9 @@ object Counterparties {
             .take(limit)
     }
 
+    /** Case- and accent-insensitive identity of a name. */
+    fun key(name: String): String = normalize(name)
+
     private fun normalize(text: String): String =
         Normalizer.normalize(text.trim(), Normalizer.Form.NFD)
             .replace(Regex("\\p{Mn}+"), "")

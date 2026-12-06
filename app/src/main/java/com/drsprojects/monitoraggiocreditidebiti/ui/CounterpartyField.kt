@@ -1,7 +1,11 @@
 package com.drsprojects.monitoraggiocreditidebiti.ui
 
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
@@ -32,6 +36,7 @@ fun CounterpartyField(
     onValueChange: (String) -> Unit,
     label: String,
     knownNames: List<String>,
+    onForget: (String) -> Unit = {},
 ) {
     var open by remember { mutableStateOf(false) }
     val suggestions = if (open) Counterparties.suggest(value, knownNames) else emptyList()
@@ -59,6 +64,14 @@ fun CounterpartyField(
             suggestions.forEach { suggestion ->
                 DropdownMenuItem(
                     text = { Text(suggestion) },
+                    trailingIcon = {
+                        IconButton(onClick = { onForget(suggestion) }, modifier = Modifier.testTag("forget-$suggestion")) {
+                            Icon(
+                                Icons.Default.Close,
+                                contentDescription = stringResource(R.string.forget_name, suggestion),
+                            )
+                        }
+                    },
                     onClick = {
                         onValueChange(suggestion)
                         open = false
