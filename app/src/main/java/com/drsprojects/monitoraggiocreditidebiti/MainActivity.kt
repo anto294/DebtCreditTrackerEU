@@ -20,7 +20,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
-import androidx.fragment.app.FragmentActivity
+import androidx.appcompat.app.AppCompatActivity
 import com.drsprojects.monitoraggiocreditidebiti.ui.AppNavigation
 import com.drsprojects.monitoraggiocreditidebiti.ui.FirstRunNotice
 import com.drsprojects.monitoraggiocreditidebiti.ui.LedgerTheme
@@ -28,8 +28,11 @@ import com.drsprojects.monitoraggiocreditidebiti.ui.LedgerViewModel
 import com.drsprojects.monitoraggiocreditidebiti.ui.LockScreen
 import com.drsprojects.monitoraggiocreditidebiti.ui.ThemeSettings
 
-/** FragmentActivity is required by BiometricPrompt for app locking. */
-class MainActivity : FragmentActivity() {
+/**
+ * AppCompatActivity (a FragmentActivity, as BiometricPrompt requires for app locking)
+ * also applies the language chosen in settings.
+ */
+class MainActivity : AppCompatActivity() {
 
     private val vm: LedgerViewModel by viewModels()
 

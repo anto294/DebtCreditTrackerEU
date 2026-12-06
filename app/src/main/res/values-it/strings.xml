@@ -239,6 +239,7 @@
     <!-- Impostazioni -->
     <string name="mode">Modalità</string>
     <string name="system">Sistema</string>
+    <string name="language">Lingua</string>
     <string name="light">Chiaro</string>
     <string name="dark">Scuro</string>
     <string name="color">Colore</string>

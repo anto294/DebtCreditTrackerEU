@@ -105,6 +105,7 @@ fun AppNavigation(vm: LedgerViewModel) {
                 onPaletteChange = { vm.setPalette(it) },
                 onBack = { close(entry) },
                 sections = {
+                    LanguageSection()
                     val reminders by vm.reminders.collectAsState()
                     ReminderSection(reminders, onChange = vm::setReminders)
                     val lockEnabled by vm.lockEnabled.collectAsState()
