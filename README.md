@@ -28,13 +28,16 @@ Everything stays on the device: no account, no server, no tracking.
 - **Subscriptions**: recurring payments (streaming, gym, insurance) repeating every week, month,
   N months or year, with the next renewal date, the monthly and yearly cost, and a reminder
   before each renewal.
-- **Reminders** via WorkManager (1, 3 or 7 days before) with a "mark as paid" action.
+- **Reminders** via WorkManager (1, 3 or 7 days before, every morning at 9:00) with a "mark as paid" action
+  (not offered while the app lock is on).
 - **Home-screen widget** with the next instalments (hidden while the app lock is on).
 - **Privacy and security**: biometric / device-credential app lock, screen protection in recents,
-  JSON backup optionally **encrypted with a password** (PBKDF2-HMAC-SHA256 + AES-256-GCM).
+  JSON backup optionally **encrypted with a password** (PBKDF2-HMAC-SHA256, 600 000 iterations + AES-256-GCM).
+  You decide whether Android may back the data up to your Google account.
   See the [privacy policy](docs/PRIVACY.md).
 - **Personalisation**: light/dark/system theme, colour palettes and Material You, per-app language
-  (English, Italian), accessibility roles and labels for TalkBack.
+  (English, Italian), choice of the currency (euro-area and other European currencies, no conversion),
+  accessibility roles and labels for TalkBack.
 
 ## Tech stack
 
