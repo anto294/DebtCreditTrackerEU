@@ -55,6 +55,13 @@ CI runs wrapper validation, lint, unit tests, release build, instrumented tests 
 CodeQL and dependency review. Pushing a `vX.Y.Z` tag builds a GitHub release with APK, AAB, R8 mapping
 and checksums. Publishing to Google Play is described in [docs/PUBLISHING.md](docs/PUBLISHING.md).
 
+## Install
+
+Download `app-release.apk` from the [latest release](https://github.com/anto294/DebtCreditTrackerEU/releases/latest),
+allow installing from your browser or file manager when Android asks, and open the file.
+Check the download with `SHA256SUMS.txt`. Releases are signed with the project's own key, so
+updates install over previous versions.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
