@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="permission_revoked">Le notifiche sono disattivate per l\'app nelle impostazioni di sistema: nessun promemoria può essere mostrato.</string>
+    <string name="open_notification_settings">Apri le impostazioni delle notifiche</string>
+    <string name="summaries_channel">Riepiloghi mensili</string>
+</resources>

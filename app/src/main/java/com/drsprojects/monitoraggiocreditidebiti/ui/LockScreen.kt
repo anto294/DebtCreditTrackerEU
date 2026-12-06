@@ -84,29 +84,22 @@ fun LockSection(enabled: Boolean, onChange: (Boolean) -> Unit) {
     val available = remember { Authentication.isAvailable(context) }
     val confirmTitle = stringResource(R.string.confirm_identity)
 
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.app_lock), style = MaterialTheme.typography.titleMedium)
-            Text(
-                stringResource(
-                    if (available || enabled) R.string.app_lock_description else R.string.app_lock_unavailable,
-                ),
-                style = MaterialTheme.typography.bodySmall,
-            )
-        }
-        Switch(
-            checked = enabled,
-            enabled = available || enabled,
-            onCheckedChange = { wanted ->
-                // Authentication is required both to enable and to disable.
-                val activity = context.findActivity()
-                if (!available) {
-                    onChange(false)
-                } else if (activity != null) {
-                    Authentication.request(activity, confirmTitle) { onChange(wanted) }
-                }
-            },
-            modifier = Modifier.testTag("app-lock"),
-        )
-    }
+    ToggleRow(
+        title = stringResource(R.string.app_lock),
+        description = stringResource(
+            if (available || enabled) R.string.app_lock_description else R.string.app_lock_unavailable,
+        ),
+        checked = enabled,
+        enabled = available || enabled,
+        onCheckedChange = { wanted ->
+            // Authentication is required both to enable and to disable.
+            val activity = context.findActivity()
+            if (!available) {
+                onChange(false)
+            } else if (activity != null) {
+                Authentication.request(activity, confirmTitle) { onChange(wanted) }
+            }
+        },
+        tag = "app-lock",
+    )
 }

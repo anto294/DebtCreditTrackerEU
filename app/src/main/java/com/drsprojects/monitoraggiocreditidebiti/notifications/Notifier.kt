@@ -21,7 +21,11 @@ import com.drsprojects.monitoraggiocreditidebiti.ui.Format
 
 object Notifier {
 
+    /** Installments and subscription renewals. */
     private const val CHANNEL = "due_dates"
+
+    /** Monthly summary and income load warning: the user can silence them without losing the reminders. */
+    private const val SUMMARIES_CHANNEL = "summaries"
 
     fun hasPermission(context: Context): Boolean =
         Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
@@ -74,7 +78,7 @@ object Notifier {
 
     /** A plain informational notification that opens the app. */
     @SuppressLint("MissingPermission")
-    fun showSummary(context: Context, id: Int, title: String, text: String) {
+    fun showSummary(context: Context, id: Int, title: String, text: String, monthly: Boolean = true) {
         if (!hasPermission(context)) return
         createChannel(context)
         val open = PendingIntent.getActivity(
@@ -83,7 +87,7 @@ object Notifier {
             Intent(context, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        val notification = NotificationCompat.Builder(context, CHANNEL)
+        val notification = NotificationCompat.Builder(context, if (monthly) SUMMARIES_CHANNEL else CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)
             .setContentText(text)
@@ -99,11 +103,19 @@ object Notifier {
 
     private fun createChannel(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            context.getSystemService(NotificationManager::class.java).createNotificationChannel(
+            val manager = context.getSystemService(NotificationManager::class.java)
+            manager.createNotificationChannel(
                 NotificationChannel(
                     CHANNEL,
                     context.getString(R.string.due_dates_channel),
                     NotificationManager.IMPORTANCE_DEFAULT,
+                ),
+            )
+            manager.createNotificationChannel(
+                NotificationChannel(
+                    SUMMARIES_CHANNEL,
+                    context.getString(R.string.summaries_channel),
+                    NotificationManager.IMPORTANCE_LOW,
                 ),
             )
         }

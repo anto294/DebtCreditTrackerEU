@@ -534,17 +534,7 @@ private fun SwitchRow(
     onCheckedChange: (Boolean) -> Unit,
     tag: String,
 ) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge)
-            Text(
-                description,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Switch(checked = checked, onCheckedChange = onCheckedChange, modifier = Modifier.testTag(tag))
-    }
+    ToggleRow(title, checked, onCheckedChange, tag, description = description)
 }
 
 /** Estimated installment summary in the terms section. */

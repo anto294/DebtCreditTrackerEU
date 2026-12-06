@@ -20,7 +20,9 @@ import com.drsprojects.monitoraggiocreditidebiti.data.LedgerRepository
 import com.drsprojects.monitoraggiocreditidebiti.domain.Reminders
 import com.drsprojects.monitoraggiocreditidebiti.domain.SubscriptionReminder
 import com.drsprojects.monitoraggiocreditidebiti.domain.Subscriptions
+import java.time.Duration
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.util.concurrent.TimeUnit
 
 /** Periodic check: records automatic payments and notifies upcoming due dates. */
@@ -62,7 +64,13 @@ open class ReminderWorker(context: Context, parameters: WorkerParameters) : Coro
             Format.money(renewal.subscription.amount),
             whenText,
         )
-        Notifier.showSummary(context, renewal.key.hashCode(), context.getString(R.string.subscription_reminder_title), text)
+        Notifier.showSummary(
+            context,
+            renewal.key.hashCode(),
+            context.getString(R.string.subscription_reminder_title),
+            text,
+            monthly = false,
+        )
     }
 
     /** Once a month: the summary of what is due and, if needed, the warning about heavy installments. */
@@ -101,6 +109,15 @@ open class ReminderWorker(context: Context, parameters: WorkerParameters) : Coro
         private const val PERIODIC = "reminders"
         private const val IMMEDIATE = "reminders-immediate"
 
+        /** Hour of the day (local time) at which the daily check runs. */
+        const val MORNING_HOUR = 9
+
+        /** Time until the next [MORNING_HOUR]; a full day if it is exactly that hour now. */
+        internal fun delayUntilMorning(now: LocalDateTime): Duration {
+            val today = now.toLocalDate().atTime(MORNING_HOUR, 0)
+            return Duration.between(now, if (today.isAfter(now)) today else today.plusDays(1))
+        }
+
         fun schedule(context: Context, enabled: Boolean) {
             val manager = WorkManager.getInstance(context)
             if (!enabled) {
@@ -108,10 +125,13 @@ open class ReminderWorker(context: Context, parameters: WorkerParameters) : Coro
                 manager.cancelUniqueWork(IMMEDIATE)
                 return
             }
+            // Once a day, in the morning: a 12 hour period would notify at whatever hour the user switched it on.
             manager.enqueueUniquePeriodicWork(
                 PERIODIC,
                 ExistingPeriodicWorkPolicy.UPDATE,
-                PeriodicWorkRequestBuilder<ReminderWorker>(12, TimeUnit.HOURS).build(),
+                PeriodicWorkRequestBuilder<ReminderWorker>(24, TimeUnit.HOURS)
+                    .setInitialDelay(delayUntilMorning(LocalDateTime.now()))
+                    .build(),
             )
             manager.enqueueUniqueWork(
                 IMMEDIATE,

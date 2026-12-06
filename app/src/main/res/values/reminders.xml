@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="permission_revoked">Notifications are turned off for this app in the system settings, so no reminder can be shown.</string>
+    <string name="open_notification_settings">Open notification settings</string>
+    <string name="summaries_channel">Monthly summaries</string>
+</resources>
