@@ -53,6 +53,50 @@ class BackupTest {
     }
 
     @Test
+    fun rejectsNumbersThatWouldBreakTheSchedule() {
+        // org.json refuses to write NaN or Infinity as numbers, but a file edited by hand can contain them as text.
+        listOf("annualRate" to "NaN", "annualRate" to "Infinity", "principal" to "Infinity").forEach { (field, value) ->
+            val root = org.json.JSONObject(Backup.export(listOf(position), listOf(payment)))
+            root.getJSONArray("positions").getJSONObject(0).put(field, value)
+            assertThrows(field, IllegalArgumentException::class.java) { Backup.import(root.toString()) }
+        }
+        listOf(
+            position.copy(annualRate = -1.0),
+            position.copy(annualRate = 5_000.0),
+            position.copy(upfrontFees = -10.0),
+            position.copy(rateChanges = listOf(RateChange(2, Double.NaN))),
+            position.copy(rateChanges = listOf(RateChange(0, 3.0))),
+            position.copy(prepayments = listOf(Prepayment(LocalDate.of(2025, 6, 1), -5.0, PrepaymentEffect.REDUCE_TERM))),
+        ).forEach { invalid ->
+            assertThrows(invalid.toString(), IllegalArgumentException::class.java) {
+                Backup.import(Backup.export(listOf(invalid), emptyList()))
+            }
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            Backup.import(Backup.export(listOf(position), listOf(payment.copy(amount = -1.0))))
+        }
+    }
+
+    @Test
+    fun theCurrencyTravelsWithTheBackup() {
+        assertEquals("CHF", Backup.import(Backup.export(listOf(position), emptyList(), currency = "CHF")).currency)
+        // A backup without the key (made before the currency could be chosen) is in euro.
+        val old = org.json.JSONObject(Backup.export(listOf(position), emptyList())).also { it.remove("currency") }
+        assertEquals("EUR", Backup.import(old.toString()).currency)
+        val unknown = org.json.JSONObject(Backup.export(listOf(position), emptyList())).put("currency", "XXQ")
+        assertThrows(IllegalArgumentException::class.java) { Backup.import(unknown.toString()) }
+    }
+
+    @Test
+    fun aFileBiggerThanTheLimitIsRefusedWhileReading() {
+        val text = Backup.export(listOf(position), listOf(payment))
+        assertEquals(text, Backup.read(text.byteInputStream()))
+        assertThrows(IllegalArgumentException::class.java) {
+            Backup.read(ByteArray(2_000) { 'a'.code.toByte() }.inputStream(), maxBytes = 1_000)
+        }
+    }
+
+    @Test
     fun csvHasOneRowPerInstallment() {
         val schedule = Amortization.schedule(position.copy(prepayments = emptyList()))
         val rows = Csv.schedule(schedule).trim().lines()

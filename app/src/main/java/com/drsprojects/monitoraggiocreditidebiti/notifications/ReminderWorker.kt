@@ -31,17 +31,21 @@ open class ReminderWorker(context: Context, parameters: WorkerParameters) : Coro
         val settings = preferences.load()
         if (!settings.enabled || !Notifier.hasPermission(applicationContext)) return Result.success()
 
-        val dao = AppDatabase.get(applicationContext).dao()
+        val database = AppDatabase.get(applicationContext)
+        val dao = database.dao()
         val today = LocalDate.now()
-        LedgerRepository(dao).syncDueDates(today)
-        val reminders = Reminders.due(dao.positionsOnce(), dao.paymentsOnce(), today, settings.leadDays)
+        LedgerRepository.create(database).syncDueDates(today)
+        // One read of each table for the whole run.
+        val positions = dao.positionsOnce()
+        val payments = dao.paymentsOnce()
+        val reminders = Reminders.due(positions, payments, today, settings.leadDays)
         val shown = preferences.shownKeys()
         reminders.filterNot { it.key in shown }.forEach { Notifier.show(applicationContext, it) }
         val renewals = Subscriptions.reminders(dao.subscriptionsOnce(), today, settings.leadDays)
         renewals.filterNot { it.key in shown }.forEach { showRenewal(it) }
         // Only current keys are kept, so the list does not grow forever.
         preferences.markShown(reminders.map { it.key }.toSet() + renewals.map { it.key })
-        showMonthlyNotices(preferences, dao.positionsOnce(), dao.paymentsOnce(), dao.incomesOnce(), today)
+        showMonthlyNotices(preferences, positions, payments, dao.incomesOnce(), today)
         return Result.success()
     }
 

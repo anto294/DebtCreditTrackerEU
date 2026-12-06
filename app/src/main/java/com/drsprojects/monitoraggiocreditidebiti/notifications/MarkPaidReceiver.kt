@@ -21,12 +21,12 @@ class MarkPaidReceiver : BroadcastReceiver() {
         val pending = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val dao = AppDatabase.get(context).dao()
-                val installment = dao.positionOnce(positionId)
+                val database = AppDatabase.get(context)
+                val installment = database.dao().positionOnce(positionId)
                     ?.takeUnless { it.archived }
                     ?.let { Amortization.schedule(it).getOrNull(number - 1) }
                 if (installment != null) {
-                    LedgerRepository(dao).recordPayment(positionId, number, installment.amount, LocalDate.now())
+                    LedgerRepository.create(database).recordPayment(positionId, number, installment.amount, LocalDate.now())
                 }
                 NotificationManagerCompat.from(context).cancel(Notifier.notificationId(positionId, number))
             } finally {

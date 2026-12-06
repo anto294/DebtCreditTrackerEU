@@ -10,6 +10,7 @@ import com.drsprojects.monitoraggiocreditidebiti.R
 import com.drsprojects.monitoraggiocreditidebiti.data.AppDatabase
 import com.drsprojects.monitoraggiocreditidebiti.data.Attachment
 import com.drsprojects.monitoraggiocreditidebiti.data.AttachmentFiles
+import com.drsprojects.monitoraggiocreditidebiti.data.Backup
 import com.drsprojects.monitoraggiocreditidebiti.data.BackupCrypto
 import com.drsprojects.monitoraggiocreditidebiti.data.WrongPasswordException
 import com.drsprojects.monitoraggiocreditidebiti.data.Income
@@ -39,7 +40,7 @@ data class UiMessage(@StringRes val textRes: Int, val number: Int = 0)
 
 class LedgerViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val repository = LedgerRepository(AppDatabase.get(application).dao())
+    private val repository = LedgerRepository.create(AppDatabase.get(application))
 
     val positions: StateFlow<List<Position>> = repository.positions
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
@@ -185,7 +186,7 @@ class LedgerViewModel(application: Application) : AndroidViewModel(application) 
             _backupMessage.value = runCatching {
                 val raw = withContext(Dispatchers.IO) {
                     val resolver = getApplication<Application>().contentResolver
-                    checkNotNull(resolver.openInputStream(source)).use { it.readBytes().decodeToString() }
+                    checkNotNull(resolver.openInputStream(source)).use(Backup::read)
                 }
                 val text = if (BackupCrypto.isEncrypted(raw)) {
                     if (password == null) {
@@ -197,7 +198,7 @@ class LedgerViewModel(application: Application) : AndroidViewModel(application) 
                     raw
                 }
                 _passwordRequest.value = null
-                val count = repository.importBackup(text)
+                val count = repository.importBackup(text).positions.size
                 // Restoring replaces every position: files of the old ones are no longer reachable.
                 withContext(Dispatchers.IO) { attachmentFiles.purgeExcept(emptySet()) }
                 UiMessage(R.string.restore_succeeded, count)

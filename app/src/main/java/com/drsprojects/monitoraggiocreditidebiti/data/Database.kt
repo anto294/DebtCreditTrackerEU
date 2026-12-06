@@ -37,7 +37,8 @@ interface LedgerDao {
     @Query("SELECT * FROM positions WHERE id = :id")
     fun observePosition(id: Long): Flow<Position?>
 
-    @Query("SELECT * FROM payments")
+    /** Voided records only mark an installment as deliberately unpaid: the screens never need them. */
+    @Query("SELECT * FROM payments WHERE voided = 0")
     fun observePayments(): Flow<List<Payment>>
 
     @Query("SELECT * FROM positions")
@@ -125,13 +126,23 @@ interface LedgerDao {
         clearIncomes()
         clearSubscriptions()
         positions.forEach { save(it) }
-        payments.forEach { recordPayment(it) }
+        recordPayments(payments)
         incomes.forEach { saveIncome(it) }
         subscriptions.forEach { saveSubscription(it) }
     }
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun recordPayment(payment: Payment)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun recordPayments(payments: List<Payment>)
+
+    /**
+     * Inserts only the installments that have no record yet: a record written meanwhile by the user
+     * (partial payment, voided installment) is never overwritten by an automatic one.
+     */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertMissingPayments(payments: List<Payment>)
 
     @Query("DELETE FROM payments WHERE positionId = :positionId AND installmentNumber = :installmentNumber")
     suspend fun deletePayment(positionId: Long, installmentNumber: Int)

@@ -3,7 +3,10 @@ package com.drsprojects.monitoraggiocreditidebiti.data
 import com.drsprojects.monitoraggiocreditidebiti.domain.Term
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
 import java.time.LocalDate
+import java.util.Currency
 
 /** JSON export and import for app data backup. */
 object Backup {
@@ -11,11 +14,36 @@ object Backup {
     private const val VERSION = 1
     const val MAX_PERIOD_COUNT = 999
 
+    /** Currency of backups made before the currency could be chosen. */
+    const val DEFAULT_CURRENCY = "EUR"
+
+    /** A real backup is a few hundred KB: anything bigger is not one and must not exhaust the memory. */
+    const val MAX_BYTES = 20 * 1024 * 1024
+
+    /** Highest nominal annual rate (in percent) accepted from a file. */
+    private const val MAX_RATE = 1000.0
+
+    /** Reads a backup file, refusing the ones bigger than [maxBytes]. @throws IllegalArgumentException if too big. */
+    fun read(input: InputStream, maxBytes: Int = MAX_BYTES): String {
+        val output = ByteArrayOutputStream()
+        val chunk = ByteArray(8 * 1024)
+        var total = 0
+        while (true) {
+            val count = input.read(chunk)
+            if (count < 0) break
+            total += count
+            require(total <= maxBytes) { "Backup file too large" }
+            output.write(chunk, 0, count)
+        }
+        return output.toString(Charsets.UTF_8.name())
+    }
+
     data class Content(
         val positions: List<Position>,
         val payments: List<Payment>,
         val incomes: List<Income> = emptyList(),
         val subscriptions: List<Subscription> = emptyList(),
+        val currency: String = DEFAULT_CURRENCY,
     )
 
     fun export(
@@ -23,9 +51,10 @@ object Backup {
         payments: List<Payment>,
         incomes: List<Income> = emptyList(),
         subscriptions: List<Subscription> = emptyList(),
+        currency: String = DEFAULT_CURRENCY,
     ): String {
         val converters = Converters()
-        val root = JSONObject().put("version", VERSION)
+        val root = JSONObject().put("version", VERSION).put("currency", currency)
         root.put(
             "positions",
             JSONArray(
@@ -125,6 +154,16 @@ object Backup {
             require(it.id > 0 && it.principal > 0 && it.principal.isFinite() && it.termMonths in 1..Term.MAX_MONTHS) {
                 "Invalid position: ${it.name}"
             }
+            // The schedule is computed from these numbers: a NaN or an absurd value would break every screen.
+            require(
+                it.annualRate.inRange(0.0, MAX_RATE) &&
+                    it.upfrontFees.inRange(0.0, Double.MAX_VALUE) &&
+                    it.installmentFee.inRange(0.0, Double.MAX_VALUE) &&
+                    it.rateChanges.all { change ->
+                        change.fromInstallment >= 1 && change.annualRate.inRange(0.0, MAX_RATE)
+                    } &&
+                    it.prepayments.all { prepayment -> prepayment.amount.isFinite() && prepayment.amount > 0 },
+            ) { "Invalid position: ${it.name}" }
         }
         val ids = positions.map { it.id }.toSet()
         require(ids.size == positions.size) { "Duplicate position IDs" }
@@ -139,7 +178,9 @@ object Backup {
                 voided = o.optBoolean("voided"),
             )
         }
-        require(payments.all { it.positionId in ids && it.installmentNumber >= 1 }) { "Invalid payments" }
+        require(
+            payments.all { it.positionId in ids && it.installmentNumber >= 1 && it.amount.inRange(0.0, Double.MAX_VALUE) },
+        ) { "Invalid payments" }
         // Backups made before incomes existed have no "incomes" key.
         val incomes = root.optJSONArray("incomes")?.objects().orEmpty().map { o ->
             Income(name = o.getString("name"), monthlyAmount = o.getDouble("monthlyAmount"))
@@ -159,12 +200,17 @@ object Backup {
         require(subscriptions.all { it.amount >= 0 && it.amount.isFinite() && it.periodCount in 1..MAX_PERIOD_COUNT }) {
             "Invalid subscriptions"
         }
-        Content(positions, payments, incomes, subscriptions)
+        // Backups made before the currency could be chosen are in euro.
+        val currency = root.optString("currency", DEFAULT_CURRENCY)
+        Currency.getInstance(currency) // throws IllegalArgumentException for an unknown code
+        Content(positions, payments, incomes, subscriptions, currency)
     } catch (e: IllegalArgumentException) {
         throw e
     } catch (e: Exception) {
         throw IllegalArgumentException("File is not a valid backup", e)
     }
+
+    private fun Double.inRange(min: Double, max: Double) = isFinite() && this in min..max
 
     private fun JSONArray.objects(): List<JSONObject> = (0 until length()).map { getJSONObject(it) }
 }

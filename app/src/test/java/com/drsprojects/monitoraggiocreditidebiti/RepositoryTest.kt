@@ -8,6 +8,7 @@ import com.drsprojects.monitoraggiocreditidebiti.data.Payment
 import com.drsprojects.monitoraggiocreditidebiti.data.Position
 import com.drsprojects.monitoraggiocreditidebiti.data.PositionType
 import com.drsprojects.monitoraggiocreditidebiti.data.Subscription
+import com.drsprojects.monitoraggiocreditidebiti.data.Transactor
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
@@ -17,13 +18,20 @@ import org.junit.Test
 import java.time.LocalDate
 
 /** In-memory DAO for testing the repository without an emulator. */
-private class FakeDao : LedgerDao {
+private class FakeDao(private val inTransaction: () -> Boolean = { true }) : LedgerDao {
     val positions = mutableMapOf<Long, Position>()
     val payments = mutableMapOf<Pair<Long, Int>, Payment>()
 
+    /** Multi-row writes done outside a transaction. */
+    val unsafeWrites = mutableListOf<String>()
+
+    private fun requireTransaction(what: String) {
+        if (!inTransaction()) unsafeWrites += what
+    }
+
     override fun observePositions(): Flow<List<Position>> = flowOf(positions.values.toList())
     override fun observePosition(id: Long): Flow<Position?> = flowOf(positions[id])
-    override fun observePayments(): Flow<List<Payment>> = flowOf(payments.values.toList())
+    override fun observePayments(): Flow<List<Payment>> = flowOf(payments.values.filterNot { it.voided })
     override suspend fun positionsOnce() = positions.values.toList()
     override suspend fun positionOnce(id: Long) = positions[id]
     override suspend fun paymentsFor(positionId: Long) = payments.values.filter { it.positionId == positionId }
@@ -50,6 +58,16 @@ private class FakeDao : LedgerDao {
 
     override suspend fun recordPayment(payment: Payment) {
         payments[payment.positionId to payment.installmentNumber] = payment
+    }
+
+    override suspend fun recordPayments(payments: List<Payment>) {
+        if (payments.size > 1) requireTransaction("recordPayments")
+        payments.forEach { recordPayment(it) }
+    }
+
+    override suspend fun insertMissingPayments(payments: List<Payment>) {
+        requireTransaction("insertMissingPayments")
+        payments.forEach { this.payments.putIfAbsent(it.positionId to it.installmentNumber, it) }
     }
 
     override suspend fun deletePayment(positionId: Long, installmentNumber: Int) {
@@ -109,10 +127,27 @@ private class FakeDao : LedgerDao {
     }
 }
 
+/** Counts how many transactions are open, so that the tests can tell whether a write was protected. */
+private class CountingTransactor : Transactor {
+    var depth = 0
+    var started = 0
+
+    override suspend fun <R> run(block: suspend () -> R): R {
+        depth++
+        started++
+        try {
+            return block()
+        } finally {
+            depth--
+        }
+    }
+}
+
 class RepositoryTest {
 
-    private val dao = FakeDao()
-    private val repo = LedgerRepository(dao)
+    private val transactor = CountingTransactor()
+    private val dao = FakeDao { transactor.depth > 0 }
+    private val repo = LedgerRepository(dao, transactor)
     private val today = LocalDate.of(2025, 4, 15)
 
     private fun position(startDate: LocalDate) = Position(
@@ -176,6 +211,28 @@ class RepositoryTest {
 
         // Four installments are now due, but only 3 and 4 are assumed paid.
         assertEquals(listOf(3, 4), recordedInstallments())
+    }
+
+    @Test
+    fun savingAPositionWritesAllItsPaymentsInsideOneTransaction() = runBlocking {
+        repo.save(position(LocalDate.of(2020, 1, 1)).copy(autoPay = true), today)
+
+        assertTrue("payments were written outside a transaction: ${dao.unsafeWrites}", dao.unsafeWrites.isEmpty())
+        assertEquals(12, dao.payments.size)
+    }
+
+    @Test
+    fun automaticRecordingNeverOverwritesARecordAlreadyThere() = runBlocking {
+        repo.save(position(LocalDate.of(2025, 1, 1)).copy(autoPay = true), today)
+        // The user records a partial payment for installment 2 while the automatic one is running.
+        repo.recordPayment(1, 2, 10.0, today)
+        dao.deletePayment(1, 3)
+
+        repo.syncDueDates(today)
+
+        assertTrue(dao.payments.getValue(1L to 2).partial)
+        assertEquals(10.0, dao.payments.getValue(1L to 2).amount, 1e-9)
+        assertEquals(3, dao.payments.getValue(1L to 3).installmentNumber)
     }
 
     @Test

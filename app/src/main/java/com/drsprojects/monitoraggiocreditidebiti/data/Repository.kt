@@ -2,15 +2,22 @@ package com.drsprojects.monitoraggiocreditidebiti.data
 
 import com.drsprojects.monitoraggiocreditidebiti.domain.Amortization
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
 import java.time.LocalDate
 
-class LedgerRepository(private val dao: LedgerDao) {
+/**
+ * Every method that writes more than one row runs inside [transactor]: the app can be killed or
+ * another writer (reminder worker, notification action) can run at any time, and the ledger must
+ * never be left half updated.
+ */
+class LedgerRepository(
+    private val dao: LedgerDao,
+    private val transactor: Transactor = NoTransaction,
+) {
 
     val positions: Flow<List<Position>> = dao.observePositions()
 
-    val payments: Flow<List<Payment>> =
-        dao.observePayments().map { list -> list.filterNot { it.voided } }
+    /** Recorded payments, without the voided ones (those only mean "deliberately unpaid"). */
+    val payments: Flow<List<Payment>> = dao.observePayments()
 
     fun observePosition(id: Long): Flow<Position?> = dao.observePosition(id)
 
@@ -49,41 +56,43 @@ class LedgerRepository(private val dao: LedgerDao) {
     }
 
     suspend fun save(position: Position, today: LocalDate = LocalDate.now()) {
-        val previous = if (position.id != 0L) dao.positionOnce(position.id) else null
-        val newId = dao.save(position)
-        if (previous == null) {
-            val saved = if (position.id == 0L) position.copy(id = newId) else position
-            recordAll(Amortization.assumedPastPayments(saved, emptyList(), today))
-        } else if (Amortization.scheduleChanged(previous, position)) {
-            val result = Amortization.reconcile(position, dao.paymentsFor(position.id), today)
-            result.toDelete.forEach { dao.deletePayment(position.id, it) }
-            recordAll(result.toUpdate)
-            if (previous.startDate != position.startDate ||
-                previous.firstDueDate != position.firstDueDate
-            ) {
-                val existing = dao.paymentsFor(position.id)
-                recordAll(Amortization.assumedPastPayments(position, existing, today, previous))
+        transactor.run {
+            val previous = if (position.id != 0L) dao.positionOnce(position.id) else null
+            val newId = dao.save(position)
+            if (previous == null) {
+                val saved = if (position.id == 0L) position.copy(id = newId) else position
+                dao.recordPayments(Amortization.assumedPastPayments(saved, emptyList(), today))
+            } else if (Amortization.scheduleChanged(previous, position)) {
+                val result = Amortization.reconcile(position, dao.paymentsFor(position.id), today)
+                result.toDelete.forEach { dao.deletePayment(position.id, it) }
+                dao.recordPayments(result.toUpdate)
+                if (previous.startDate != position.startDate ||
+                    previous.firstDueDate != position.firstDueDate
+                ) {
+                    val existing = dao.paymentsFor(position.id)
+                    dao.recordPayments(Amortization.assumedPastPayments(position, existing, today, previous))
+                }
             }
+            syncDueDates(today)
         }
-        syncDueDates(today)
     }
 
-    suspend fun exportBackup(): String = Backup.export(
+    suspend fun exportBackup(currency: String = Backup.DEFAULT_CURRENCY): String = Backup.export(
         dao.positionsOnce(),
         dao.paymentsOnce(),
         dao.incomesOnce(),
         dao.subscriptionsOnce(),
+        currency,
     )
 
-    suspend fun importBackup(text: String): Int {
+    /** Replaces all the data with the backup. Returns what was restored, so the caller can apply the rest. */
+    suspend fun importBackup(text: String): Backup.Content {
         val content = Backup.import(text)
-        dao.replaceData(content.positions, content.payments, content.incomes, content.subscriptions)
-        syncDueDates()
-        return content.positions.size
-    }
-
-    private suspend fun recordAll(payments: List<Payment>) {
-        payments.forEach { dao.recordPayment(it) }
+        transactor.run {
+            dao.replaceData(content.positions, content.payments, content.incomes, content.subscriptions)
+            syncDueDates()
+        }
+        return content
     }
 
     suspend fun archive(position: Position) {
@@ -91,14 +100,18 @@ class LedgerRepository(private val dao: LedgerDao) {
     }
 
     suspend fun restore(position: Position, today: LocalDate = LocalDate.now()) {
-        dao.save(position.copy(archived = false))
-        syncDueDates(today)
+        transactor.run {
+            dao.save(position.copy(archived = false))
+            syncDueDates(today)
+        }
     }
 
     suspend fun delete(position: Position) {
-        if (dao.positionOnce(position.id)?.archived != true) return
-        dao.clearPayments(position.id)
-        dao.delete(position)
+        transactor.run {
+            if (dao.positionOnce(position.id)?.archived != true) return@run
+            dao.clearPayments(position.id)
+            dao.delete(position)
+        }
     }
 
     suspend fun recordPayment(positionId: Long, installmentNumber: Int, amount: Double, date: LocalDate) {
@@ -127,14 +140,20 @@ class LedgerRepository(private val dao: LedgerDao) {
         )
     }
 
-    suspend fun syncDueDates(today: LocalDate = LocalDate.now()): Int {
+    /**
+     * Records the automatic payments that fell due. Existing records always win: the user (or the
+     * notification action) may write a payment while this runs.
+     */
+    suspend fun syncDueDates(today: LocalDate = LocalDate.now()): Int = transactor.run {
         val paymentsByPosition = dao.paymentsOnce().groupBy { it.positionId }
-        var recorded = 0
-        for (p in dao.positionsOnce()) {
-            val newPayments = Amortization.automaticPayments(p, paymentsByPosition[p.id].orEmpty(), today)
-            newPayments.forEach { dao.recordPayment(it) }
-            recorded += newPayments.size
+        val missing = dao.positionsOnce().flatMap {
+            Amortization.automaticPayments(it, paymentsByPosition[it.id].orEmpty(), today)
         }
-        return recorded
+        if (missing.isNotEmpty()) dao.insertMissingPayments(missing)
+        missing.size
+    }
+
+    companion object {
+        fun create(database: AppDatabase) = LedgerRepository(database.dao(), RoomTransactor(database))
     }
 }

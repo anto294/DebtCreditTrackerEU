@@ -26,7 +26,7 @@ class RepositoryDatabaseTest {
             ApplicationProvider.getApplicationContext(),
             AppDatabase::class.java,
         ).build()
-        repo = LedgerRepository(db.dao())
+        repo = LedgerRepository.create(db)
     }
 
     @After
@@ -44,6 +44,44 @@ class RepositoryDatabaseTest {
         startDate = startDate,
         autoPay = automatico,
     )
+
+    @Test
+    fun insertMissingPaymentsKeepsWhatIsAlreadyRecorded() = runBlocking {
+        val id = db.dao().save(position(automatico = false))
+        db.dao().recordPayment(Payment(positionId = id, installmentNumber = 1, paidOn = LocalDate.of(2025, 2, 1), amount = 40.0, partial = true))
+
+        db.dao().insertMissingPayments(
+            listOf(
+                Payment(positionId = id, installmentNumber = 1, paidOn = LocalDate.of(2025, 2, 1), amount = 100.0, automatic = true),
+                Payment(positionId = id, installmentNumber = 2, paidOn = LocalDate.of(2025, 3, 1), amount = 100.0, automatic = true),
+            ),
+        )
+
+        val payments = db.dao().paymentsOnce().associateBy { it.installmentNumber }
+        assertEquals(40.0, payments.getValue(1).amount, 1e-9)
+        assertTrue(payments.getValue(1).partial)
+        assertEquals(100.0, payments.getValue(2).amount, 1e-9)
+    }
+
+    @Test
+    fun aFailureInsideATransactionLeavesNothingBehind() = runBlocking {
+        runCatching {
+            RoomTransactor(db).run {
+                db.dao().save(position(automatico = false))
+                error("killed halfway")
+            }
+        }
+        assertTrue(db.dao().positionsOnce().isEmpty())
+    }
+
+    @Test
+    fun voidedPaymentsAreNotObserved() = runBlocking {
+        val id = db.dao().save(position(automatico = false))
+        db.dao().recordPayment(Payment(positionId = id, installmentNumber = 1, paidOn = LocalDate.of(2025, 2, 1), amount = 0.0, voided = true))
+        db.dao().recordPayment(Payment(positionId = id, installmentNumber = 2, paidOn = LocalDate.of(2025, 3, 1), amount = 100.0))
+
+        assertEquals(listOf(2), db.dao().observePayments().first().map { it.installmentNumber })
+    }
 
     @Test
     fun saveAndObservePosition() = runBlocking {
