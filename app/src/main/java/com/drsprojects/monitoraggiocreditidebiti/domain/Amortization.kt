@@ -65,7 +65,21 @@ object Amortization {
     fun dueDate(position: Position, number: Int): LocalDate =
         position.firstDueDate?.plusMonths(number - 1L) ?: position.startDate.plusMonths(number.toLong())
 
-    fun schedule(position: Position): List<Installment> {
+    /**
+     * The schedule is a pure function of the position, and the screens ask for it many times per frame
+     * (list, summary, overview, reminders): the latest ones are remembered.
+     */
+    fun schedule(position: Position): List<Installment> =
+        synchronized(cache) { cache[position] } ?: compute(position).also { synchronized(cache) { cache[position] = it } }
+
+    private const val CACHE_SIZE = 64
+
+    private val cache = object : LinkedHashMap<Position, List<Installment>>(CACHE_SIZE, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Position, List<Installment>>) =
+            size > CACHE_SIZE
+    }
+
+    private fun compute(position: Position): List<Installment> {
         // The limit also protects against positions saved with absurd terms.
         if (position.termMonths !in 1..Term.MAX_MONTHS || position.principal <= 0.0) return emptyList()
         var balance = toCents(position.principal)

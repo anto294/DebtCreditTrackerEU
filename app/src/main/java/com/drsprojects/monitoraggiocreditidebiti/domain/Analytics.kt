@@ -159,8 +159,11 @@ object Analytics {
         PositionOrder.NAME -> positions.sortedBy { normalize(it.name) }
     }
 
+    /** Compiled once: it runs for every position at every key typed in the search field. */
+    private val diacritics = Regex("\\p{Mn}+")
+
     private fun normalize(text: String): String =
         Normalizer.normalize(text.trim(), Normalizer.Form.NFD)
-            .replace(Regex("\\p{Mn}+"), "")
+            .replace(diacritics, "")
             .lowercase()
 }

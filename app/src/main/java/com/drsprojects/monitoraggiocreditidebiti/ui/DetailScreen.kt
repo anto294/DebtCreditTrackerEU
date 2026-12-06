@@ -86,7 +86,9 @@ fun DetailScreen(
     var showSchedule by rememberSaveable { mutableStateOf(false) }
     val today by vm.today.collectAsStateWithLifecycle()
     val position = observed
-    val paymentsByNumber = payments.filter { it.positionId == id }.associateBy { it.installmentNumber }
+    val paymentsByNumber = remember(payments, id) {
+        payments.filter { it.positionId == id }.associateBy { it.installmentNumber }
+    }
 
     Scaffold(
         topBar = {
@@ -130,9 +132,13 @@ fun DetailScreen(
             }
         } else {
             val schedule = remember(position) { Amortization.schedule(position) }
-            val summary = Amortization.summarize(position, paymentsByNumber.values.toList(), today)
+            val summary = remember(position, paymentsByNumber, today) {
+                Amortization.summarize(position, paymentsByNumber.values.toList(), today)
+            }
             // Paid installments newest first, open ones in due date order.
-            val (paid, open) = schedule.partition { paymentsByNumber[it.number]?.partial == false }
+            val (paid, open) = remember(schedule, paymentsByNumber) {
+                schedule.partition { paymentsByNumber[it.number]?.partial == false }
+            }
             val wording = Wording(position.type)
 
             LazyColumn(

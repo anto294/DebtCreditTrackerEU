@@ -52,8 +52,8 @@ fun ArchiveScreen(
 ) {
     var toDelete by remember { mutableStateOf<Position?>(null) }
     var toRestore by remember { mutableStateOf<Position?>(null) }
-    val archived = positions.filter { it.archived }
-    val paymentsByPosition = payments.groupBy { it.positionId }
+    val archived = remember(positions) { positions.filter { it.archived } }
+    val paymentsByPosition = remember(payments) { payments.groupBy { it.positionId } }
 
     Scaffold(
         topBar = {
@@ -76,7 +76,9 @@ fun ArchiveScreen(
                 item { Text(stringResource(R.string.archive_empty), Modifier.padding(8.dp)) }
             }
             items(archived, key = { it.id }) { position ->
-                val summary = Amortization.summarize(position, paymentsByPosition[position.id].orEmpty(), today)
+                val summary = remember(position, paymentsByPosition, today) {
+                    Amortization.summarize(position, paymentsByPosition[position.id].orEmpty(), today)
+                }
                 Card(
                     onClick = { onOpen(position.id) },
                     modifier = Modifier.fillMaxWidth().testTag("archived-${position.id}"),

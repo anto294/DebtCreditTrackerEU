@@ -90,17 +90,23 @@ fun ListScreen(
     var showClosed by rememberSaveable { mutableStateOf(false) }
     var overdueOnly by rememberSaveable { mutableStateOf(false) }
     var order by rememberSaveable { mutableStateOf(PositionOrder.NEXT_DUE) }
-    val ofType = positions.filter { it.type == type && !it.archived }
-    val paymentsByPosition = payments.groupBy { it.positionId }
-    val summaries = ofType.associateWith { Amortization.summarize(it, paymentsByPosition[it.id].orEmpty(), today) }
-    val open = summaries.values.filter { !it.isClosed }
-    val visible = Analytics.sort(
-        Analytics.filter(ofType, query, category)
-            .filter { summaries.getValue(it).isClosed == showClosed }
-            .filter { !overdueOnly || summaries.getValue(it).overdueCount > 0 },
-        summaries,
-        order,
-    )
+    // Typing in the search field recomposes this screen at every key: the schedules are computed only
+    // when the data changes.
+    val ofType = remember(positions, type) { positions.filter { it.type == type && !it.archived } }
+    val summaries = remember(ofType, payments, today) {
+        val paymentsByPosition = payments.groupBy { it.positionId }
+        ofType.associateWith { Amortization.summarize(it, paymentsByPosition[it.id].orEmpty(), today) }
+    }
+    val open = remember(summaries) { summaries.values.filter { !it.isClosed } }
+    val visible = remember(ofType, summaries, query, category, showClosed, overdueOnly, order) {
+        Analytics.sort(
+            Analytics.filter(ofType, query, category)
+                .filter { summaries.getValue(it).isClosed == showClosed }
+                .filter { !overdueOnly || summaries.getValue(it).overdueCount > 0 },
+            summaries,
+            order,
+        )
+    }
 
     Scaffold(
         topBar = {

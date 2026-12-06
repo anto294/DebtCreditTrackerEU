@@ -28,8 +28,10 @@ object Counterparties {
     /** Case- and accent-insensitive identity of a name. */
     fun key(name: String): String = normalize(name)
 
+    private val diacritics = Regex("\\p{Mn}+")
+
     private fun normalize(text: String): String =
         Normalizer.normalize(text.trim(), Normalizer.Form.NFD)
-            .replace(Regex("\\p{Mn}+"), "")
+            .replace(diacritics, "")
             .lowercase()
 }
