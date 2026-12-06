@@ -114,9 +114,9 @@
     <string name="field_upfront_fees">Spese iniziali (€)</string>
     <string name="field_installment_fee">Spese per rata (€)</string>
     <string name="dates_and_notes">Date e note</string>
-    <string name="field_disbursement_date">Data erogazione *</string>
-    <string name="custom_first_installment">Prima rata in una data diversa</string>
-    <string name="custom_first_installment_description">Altrimenti scade un mese dopo l’erogazione.</string>
+    <string name="field_disbursement_date">Data erogazione</string>
+    <string name="set_disbursement_date">Indica la data di erogazione</string>
+    <string name="set_disbursement_date_description">Serve per il TAEG. Altrimenti si considera un mese prima della prima rata.</string>
     <string name="field_first_installment">Data prima rata *</string>
     <string name="first_installment_error">La prima rata non può precedere l’erogazione.</string>
     <plurals name="past_installments_paid">

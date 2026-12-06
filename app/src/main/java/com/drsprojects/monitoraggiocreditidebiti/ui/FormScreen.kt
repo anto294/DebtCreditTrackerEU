@@ -149,14 +149,23 @@ internal fun FormContent(
         mutableStateOf(existing?.installmentFee?.takeIf { it > 0 }?.let(Format::amountInput) ?: "")
     }
     // Store dates as epoch days (Long) so they can be saved in the bundle.
-    var startEpochDay by rememberSaveable {
-        mutableStateOf(existing?.startDate?.toEpochDay() ?: LocalDate.now().toEpochDay())
-    }
-    var useCustomFirstDueDate by rememberSaveable { mutableStateOf(existing?.firstDueDate != null) }
+    // The first installment is the date that matters. The disbursement date is optional: it only
+    // refines the APRC, and otherwise is taken as one month before the first installment.
     var firstDueEpochDay by rememberSaveable {
         mutableStateOf(
-            existing?.firstDueDate?.toEpochDay()
-                ?: LocalDate.ofEpochDay(startEpochDay).plusMonths(1).toEpochDay(),
+            (existing?.firstDueDate ?: existing?.startDate?.plusMonths(1) ?: LocalDate.now().plusMonths(1))
+                .toEpochDay(),
+        )
+    }
+    var useDisbursementDate by rememberSaveable {
+        mutableStateOf(
+            existing != null &&
+                existing.startDate != LocalDate.ofEpochDay(firstDueEpochDay).minusMonths(1),
+        )
+    }
+    var startEpochDay by rememberSaveable {
+        mutableStateOf(
+            (existing?.startDate ?: LocalDate.ofEpochDay(firstDueEpochDay).minusMonths(1)).toEpochDay(),
         )
     }
     var notes by rememberSaveable { mutableStateOf(existing?.notes ?: "") }
@@ -178,9 +187,10 @@ internal fun FormContent(
     val termMonths = termValue?.let { Term.validMonths(it, unit) }
     val upfrontFeesAmount = if (upfrontFees.isBlank()) 0.0 else Format.parseAmount(upfrontFees)
     val installmentFeeAmount = if (installmentFee.isBlank()) 0.0 else Format.parseAmount(installmentFee)
-    val startDate = LocalDate.ofEpochDay(startEpochDay)
     val firstDueDate = LocalDate.ofEpochDay(firstDueEpochDay)
-    val validFirstDueDate = !useCustomFirstDueDate || !firstDueDate.isBefore(startDate)
+    val startDate = if (useDisbursementDate) LocalDate.ofEpochDay(startEpochDay) else firstDueDate.minusMonths(1)
+    // The first installment may fall on the disbursement date, but not before it.
+    val validFirstDueDate = !firstDueDate.isBefore(startDate)
 
     // Build the draft from valid numeric fields for the preview, schedule, and save action.
     val draft = if (principalAmount != null && rateValue != null && termMonths != null &&
@@ -198,7 +208,7 @@ internal fun FormContent(
             notes = notes.trim(),
             autoPay = autoPay,
             category = category,
-            firstDueDate = if (useCustomFirstDueDate) firstDueDate else null,
+            firstDueDate = firstDueDate,
             upfrontFees = upfrontFeesAmount,
             installmentFee = installmentFeeAmount,
             rateChanges = existing?.rateChanges.orEmpty(),
@@ -354,24 +364,27 @@ internal fun FormContent(
 
             FormSection(stringResource(R.string.dates_and_notes)) {
                 DateField(
-                    date = startDate,
-                    onDateChange = { startEpochDay = it.toEpochDay() },
-                    label = stringResource(R.string.field_disbursement_date),
-                    tag = "data-erogazione",
+                    date = firstDueDate,
+                    onDateChange = { firstDueEpochDay = it.toEpochDay() },
+                    label = stringResource(R.string.field_first_installment),
+                    tag = "first-installment-date",
                 )
                 SwitchRow(
-                    title = stringResource(R.string.custom_first_installment),
-                    description = stringResource(R.string.custom_first_installment_description),
-                    checked = useCustomFirstDueDate,
-                    onCheckedChange = { useCustomFirstDueDate = it },
-                    tag = "prima-diversa",
+                    title = stringResource(R.string.set_disbursement_date),
+                    description = stringResource(R.string.set_disbursement_date_description),
+                    checked = useDisbursementDate,
+                    onCheckedChange = {
+                        useDisbursementDate = it
+                        if (it) startEpochDay = firstDueDate.minusMonths(1).toEpochDay()
+                    },
+                    tag = "disbursement-switch",
                 )
-                if (useCustomFirstDueDate) {
+                if (useDisbursementDate) {
                     DateField(
-                        date = firstDueDate,
-                        onDateChange = { firstDueEpochDay = it.toEpochDay() },
-                        label = stringResource(R.string.field_first_installment),
-                        tag = "first-installment-date",
+                        date = startDate,
+                        onDateChange = { startEpochDay = it.toEpochDay() },
+                        label = stringResource(R.string.field_disbursement_date),
+                        tag = "data-erogazione",
                     )
                     if (!validFirstDueDate) {
                         Text(

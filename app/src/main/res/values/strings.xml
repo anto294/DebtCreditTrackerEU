@@ -109,9 +109,9 @@
     <string name="field_upfront_fees">Upfront fees (€)</string>
     <string name="field_installment_fee">Fee per installment (€)</string>
     <string name="dates_and_notes">Dates and notes</string>
-    <string name="field_disbursement_date">Disbursement date *</string>
-    <string name="custom_first_installment">Custom first installment date</string>
-    <string name="custom_first_installment_description">Otherwise it is due one month after disbursement.</string>
+    <string name="field_disbursement_date">Disbursement date</string>
+    <string name="set_disbursement_date">Set the disbursement date</string>
+    <string name="set_disbursement_date_description">Used for the APRC. Otherwise it is taken as one month before the first installment.</string>
     <string name="field_first_installment">First installment date *</string>
     <string name="first_installment_error">The first installment cannot be before disbursement.</string>
     <plurals name="past_installments_paid">

@@ -7,6 +7,11 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 
 ## [Unreleased]
 
+### Changed
+- The entry form asks for the first installment date. The disbursement date is optional, behind a
+  switch, and only refines the APRC; without it, it is taken as one month before the first
+  installment.
+
 ### Fixed
 - The first installment can now be due on the disbursement date. Only an earlier date is rejected.
 
