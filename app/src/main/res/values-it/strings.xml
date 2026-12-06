@@ -69,6 +69,9 @@
     <string name="counterparty_example">Scrivi un nome: verrà salvato per la prossima volta</string>
     <string name="forget_name">Rimuovi %1$s dai suggerimenti</string>
     <string name="scroll_for_more">Scorri per altro</string>
+    <string name="income_above_threshold">Sopra la tua soglia di avviso del %1$s</string>
+    <string name="income_threshold">Soglia di avviso (%)</string>
+    <string name="income_threshold_help">La barra diventa rossa sopra questa quota delle entrate. Molti finanziatori considerano prudente circa il 35 per cento.</string>
     <string name="loading">Caricamento…</string>
     <string name="edit">Modifica</string>
     <string name="new_debt">Nuovo debito</string>

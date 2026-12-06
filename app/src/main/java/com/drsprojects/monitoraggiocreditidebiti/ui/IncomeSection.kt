@@ -26,6 +26,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableDoubleStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -40,9 +47,6 @@ import com.drsprojects.monitoraggiocreditidebiti.R
 import com.drsprojects.monitoraggiocreditidebiti.data.Income
 import com.drsprojects.monitoraggiocreditidebiti.domain.IncomeLoad
 
-/** Share of the monthly income taken by installments, above which the bar turns to a warning. */
-private const val HIGH_LOAD_PERCENT = 35.0
-
 /** Card with the income, the monthly installments and the percentage they weigh. */
 @Composable
 fun IncomeCard(
@@ -53,6 +57,9 @@ fun IncomeCard(
 ) {
     var editing by rememberSaveable { mutableStateOf(false) }
     val colors = MaterialTheme.colorScheme
+    val context = LocalContext.current
+    val preferences = remember { LoadPreferences(context) }
+    var threshold by remember { mutableDoubleStateOf(preferences.threshold()) }
 
     Card(
         Modifier.fillMaxWidth(),
@@ -77,17 +84,35 @@ fun IncomeCard(
                     color = colors.onSurfaceVariant,
                 )
             } else {
-                val barColor = if (percent > HIGH_LOAD_PERCENT) colors.error else colors.primary
+                val high = percent > threshold
+                val barColor = if (high) colors.error else colors.primary
                 Text(
                     stringResource(R.string.income_share, Format.percent(percent)),
                     style = MaterialTheme.typography.headlineSmall,
                     color = barColor,
                     modifier = Modifier.testTag("income-percent"),
                 )
-                Box(Modifier.fillMaxWidth().height(10.dp).clip(CircleShape).background(colors.outlineVariant)) {
+                if (high) {
+                    // Not only the color: the warning is also written, for screen readers and color blindness.
+                    Text(
+                        stringResource(R.string.income_above_threshold, Format.percent(threshold)),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = barColor,
+                        modifier = Modifier.testTag("income-warning"),
+                    )
+                }
+                val fraction = (percent / 100).coerceIn(0.0, 1.0).toFloat()
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(10.dp)
+                        .clip(CircleShape)
+                        .background(colors.outlineVariant)
+                        .semantics { progressBarRangeInfo = ProgressBarRangeInfo(fraction, 0f..1f) },
+                ) {
                     Box(
                         Modifier
-                            .fillMaxWidth((percent / 100).coerceIn(0.0, 1.0).toFloat())
+                            .fillMaxWidth(fraction)
                             .height(10.dp)
                             .clip(CircleShape)
                             .background(barColor),
@@ -116,7 +141,17 @@ fun IncomeCard(
     }
 
     if (editing) {
-        IncomeDialog(incomes = incomes, onSave = onSave, onDelete = onDelete, onClose = { editing = false })
+        IncomeDialog(
+            incomes = incomes,
+            threshold = threshold,
+            onThreshold = {
+                preferences.setThreshold(it)
+                threshold = preferences.threshold()
+            },
+            onSave = onSave,
+            onDelete = onDelete,
+            onClose = { editing = false },
+        )
     }
 }
 
@@ -132,6 +167,8 @@ private fun LabeledAmount(label: String, amount: Double) {
 @Composable
 private fun IncomeDialog(
     incomes: List<Income>,
+    threshold: Double,
+    onThreshold: (Double) -> Unit,
     onSave: (Income) -> Unit,
     onDelete: (Income) -> Unit,
     onClose: () -> Unit,
@@ -139,6 +176,7 @@ private fun IncomeDialog(
     var name by rememberSaveable { mutableStateOf("") }
     var amountText by rememberSaveable { mutableStateOf("") }
     val amount = Format.parseAmount(amountText)?.takeIf { it > 0 }
+    var thresholdText by rememberSaveable { mutableStateOf(Format.numberInput(threshold)) }
 
     AlertDialog(
         onDismissRequest = onClose,
@@ -183,6 +221,18 @@ private fun IncomeDialog(
                     },
                     modifier = Modifier.fillMaxWidth().testTag("income-save"),
                 ) { Text(stringResource(R.string.income_add)) }
+                OutlinedTextField(
+                    value = thresholdText,
+                    onValueChange = { text ->
+                        thresholdText = text
+                        Format.parseRate(text)?.takeIf { it >= LoadPreferences.MIN_THRESHOLD }?.let(onThreshold)
+                    },
+                    label = { Text(stringResource(R.string.income_threshold)) },
+                    supportingText = { Text(stringResource(R.string.income_threshold_help)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    modifier = Modifier.fillMaxWidth().testTag("income-threshold"),
+                )
             }
         },
         confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.close)) } },
