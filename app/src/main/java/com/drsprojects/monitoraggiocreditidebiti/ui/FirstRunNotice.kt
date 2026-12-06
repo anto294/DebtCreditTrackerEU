@@ -27,7 +27,7 @@ import com.drsprojects.monitoraggiocreditidebiti.R
 /** Remembers whether the user has read the first run notice. */
 class NoticePreferences(context: Context) {
 
-    private val prefs = context.applicationContext.getSharedPreferences("avviso", Context.MODE_PRIVATE)
+    private val prefs = context.applicationContext.getSharedPreferences("first_run_notice", Context.MODE_PRIVATE)
 
     var accepted: Boolean
         get() = prefs.getBoolean(KEY, false)
@@ -37,7 +37,7 @@ class NoticePreferences(context: Context) {
 
     private companion object {
         /** Bump the version to show the notice again when its text changes. */
-        const val KEY = "accettato_v1"
+        const val KEY = "accepted_v1"
     }
 }
 

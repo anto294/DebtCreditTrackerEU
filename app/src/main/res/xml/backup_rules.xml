@@ -4,5 +4,5 @@
     <include domain="database" path="." />
     <include domain="sharedpref" path="." />
     <include domain="file" path="attachments" />
-    <exclude domain="sharedpref" path="sicurezza.xml" />
+    <exclude domain="sharedpref" path="security.xml" />
 </full-backup-content>

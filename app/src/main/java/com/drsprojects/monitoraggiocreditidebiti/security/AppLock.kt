@@ -39,12 +39,12 @@ object AppLock {
 
 class LockPreferences(context: Context) {
 
-    private val prefs = context.applicationContext.getSharedPreferences("sicurezza", Context.MODE_PRIVATE)
+    private val prefs = context.applicationContext.getSharedPreferences("security", Context.MODE_PRIVATE)
 
     var enabled: Boolean
-        get() = prefs.getBoolean("blocco", false)
+        get() = prefs.getBoolean("app_lock", false)
         set(value) {
-            prefs.edit().putBoolean("blocco", value).apply()
+            prefs.edit().putBoolean("app_lock", value).apply()
         }
 }
 
