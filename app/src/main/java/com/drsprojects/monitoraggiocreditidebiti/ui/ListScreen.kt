@@ -64,6 +64,7 @@ import com.drsprojects.monitoraggiocreditidebiti.data.Position
 import com.drsprojects.monitoraggiocreditidebiti.data.PositionType
 import com.drsprojects.monitoraggiocreditidebiti.domain.Amortization
 import com.drsprojects.monitoraggiocreditidebiti.domain.Analytics
+import com.drsprojects.monitoraggiocreditidebiti.domain.PositionOrder
 import com.drsprojects.monitoraggiocreditidebiti.domain.PositionSummary
 import java.time.LocalDate
 
@@ -84,12 +85,19 @@ fun ListScreen(
     var query by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf<Category?>(null) }
     var showClosed by rememberSaveable { mutableStateOf(false) }
+    var overdueOnly by rememberSaveable { mutableStateOf(false) }
+    var order by rememberSaveable { mutableStateOf(PositionOrder.NEXT_DUE) }
     val ofType = positions.filter { it.type == type && !it.archived }
     val paymentsByPosition = payments.groupBy { it.positionId }
     val summaries = ofType.associateWith { Amortization.summarize(it, paymentsByPosition[it.id].orEmpty(), today) }
     val open = summaries.values.filter { !it.isClosed }
-    val visible = Analytics.filter(ofType, query, category)
-        .filter { summaries.getValue(it).isClosed == showClosed }
+    val visible = Analytics.sort(
+        Analytics.filter(ofType, query, category)
+            .filter { summaries.getValue(it).isClosed == showClosed }
+            .filter { !overdueOnly || summaries.getValue(it).overdueCount > 0 },
+        summaries,
+        order,
+    )
 
     Scaffold(
         topBar = {
@@ -130,6 +138,11 @@ fun ListScreen(
                         showClosed = showClosed,
                         onShowClosedChange = { showClosed = it },
                         closedCount = ofType.size - open.size,
+                        overdueOnly = overdueOnly,
+                        onOverdueOnlyChange = { overdueOnly = it },
+                        hasOverdue = open.any { it.overdueCount > 0 },
+                        order = order,
+                        onOrderChange = { order = it },
                     )
                 }
             }
@@ -309,6 +322,11 @@ private fun Filters(
     showClosed: Boolean,
     onShowClosedChange: (Boolean) -> Unit,
     closedCount: Int,
+    overdueOnly: Boolean,
+    onOverdueOnlyChange: (Boolean) -> Unit,
+    hasOverdue: Boolean,
+    order: PositionOrder,
+    onOrderChange: (PositionOrder) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         OutlinedTextField(
@@ -329,6 +347,14 @@ private fun Filters(
                     modifier = Modifier.testTag("closed"),
                 )
             }
+            if (hasOverdue || overdueOnly) {
+                FilterChip(
+                    selected = overdueOnly,
+                    onClick = { onOverdueOnlyChange(!overdueOnly) },
+                    label = { Text(stringResource(R.string.filter_overdue)) },
+                    modifier = Modifier.testTag("overdue-only"),
+                )
+            }
             if (categories.size > 1 || category != null) {
                 categories.forEach { option ->
                     FilterChip(
@@ -337,6 +363,21 @@ private fun Filters(
                         label = { Text(stringResource(option.labelRes)) },
                     )
                 }
+            }
+        }
+        Row(
+            Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(stringResource(R.string.sort_by), style = MaterialTheme.typography.labelLarge)
+            PositionOrder.entries.forEach { option ->
+                FilterChip(
+                    selected = order == option,
+                    onClick = { onOrderChange(option) },
+                    label = { Text(stringResource(option.labelRes)) },
+                    modifier = Modifier.testTag("order-${option.name}"),
+                )
             }
         }
     }

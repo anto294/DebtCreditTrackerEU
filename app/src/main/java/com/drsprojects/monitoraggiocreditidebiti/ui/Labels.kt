@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import com.drsprojects.monitoraggiocreditidebiti.R
 import com.drsprojects.monitoraggiocreditidebiti.data.Category
 import com.drsprojects.monitoraggiocreditidebiti.data.PrepaymentEffect
+import com.drsprojects.monitoraggiocreditidebiti.domain.PositionOrder
 import com.drsprojects.monitoraggiocreditidebiti.domain.TermUnit
 
 /** Translated labels of the enums: translation happens only in the UI layer. */
@@ -34,6 +35,13 @@ val TermUnit.labelRes: Int
     @StringRes get() = when (this) {
         TermUnit.MONTHS -> R.string.months
         TermUnit.YEARS -> R.string.years
+    }
+
+val PositionOrder.labelRes: Int
+    @StringRes get() = when (this) {
+        PositionOrder.NEXT_DUE -> R.string.sort_next_due
+        PositionOrder.BALANCE -> R.string.sort_balance
+        PositionOrder.NAME -> R.string.sort_name
     }
 
 val ThemeMode.labelRes: Int

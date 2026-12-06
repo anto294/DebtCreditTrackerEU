@@ -4,7 +4,9 @@ import com.drsprojects.monitoraggiocreditidebiti.data.Category
 import com.drsprojects.monitoraggiocreditidebiti.data.Payment
 import com.drsprojects.monitoraggiocreditidebiti.data.Position
 import com.drsprojects.monitoraggiocreditidebiti.data.PositionType
+import com.drsprojects.monitoraggiocreditidebiti.domain.Amortization
 import com.drsprojects.monitoraggiocreditidebiti.domain.Analytics
+import com.drsprojects.monitoraggiocreditidebiti.domain.PositionOrder
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.LocalDate
@@ -41,6 +43,19 @@ class AnalyticsTest {
         assertEquals(100.0, overview.toReceiveThisMonth, 1e-9)
         assertEquals(LocalDate.of(2025, 2, 10), overview.upcoming.first().installment.dueDate)
         assertEquals(10, overview.upcoming.size)
+    }
+
+    @Test
+    fun sortsByNextDueDateBalanceAndName() {
+        val today = LocalDate.of(2025, 3, 1)
+        // Starts earlier, so its next due date comes first; the credit has the smaller balance.
+        val early = debt.copy(startDate = LocalDate.of(2025, 2, 1), name = "Zeta")
+        val late = credit.copy(startDate = LocalDate.of(2025, 2, 25), name = "Alfa")
+        val summaries = listOf(early, late).associateWith { Amortization.summarize(it, emptyList(), today) }
+
+        assertEquals(listOf(early, late), Analytics.sort(listOf(late, early), summaries, PositionOrder.NEXT_DUE))
+        assertEquals(listOf(early, late), Analytics.sort(listOf(late, early), summaries, PositionOrder.BALANCE))
+        assertEquals(listOf(late, early), Analytics.sort(listOf(early, late), summaries, PositionOrder.NAME))
     }
 
     @Test

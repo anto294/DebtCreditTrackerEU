@@ -39,6 +39,9 @@ data class IncomeLoad(
         if (monthlyIncome > 0) installment / monthlyIncome * 100 else null
 }
 
+/** Sort orders of the positions list. */
+enum class PositionOrder { NEXT_DUE, BALANCE, NAME }
+
 object Analytics {
 
     /** Current monthly installments of the open, non-archived debts compared with the income. */
@@ -109,6 +112,19 @@ object Analytics {
             (category == null || it.category == category) &&
                 (query.isEmpty() || normalize(it.name).contains(query) || normalize(it.counterparty).contains(query))
         }
+    }
+
+    /** Orders positions for the list; closed ones (no next due date) come last by due date. */
+    fun sort(
+        positions: List<Position>,
+        summaries: Map<Position, PositionSummary>,
+        order: PositionOrder,
+    ): List<Position> = when (order) {
+        PositionOrder.NEXT_DUE -> positions.sortedWith(
+            compareBy(nullsLast()) { summaries[it]?.nextInstallment?.dueDate },
+        )
+        PositionOrder.BALANCE -> positions.sortedByDescending { summaries[it]?.balance ?: 0.0 }
+        PositionOrder.NAME -> positions.sortedBy { normalize(it.name) }
     }
 
     private fun normalize(text: String): String =
