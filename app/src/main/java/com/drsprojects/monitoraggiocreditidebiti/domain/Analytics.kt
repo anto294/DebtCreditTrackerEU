@@ -8,6 +8,7 @@ import com.drsprojects.monitoraggiocreditidebiti.data.PositionType
 import java.text.Normalizer
 import java.time.LocalDate
 import java.time.YearMonth
+import java.time.temporal.ChronoUnit
 
 /** An open installment together with its position. */
 data class DueItem(val position: Position, val installment: Installment)
@@ -38,6 +39,9 @@ data class IncomeLoad(
     fun percentOf(installment: Double): Double? =
         if (monthlyIncome > 0) installment / monthlyIncome * 100 else null
 }
+
+/** Installments falling in one month: what to pay and what to receive. */
+data class MonthFlow(val month: YearMonth, val toPay: Double, val toReceive: Double)
 
 /** Sort orders of the positions list. */
 enum class PositionOrder { NEXT_DUE, BALANCE, NAME }
@@ -91,6 +95,34 @@ object Analytics {
             toReceiveThisMonth = dueThisMonth(PositionType.CREDIT),
             upcoming = open.sortedBy { it.installment.dueDate }.take(upcomingCount),
         )
+    }
+
+    /**
+     * Open installments month by month, starting from the current one: arrears are counted in the current
+     * month, installments beyond [months] months are left out.
+     */
+    fun monthlyFlow(
+        positions: List<Position>,
+        payments: List<Payment>,
+        today: LocalDate,
+        months: Int = 12,
+    ): List<MonthFlow> {
+        val byPosition = payments.groupBy { it.positionId }
+        val first = YearMonth.from(today)
+        val pay = DoubleArray(months)
+        val receive = DoubleArray(months)
+        for (position in positions.filterNot { it.archived }) {
+            val own = byPosition[position.id].orEmpty()
+            for (installment in openInstallments(position, own)) {
+                // Months between the current one and the due month, never before the current one.
+                val index = ChronoUnit.MONTHS.between(first, YearMonth.from(installment.dueDate))
+                    .toInt().coerceAtLeast(0)
+                if (index >= months) break
+                val amount = remaining(installment, own)
+                if (position.type == PositionType.DEBT) pay[index] += amount else receive[index] += amount
+            }
+        }
+        return List(months) { MonthFlow(first.plusMonths(it.toLong()), pay[it], receive[it]) }
     }
 
     /** Installments without a full payment. */

@@ -293,6 +293,12 @@
     <string name="estimated_schedule">Piano stimato</string>
     <string name="csv">CSV</string>
     <string name="pdf">PDF</string>
+    <string name="chart_title_monthly">Prossimi 12 mesi</string>
+    <string name="chart_title_balance">Residuo nel tempo</string>
+    <string name="chart_to_pay">Da pagare</string>
+    <string name="chart_to_receive">Da incassare</string>
+    <string name="chart_monthly_description">Grafico delle rate dei prossimi %1$d mesi: in totale %2$s da pagare e %3$s da incassare.</string>
+    <string name="chart_balance_description">Grafico del residuo: parte da %1$s, pagate %3$d rate su %2$d, restano %4$s.</string>
     <string name="schedule_note">Importi in euro. Ammortamento alla francese; la rata include le spese per rata.</string>
     <string name="column_number">#</string>
     <string name="column_due">Scadenza</string>

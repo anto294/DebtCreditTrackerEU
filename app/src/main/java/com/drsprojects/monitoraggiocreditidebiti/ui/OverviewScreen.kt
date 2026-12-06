@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.drsprojects.monitoraggiocreditidebiti.R
@@ -59,6 +60,8 @@ fun OverviewScreen(
         Analytics.incomeLoad(positions, payments, incomes, today)
     }
 
+    val flow = remember(positions, payments, today) { Analytics.monthlyFlow(positions, payments, today) }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -83,6 +86,19 @@ fun OverviewScreen(
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Tile(stringResource(R.string.due_this_month), overview.toPayThisMonth, Modifier.weight(1f))
                     Tile(stringResource(R.string.collect_this_month), overview.toReceiveThisMonth, Modifier.weight(1f))
+                }
+            }
+            if (flow.any { it.toPay > 0 || it.toReceive > 0 }) {
+                item {
+                    Card(
+                        Modifier.fillMaxWidth().testTag("monthly-chart"),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                    ) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(stringResource(R.string.chart_title_monthly), style = MaterialTheme.typography.titleSmall)
+                            MonthlyFlowChart(flow)
+                        }
+                    }
                 }
             }
             item { Text(stringResource(R.string.upcoming_due_dates), style = MaterialTheme.typography.titleMedium) }

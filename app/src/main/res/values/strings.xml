@@ -282,6 +282,12 @@
     <string name="estimated_schedule">Estimated schedule</string>
     <string name="csv">CSV</string>
     <string name="pdf">PDF</string>
+    <string name="chart_title_monthly">Next 12 months</string>
+    <string name="chart_title_balance">Remaining balance over time</string>
+    <string name="chart_to_pay">To pay</string>
+    <string name="chart_to_receive">To receive</string>
+    <string name="chart_monthly_description">Chart of installments over the next %1$d months: %2$s to pay and %3$s to receive in total.</string>
+    <string name="chart_balance_description">Chart of the balance: starts at %1$s, %3$d of %2$d installments paid, %4$s remaining.</string>
     <string name="schedule_note">Amounts in euro. Annuity amortisation; installments include per-installment fees.</string>
     <string name="column_number">#</string>
     <string name="column_due">Due</string>

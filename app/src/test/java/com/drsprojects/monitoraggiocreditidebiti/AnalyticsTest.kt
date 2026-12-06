@@ -46,6 +46,19 @@ class AnalyticsTest {
     }
 
     @Test
+    fun monthlyFlowGroupsOpenInstallmentsByMonthAndCountsArrearsInTheCurrentOne() {
+        val flow = Analytics.monthlyFlow(listOf(debt, credit), emptyList(), LocalDate.of(2025, 3, 1), months = 3)
+
+        assertEquals(3, flow.size)
+        assertEquals(java.time.YearMonth.of(2025, 3), flow.first().month)
+        // February and March installments of the debt are both counted in March; the credit is 50 per month.
+        assertEquals(200.0, flow[0].toPay, 1e-9)
+        assertEquals(100.0, flow[1].toPay, 1e-9)
+        assertEquals(100.0, flow[0].toReceive, 1e-9)
+        assertEquals(50.0, flow[2].toReceive, 1e-9)
+    }
+
+    @Test
     fun sortsByNextDueDateBalanceAndName() {
         val today = LocalDate.of(2025, 3, 1)
         // Starts earlier, so its next due date comes first; the credit has the smaller balance.

@@ -150,6 +150,17 @@ fun DetailScreen(
                 }
                 item { ProgressPanel(position, summary) }
                 item { PositionData(position, summary, onShowSchedule = { showSchedule = true }) }
+                item {
+                    Card(
+                        Modifier.fillMaxWidth().testTag("balance-chart"),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                    ) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(stringResource(R.string.chart_title_balance), style = MaterialTheme.typography.titleSmall)
+                            BalanceChart(position.principal, schedule, summary.paidCount)
+                        }
+                    }
+                }
                 item { AttachmentsCard(position, vm) }
                 if (!position.archived) {
                     item { ScheduleChanges(position, summary, today, onSave = { vm.save(it) {} }) }
