@@ -5,23 +5,23 @@ import android.net.Uri
 import android.os.SystemClock
 import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.viewModelScope
-import com.drsprojects.monitoraggiocreditidebiti.R
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.drsprojects.monitoraggiocreditidebiti.R
 import com.drsprojects.monitoraggiocreditidebiti.container
 import com.drsprojects.monitoraggiocreditidebiti.data.Attachment
 import com.drsprojects.monitoraggiocreditidebiti.data.AttachmentFiles
 import com.drsprojects.monitoraggiocreditidebiti.data.Backup
-import com.drsprojects.monitoraggiocreditidebiti.data.CloudBackupPreferences
 import com.drsprojects.monitoraggiocreditidebiti.data.BackupCrypto
-import com.drsprojects.monitoraggiocreditidebiti.data.WrongPasswordException
+import com.drsprojects.monitoraggiocreditidebiti.data.CloudBackupPreferences
 import com.drsprojects.monitoraggiocreditidebiti.data.Income
 import com.drsprojects.monitoraggiocreditidebiti.data.LedgerRepository
 import com.drsprojects.monitoraggiocreditidebiti.data.Payment
 import com.drsprojects.monitoraggiocreditidebiti.data.Position
 import com.drsprojects.monitoraggiocreditidebiti.data.Subscription
+import com.drsprojects.monitoraggiocreditidebiti.data.WrongPasswordException
 import com.drsprojects.monitoraggiocreditidebiti.data.runCatchingCancellable
 import com.drsprojects.monitoraggiocreditidebiti.domain.Installment
 import com.drsprojects.monitoraggiocreditidebiti.notifications.ReminderPreferences
@@ -29,6 +29,7 @@ import com.drsprojects.monitoraggiocreditidebiti.notifications.ReminderSettings
 import com.drsprojects.monitoraggiocreditidebiti.notifications.ReminderWorker
 import com.drsprojects.monitoraggiocreditidebiti.security.AppLock
 import com.drsprojects.monitoraggiocreditidebiti.security.LockPreferences
+import com.drsprojects.monitoraggiocreditidebiti.widget.NextDueWidget
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -40,7 +41,6 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import com.drsprojects.monitoraggiocreditidebiti.widget.NextDueWidget
 import java.time.LocalDate
 
 /** Translated message to show, with an optional number. */
