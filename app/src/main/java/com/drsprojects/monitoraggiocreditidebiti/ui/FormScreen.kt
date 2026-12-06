@@ -1,6 +1,23 @@
 package com.drsprojects.monitoraggiocreditidebiti.ui
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -39,6 +56,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -68,7 +86,13 @@ fun FormScreen(
     }.collectAsState(initial = null)
 
     val positions by vm.positions.collectAsState()
-    val knownCounterparties = remember(positions) { Counterparties.known(positions.map { it.counterparty }) }
+    val context = LocalContext.current
+    val counterpartyPrefs = remember { CounterpartyPreferences(context) }
+    var hiddenNames by remember { mutableStateOf(counterpartyPrefs.hidden()) }
+    val knownCounterparties = remember(positions, hiddenNames) {
+        Counterparties.known(positions.map { it.counterparty })
+            .filter { Counterparties.key(it) !in hiddenNames }
+    }
 
     if (id != 0L && existing == null) {
         Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.loading)) }) }) { padding ->
@@ -80,9 +104,17 @@ fun FormScreen(
         FormContent(
             type = type,
             existing = existing,
-            onSave = { position -> vm.save(position, onDone) },
+            onSave = { position ->
+                // A name typed again becomes a suggestion again.
+                counterpartyPrefs.unhide(position.counterparty)
+                vm.save(position, onDone)
+            },
             onBack = onDone,
             knownCounterparties = knownCounterparties,
+            onForgetCounterparty = {
+                counterpartyPrefs.hide(it)
+                hiddenNames = counterpartyPrefs.hidden()
+            },
         )
     }
 }
@@ -95,6 +127,7 @@ internal fun FormContent(
     onSave: (Position) -> Unit,
     onBack: () -> Unit,
     knownCounterparties: List<String> = emptyList(),
+    onForgetCounterparty: (String) -> Unit = {},
 ) {
     val isDebt = type == PositionType.DEBT
     val initialTerm = existing?.let { Term.fromMonths(it.termMonths) }
@@ -180,6 +213,18 @@ internal fun FormContent(
     }
     val isValid = missingFields.isEmpty() && draft != null
 
+    val scrollState = rememberScrollState()
+    // Show once that the form scrolls: a short scroll down and back up.
+    LaunchedEffect(Unit) {
+        if (existing == null) {
+            delay(700)
+            if (scrollState.maxValue > 0 && scrollState.value == 0) {
+                scrollState.animateScrollTo(minOf(scrollState.maxValue, 160))
+                scrollState.animateScrollTo(0)
+            }
+        }
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -202,11 +247,11 @@ internal fun FormContent(
             )
         },
     ) { padding ->
+        Box(Modifier.padding(padding).fillMaxSize()) {
         Column(
             Modifier
-                .padding(padding)
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scrollState)
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
@@ -230,6 +275,7 @@ internal fun FormContent(
                     onValueChange = { counterparty = it },
                     label = stringResource(if (isDebt) R.string.counterparty_debt else R.string.counterparty_credit),
                     knownNames = knownCounterparties,
+                    onForget = onForgetCounterparty,
                 )
             }
 
@@ -382,10 +428,51 @@ internal fun FormContent(
                 Text(stringResource(R.string.save))
             }
         }
+        val scope = rememberCoroutineScope()
+        AnimatedVisibility(
+            visible = scrollState.canScrollForward,
+            enter = fadeIn(),
+            exit = fadeOut(),
+            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp),
+        ) {
+            ScrollHint(onClick = { scope.launch { scrollState.animateScrollTo(scrollState.maxValue) } })
+        }
+        }
     }
 
     if (showSchedule && draft != null) {
         ScheduleDialog(position = draft, onClose = { showSchedule = false })
+    }
+}
+
+/** Pill with a bouncing arrow telling the user that more fields are below. */
+@Composable
+private fun ScrollHint(onClick: () -> Unit) {
+    val bounce by rememberInfiniteTransition(label = "scroll-hint").animateFloat(
+        initialValue = 0f,
+        targetValue = 6f,
+        animationSpec = infiniteRepeatable(tween(600), RepeatMode.Reverse),
+        label = "bounce",
+    )
+    Surface(
+        onClick = onClick,
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        shadowElevation = 4.dp,
+        modifier = Modifier.testTag("scroll-hint"),
+    ) {
+        Row(
+            Modifier.padding(start = 16.dp, end = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(stringResource(R.string.scroll_for_more), style = MaterialTheme.typography.labelLarge)
+            Icon(
+                Icons.Default.ArrowDropDown,
+                contentDescription = null,
+                modifier = Modifier.size(32.dp).offset(y = bounce.dp),
+            )
+        }
     }
 }
 

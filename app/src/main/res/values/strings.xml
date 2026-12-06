@@ -62,6 +62,8 @@
     <string name="restore_position_text">It will go back to the active list.</string>
 
     <string name="counterparty_example">Type a name; it is saved for next time</string>
+    <string name="forget_name">Remove %1$s from suggestions</string>
+    <string name="scroll_for_more">Scroll for more</string>
     <string name="loading">Loading…</string>
     <string name="edit">Edit</string>
     <string name="new_debt">New debt</string>
