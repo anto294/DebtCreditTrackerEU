@@ -240,6 +240,11 @@
     <string name="mode">Modalità</string>
     <string name="system">Sistema</string>
     <string name="language">Lingua</string>
+    <string name="filter_overdue">Scadute</string>
+    <string name="sort_by">Ordina per</string>
+    <string name="sort_next_due">Prossima scadenza</string>
+    <string name="sort_balance">Residuo</string>
+    <string name="sort_name">Nome</string>
     <string name="light">Chiaro</string>
     <string name="dark">Scuro</string>
     <string name="color">Colore</string>
@@ -287,6 +292,7 @@
     <!-- Piano -->
     <string name="estimated_schedule">Piano stimato</string>
     <string name="csv">CSV</string>
+    <string name="pdf">PDF</string>
     <string name="schedule_note">Importi in euro. Ammortamento alla francese; la rata include le spese per rata.</string>
     <string name="column_number">#</string>
     <string name="column_due">Scadenza</string>

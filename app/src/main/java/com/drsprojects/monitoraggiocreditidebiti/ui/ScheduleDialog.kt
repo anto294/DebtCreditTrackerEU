@@ -65,6 +65,18 @@ fun ScheduleDialog(position: Position, onClose: () -> Unit) {
         }
     }
 
+    val exportPdf = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
+        if (uri != null) {
+            scope.launch(Dispatchers.IO) {
+                runCatching {
+                    context.contentResolver.openOutputStream(uri, "wt")?.use {
+                        SchedulePdf.write(context, position, schedule, aprc, it)
+                    }
+                }
+            }
+        }
+    }
+
     Dialog(
         onDismissRequest = onClose,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
@@ -76,6 +88,10 @@ fun ScheduleDialog(position: Position, onClose: () -> Unit) {
                 TopAppBar(
                     title = { Text(stringResource(R.string.estimated_schedule)) },
                     actions = {
+                        TextButton(
+                            onClick = { exportPdf.launch("amortization-schedule.pdf") },
+                            modifier = Modifier.testTag("export-pdf"),
+                        ) { Text(stringResource(R.string.pdf)) }
                         TextButton(onClick = { export.launch("amortization-schedule.csv") }) {
                             Text(stringResource(R.string.csv))
                         }

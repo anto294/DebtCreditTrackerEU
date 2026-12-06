@@ -231,6 +231,11 @@
     <string name="mode">Mode</string>
     <string name="system">System</string>
     <string name="language">Language</string>
+    <string name="filter_overdue">Overdue</string>
+    <string name="sort_by">Sort by</string>
+    <string name="sort_next_due">Next due date</string>
+    <string name="sort_balance">Balance</string>
+    <string name="sort_name">Name</string>
     <string name="light">Light</string>
     <string name="dark">Dark</string>
     <string name="color">Colour</string>
@@ -276,6 +281,7 @@
 
     <string name="estimated_schedule">Estimated schedule</string>
     <string name="csv">CSV</string>
+    <string name="pdf">PDF</string>
     <string name="schedule_note">Amounts in euro. Annuity amortisation; installments include per-installment fees.</string>
     <string name="column_number">#</string>
     <string name="column_due">Due</string>
