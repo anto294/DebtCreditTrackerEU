@@ -1,6 +1,7 @@
 package com.drsprojects.monitoraggiocreditidebiti.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -8,11 +9,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -46,24 +49,44 @@ import java.time.LocalDate
 fun ScheduleChanges(position: Position, summary: PositionSummary, today: LocalDate, onSave: (Position) -> Unit) {
     var changingRate by remember { mutableStateOf(false) }
     var repaying by remember { mutableStateOf(false) }
+    var menuOpen by remember { mutableStateOf(false) }
 
     Card(
         Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.schedule_changes), style = MaterialTheme.typography.titleSmall)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilledTonalButton(
-                    onClick = { changingRate = true },
-                    enabled = !summary.isClosed,
-                    modifier = Modifier.weight(1f).testTag("change-rate"),
-                ) { Text(stringResource(R.string.change_rate)) }
-                FilledTonalButton(
-                    onClick = { repaying = true },
-                    enabled = summary.balance > 0,
-                    modifier = Modifier.weight(1f).testTag("extra-repayment"),
-                ) { Text(stringResource(R.string.extra_payment)) }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(R.string.schedule_changes),
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.weight(1f),
+                )
+                Box {
+                    IconButton(onClick = { menuOpen = true }, modifier = Modifier.testTag("schedule-menu")) {
+                        Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.menu))
+                    }
+                    DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.change_rate)) },
+                            enabled = !summary.isClosed,
+                            onClick = {
+                                menuOpen = false
+                                changingRate = true
+                            },
+                            modifier = Modifier.testTag("change-rate"),
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.extra_payment)) },
+                            enabled = summary.balance > 0,
+                            onClick = {
+                                menuOpen = false
+                                repaying = true
+                            },
+                            modifier = Modifier.testTag("extra-repayment"),
+                        )
+                    }
+                }
             }
             position.rateChanges.forEach { change ->
                 ChangeEntry(
