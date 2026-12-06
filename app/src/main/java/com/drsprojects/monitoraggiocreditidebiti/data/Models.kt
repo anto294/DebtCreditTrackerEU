@@ -96,6 +96,14 @@ data class Payment(
     @ColumnInfo(defaultValue = "0") val voided: Boolean = false,
 )
 
+/** A regular monthly income of the user (salary, pension...), used to weigh installments. */
+@Entity(tableName = "incomes")
+data class Income(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val monthlyAmount: Double,
+)
+
 class Converters {
     @TypeConverter
     fun fromEpochDay(value: Long?): LocalDate? = value?.let { LocalDate.ofEpochDay(it) }

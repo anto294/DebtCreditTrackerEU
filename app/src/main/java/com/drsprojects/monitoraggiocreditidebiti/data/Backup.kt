@@ -10,9 +10,13 @@ object Backup {
 
     private const val VERSION = 1
 
-    data class Content(val positions: List<Position>, val payments: List<Payment>)
+    data class Content(
+        val positions: List<Position>,
+        val payments: List<Payment>,
+        val incomes: List<Income> = emptyList(),
+    )
 
-    fun export(positions: List<Position>, payments: List<Payment>): String {
+    fun export(positions: List<Position>, payments: List<Payment>, incomes: List<Income> = emptyList()): String {
         val converters = Converters()
         val root = JSONObject().put("version", VERSION)
         root.put(
@@ -52,6 +56,14 @@ object Backup {
                         .put("automatic", g.automatic)
                         .put("partial", g.partial)
                         .put("voided", g.voided)
+                },
+            ),
+        )
+        root.put(
+            "incomes",
+            JSONArray(
+                incomes.map {
+                    JSONObject().put("name", it.name).put("monthlyAmount", it.monthlyAmount)
                 },
             ),
         )
@@ -107,7 +119,12 @@ object Backup {
             )
         }
         require(payments.all { it.positionId in ids && it.installmentNumber >= 1 }) { "Invalid payments" }
-        Content(positions, payments)
+        // Backups made before incomes existed have no "incomes" key.
+        val incomes = root.optJSONArray("incomes")?.objects().orEmpty().map { o ->
+            Income(name = o.getString("name"), monthlyAmount = o.getDouble("monthlyAmount"))
+        }
+        require(incomes.all { it.monthlyAmount > 0 && it.monthlyAmount.isFinite() }) { "Invalid incomes" }
+        Content(positions, payments, incomes)
     } catch (e: IllegalArgumentException) {
         throw e
     } catch (e: Exception) {

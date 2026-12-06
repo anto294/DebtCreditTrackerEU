@@ -1,5 +1,6 @@
 package com.drsprojects.monitoraggiocreditidebiti
 
+import com.drsprojects.monitoraggiocreditidebiti.data.Income
 import com.drsprojects.monitoraggiocreditidebiti.data.LedgerDao
 import com.drsprojects.monitoraggiocreditidebiti.data.LedgerRepository
 import com.drsprojects.monitoraggiocreditidebiti.data.Payment
@@ -52,6 +53,23 @@ private class FakeDao : LedgerDao {
     override suspend fun deletePayment(positionId: Long, installmentNumber: Int) {
         payments.remove(positionId to installmentNumber)
     }
+
+    val incomes = mutableMapOf<Long, Income>()
+
+    override fun observeIncomes(): Flow<List<Income>> = flowOf(incomes.values.toList())
+    override suspend fun incomesOnce() = incomes.values.toList()
+
+    override suspend fun saveIncome(income: Income): Long {
+        val id = if (income.id == 0L) incomes.size + 1L else income.id
+        incomes[id] = income.copy(id = id)
+        return id
+    }
+
+    override suspend fun deleteIncome(income: Income) {
+        incomes.remove(income.id)
+    }
+
+    override suspend fun clearIncomes() = incomes.clear()
 }
 
 class RepositoryTest {

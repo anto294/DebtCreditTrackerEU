@@ -1,6 +1,7 @@
 package com.drsprojects.monitoraggiocreditidebiti.domain
 
 import com.drsprojects.monitoraggiocreditidebiti.data.Category
+import com.drsprojects.monitoraggiocreditidebiti.data.Income
 import com.drsprojects.monitoraggiocreditidebiti.data.Payment
 import com.drsprojects.monitoraggiocreditidebiti.data.Position
 import com.drsprojects.monitoraggiocreditidebiti.data.PositionType
@@ -23,7 +24,43 @@ data class Overview(
     val netBalance: Double get() = outstandingCredits - outstandingDebts
 }
 
+/** Weight of the monthly installments on the user's monthly income. */
+data class IncomeLoad(
+    val monthlyIncome: Double,
+    val monthlyInstallments: Double,
+    /** Open debts with their monthly installment, largest first. */
+    val debts: List<Pair<Position, Double>>,
+) {
+    /** Percentage of income absorbed by installments; null without income. */
+    val percent: Double? get() = if (monthlyIncome > 0) monthlyInstallments / monthlyIncome * 100 else null
+
+    /** Percentage of income absorbed by a single installment; null without income. */
+    fun percentOf(installment: Double): Double? =
+        if (monthlyIncome > 0) installment / monthlyIncome * 100 else null
+}
+
 object Analytics {
+
+    /** Current monthly installments of the open, non-archived debts compared with the income. */
+    fun incomeLoad(
+        positions: List<Position>,
+        payments: List<Payment>,
+        incomes: List<Income>,
+        today: LocalDate,
+    ): IncomeLoad {
+        val byPosition = payments.groupBy { it.positionId }
+        val debts = positions
+            .filter { it.type == PositionType.DEBT && !it.archived }
+            .map { it to Amortization.summarize(it, byPosition[it.id].orEmpty(), today) }
+            .filter { !it.second.isClosed }
+            .map { it.first to it.second.currentInstallment }
+            .sortedByDescending { it.second }
+        return IncomeLoad(
+            monthlyIncome = incomes.sumOf { it.monthlyAmount },
+            monthlyInstallments = debts.sumOf { it.second },
+            debts = debts,
+        )
+    }
 
     fun overview(
         positions: List<Position>,

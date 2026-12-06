@@ -1,6 +1,7 @@
 package com.drsprojects.monitoraggiocreditidebiti.data
 
 import android.content.Context
+import androidx.room.AutoMigration
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Delete
@@ -53,13 +54,30 @@ interface LedgerDao {
     @Query("DELETE FROM positions")
     suspend fun clearPositions()
 
+    @Query("SELECT * FROM incomes ORDER BY id")
+    fun observeIncomes(): Flow<List<Income>>
+
+    @Query("SELECT * FROM incomes ORDER BY id")
+    suspend fun incomesOnce(): List<Income>
+
+    @Upsert
+    suspend fun saveIncome(income: Income): Long
+
+    @Delete
+    suspend fun deleteIncome(income: Income)
+
+    @Query("DELETE FROM incomes")
+    suspend fun clearIncomes()
+
     /** Replace all data in a single transaction (restore backup). */
     @Transaction
-    suspend fun replaceData(positions: List<Position>, payments: List<Payment>) {
+    suspend fun replaceData(positions: List<Position>, payments: List<Payment>, incomes: List<Income>) {
         clearAllPayments()
         clearPositions()
+        clearIncomes()
         positions.forEach { save(it) }
         payments.forEach { recordPayment(it) }
+        incomes.forEach { saveIncome(it) }
     }
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -70,9 +88,10 @@ interface LedgerDao {
 }
 
 @Database(
-    entities = [Position::class, Payment::class],
-    version = 1,
+    entities = [Position::class, Payment::class, Income::class],
+    version = 2,
     exportSchema = true,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
 )
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
