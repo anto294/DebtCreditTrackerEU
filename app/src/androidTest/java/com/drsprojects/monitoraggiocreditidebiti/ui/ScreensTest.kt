@@ -79,11 +79,15 @@ class ScreensTest {
         }
         rule.onNodeWithText("New car").assertDoesNotExist()
         rule.onNodeWithTag("restore-1").performClick()
+        assertEquals(0L, ripristinata) // requires confirmation
+        rule.onNodeWithTag("confirm-restore").performClick()
         assertEquals(1L, ripristinata)
 
         rule.onNodeWithTag("delete-1").performClick()
         assertEquals(0L, eliminata) // requires confirmation
-        rule.onNodeWithTag("confirm-delete").performClick()
+        rule.onNodeWithTag("confirm-delete").assertIsNotEnabled() // 5 second wait
+        rule.mainClock.advanceTimeBy(DELETE_DELAY_SECONDS * 1_000L)
+        rule.onNodeWithTag("confirm-delete").assertIsEnabled().performClick()
         assertEquals(1L, eliminata)
     }
 

@@ -51,6 +51,7 @@ fun ArchiveScreen(
     onBack: () -> Unit,
 ) {
     var toDelete by remember { mutableStateOf<Position?>(null) }
+    var toRestore by remember { mutableStateOf<Position?>(null) }
     val archived = positions.filter { it.archived }
     val paymentsByPosition = payments.groupBy { it.positionId }
 
@@ -105,7 +106,7 @@ fun ArchiveScreen(
                                 Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
                             }
                             FilledTonalButton(
-                                onClick = { onRestore(position) },
+                                onClick = { toRestore = position },
                                 modifier = Modifier.testTag("restore-${position.id}"),
                             ) {
                                 Text(stringResource(R.string.restore))
@@ -115,6 +116,17 @@ fun ArchiveScreen(
                 }
             }
         }
+    }
+
+    toRestore?.let { position ->
+        RestoreConfirmation(
+            name = position.name,
+            onConfirm = {
+                toRestore = null
+                onRestore(position)
+            },
+            onDismiss = { toRestore = null },
+        )
     }
 
     toDelete?.let { position ->

@@ -76,6 +76,8 @@ fun DetailScreen(
 ) {
     val observed by remember(id) { vm.observePosition(id) }.collectAsState(initial = null)
     var confirmDelete by remember { mutableStateOf(false) }
+    var confirmArchive by remember { mutableStateOf(false) }
+    var confirmRestore by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<Installment?>(null) }
     var showPaid by rememberSaveable { mutableStateOf(false) }
     var showSchedule by rememberSaveable { mutableStateOf(false) }
@@ -97,7 +99,7 @@ fun DetailScreen(
                         IconButton(onClick = { onEdit(position) }) {
                             Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.edit))
                         }
-                        IconButton(onClick = { vm.archive(position, onBack) }, modifier = Modifier.testTag("archive")) {
+                        IconButton(onClick = { confirmArchive = true }, modifier = Modifier.testTag("archive")) {
                             Icon(
                                 painterResource(R.drawable.ic_archive),
                                 contentDescription = stringResource(R.string.archive_action),
@@ -105,7 +107,7 @@ fun DetailScreen(
                         }
                     } else if (position != null) {
                         // Deletion is only possible from the archive.
-                        IconButton(onClick = { vm.restore(position) }, modifier = Modifier.testTag("restore")) {
+                        IconButton(onClick = { confirmRestore = true }, modifier = Modifier.testTag("restore")) {
                             Icon(
                                 painterResource(R.drawable.ic_restore),
                                 contentDescription = stringResource(R.string.restore_to_active),
@@ -219,6 +221,28 @@ fun DetailScreen(
 
     if (showSchedule && position != null) {
         ScheduleDialog(position = position, onClose = { showSchedule = false })
+    }
+
+    if (confirmArchive && position != null) {
+        ArchiveConfirmation(
+            name = position.name,
+            onConfirm = {
+                confirmArchive = false
+                vm.archive(position, onBack)
+            },
+            onDismiss = { confirmArchive = false },
+        )
+    }
+
+    if (confirmRestore && position != null) {
+        RestoreConfirmation(
+            name = position.name,
+            onConfirm = {
+                confirmRestore = false
+                vm.restore(position)
+            },
+            onDismiss = { confirmRestore = false },
+        )
     }
 
     if (confirmDelete && position != null) {
