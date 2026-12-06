@@ -1,0 +1,58 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the versions follow
+[Semantic Versioning](https://semver.org/). The section of a version is used as the text of its
+GitHub release, so every release needs an entry here before its tag is pushed.
+
+## [1.1.1] - 2026-12-06
+
+### Fixed
+- Choosing a category on a phone: after the category sheet was dragged to its larger size, taps on
+  the options did nothing. The picker is now a dialog with a scrolling list, for both debts and
+  credits.
+
+## [1.1.0] - 2026-12-06
+
+### Added
+- Recurring subscriptions with renewal date, monthly and yearly cost, reminders and backup support.
+- The month in which the last open position ends, shown under the outstanding amount.
+- A currency-neutral launcher icon with a dedicated themed (monochrome) layer.
+- An About dialog with version and links, opened from the top bar menu.
+- Choice of currency; numbers and CSV files follow the language.
+- Category icons from Lucide.
+- A separate notification channel for summaries, reminders at 9:00 and accessible switches.
+
+### Changed
+- Cloud backup is off by default and asks for a confirmation that says what is copied.
+- Faster screens: schedules and summaries are remembered, and nothing recomputes while the app is in
+  the background.
+- Smaller release build with resource shrinking and a baseline profile.
+
+### Fixed
+- The debt-free month is never in the past while installments are overdue.
+- An unknown stored currency code no longer crashes the settings screen.
+- The launcher icon ring stays inside the safe zone.
+- Dialogs survive rotation, text on the colored panels is readable, deleting a subscription asks for
+  confirmation and new rates only apply to installments still to come.
+- Each change to the ledger is written in one transaction and never overwrites payments already
+  recorded by the user; imported numbers and file size are validated.
+
+### Security
+- The app lock fails closed on temporary errors, offers no mark-as-paid action while locked and
+  hides the screen from the first frame.
+- Backups use 600,000 PBKDF2 iterations and an authenticated header; older files stay readable.
+
+## [1.0.1] - 2026-12-06
+
+### Changed
+- The release is signed with a key supplied by the build environment, so updates install over each
+  other.
+
+## [1.0.0] - 2026-12-06
+
+First public release.
+
+[1.1.1]: https://github.com/anto294/DebtCreditTrackerEU/compare/v1.1.0...v1.1.1
+[1.1.0]: https://github.com/anto294/DebtCreditTrackerEU/compare/v1.0.1...v1.1.0
+[1.0.1]: https://github.com/anto294/DebtCreditTrackerEU/compare/v1.0.0...v1.0.1
