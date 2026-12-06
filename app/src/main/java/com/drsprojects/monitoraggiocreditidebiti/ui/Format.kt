@@ -77,6 +77,10 @@ object Format {
 
     fun shortDate(date: LocalDate): String = date.format(shortDateFormat)
 
+    /** Month and year in the language of the app, e.g. "March 2031" or "marzo 2031". */
+    fun monthYear(date: LocalDate): String =
+        date.format(DateTimeFormatter.ofPattern("LLLL yyyy", Locale.getDefault()))
+
     fun parseDate(text: String): LocalDate? =
         runCatching { LocalDate.parse(text.trim(), inputDateFormat) }.getOrNull()
 

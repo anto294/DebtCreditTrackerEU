@@ -60,6 +60,12 @@ class ScreensTest {
     }
 
     @Test
+    fun summaryShowsWhenTheDebtsAreOver() {
+        showList()
+        rule.onNodeWithTag("free-on").assertExists()
+    }
+
+    @Test
     fun searchFiltersPositions() {
         showList()
         rule.onNodeWithTag("search").performTextInput("car")

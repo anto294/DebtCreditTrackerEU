@@ -34,6 +34,8 @@ data class PositionSummary(
     val totalInterest: Double,
     val nextInstallment: Installment?,
     val overdueCount: Int,
+    /** Due date of the last installment: the day this position is over. */
+    val endDate: LocalDate? = null,
 ) {
     /** No installments left to settle. */
     val isClosed: Boolean get() = nextInstallment == null
@@ -257,6 +259,7 @@ object Amortization {
             totalInterest = installments.sumOf { it.interestPart },
             nextInstallment = open.firstOrNull(),
             overdueCount = open.count { it.dueDate.isBefore(today) },
+            endDate = installments.lastOrNull()?.dueDate,
         )
     }
 }

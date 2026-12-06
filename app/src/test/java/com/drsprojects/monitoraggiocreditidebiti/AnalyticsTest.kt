@@ -46,6 +46,29 @@ class AnalyticsTest {
     }
 
     @Test
+    fun freeOnIsTheLastInstallmentOfTheLastOpenPosition() {
+        val longer = debt.copy(id = 3, termMonths = 24)
+        val today = LocalDate.of(2025, 3, 1)
+        val summaries = listOf(debt, longer).map { Amortization.summarize(it, emptyList(), today) }
+
+        assertEquals(LocalDate.of(2026, 1, 10), summaries[0].endDate)
+        assertEquals(LocalDate.of(2027, 1, 10), Analytics.freeOn(summaries))
+    }
+
+    @Test
+    fun freeOnIgnoresClosedPositionsAndIsNullWhenNothingIsOpen() {
+        val paid = (1..12).map {
+            Payment(positionId = 1, installmentNumber = it, paidOn = LocalDate.of(2025, 1, 1), amount = 100.0)
+        }
+        val closed = Amortization.summarize(debt, paid, LocalDate.of(2026, 2, 1))
+        val open = Amortization.summarize(credit, emptyList(), LocalDate.of(2026, 2, 1))
+
+        assertEquals(null, Analytics.freeOn(listOf(closed)))
+        assertEquals(open.endDate, Analytics.freeOn(listOf(closed, open)))
+        assertEquals(null, Analytics.freeOn(emptyList()))
+    }
+
+    @Test
     fun monthlyFlowGroupsOpenInstallmentsByMonthAndCountsArrearsInTheCurrentOne() {
         val flow = Analytics.monthlyFlow(listOf(debt, credit), emptyList(), LocalDate.of(2025, 3, 1), months = 3)
 

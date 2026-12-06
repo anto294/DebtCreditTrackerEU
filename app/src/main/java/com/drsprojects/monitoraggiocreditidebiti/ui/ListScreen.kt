@@ -98,6 +98,7 @@ fun ListScreen(
         ofType.associateWith { Amortization.summarize(it, paymentsByPosition[it.id].orEmpty(), today) }
     }
     val open = remember(summaries) { summaries.values.filter { !it.isClosed } }
+    val freeOn = remember(open) { Analytics.freeOn(open) }
     val visible = remember(ofType, summaries, query, category, showClosed, overdueOnly, order) {
         Analytics.sort(
             Analytics.filter(ofType, query, category)
@@ -134,6 +135,7 @@ fun ListScreen(
                     monthly = open.sumOf { it.currentInstallment },
                     overdue = open.sumOf { it.overdueCount },
                     openCount = open.size,
+                    freeOn = freeOn,
                 )
             }
             if (ofType.isNotEmpty()) {
@@ -234,7 +236,14 @@ private fun TypeSelector(type: PositionType, onTypeChange: (PositionType) -> Uni
 }
 
 @Composable
-private fun SummaryPanel(type: PositionType, balance: Double, monthly: Double, overdue: Int, openCount: Int) {
+private fun SummaryPanel(
+    type: PositionType,
+    balance: Double,
+    monthly: Double,
+    overdue: Int,
+    openCount: Int,
+    freeOn: LocalDate?,
+) {
     val colors = MaterialTheme.colorScheme
     Box(
         Modifier
@@ -251,6 +260,19 @@ private fun SummaryPanel(type: PositionType, balance: Double, monthly: Double, o
                 color = colors.onPrimary.copy(alpha = 0.85f),
             )
             Text(Format.money(balance), style = MaterialTheme.typography.displaySmall, color = colors.onPrimary)
+            if (freeOn != null) {
+                // The goal of the whole ledger: the day it is over, right under the amount that is left.
+                val whenText = Format.monthYear(freeOn)
+                Text(
+                    stringResource(
+                        if (type == PositionType.DEBT) R.string.debt_free_on else R.string.all_received_on,
+                        whenText,
+                    ),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = colors.onPrimary,
+                    modifier = Modifier.testTag("free-on"),
+                )
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Pill(Icons.Default.DateRange, stringResource(R.string.per_month, Format.money(monthly)))
                 Pill(

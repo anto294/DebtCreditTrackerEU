@@ -69,6 +69,10 @@ object Analytics {
         )
     }
 
+    /** The day the last open position is over (the date of its last installment), or null if none is open. */
+    fun freeOn(summaries: Collection<PositionSummary>): LocalDate? =
+        summaries.filterNot { it.isClosed }.mapNotNull { it.endDate }.maxOrNull()
+
     fun overview(
         positions: List<Position>,
         payments: List<Payment>,
