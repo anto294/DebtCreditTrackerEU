@@ -21,7 +21,6 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -57,12 +56,7 @@ fun CategoryPicker(category: Category, onPick: (Category) -> Unit) {
     }
 
     if (open) {
-        // Opened fully from the start: dragging a half-open sheet up competes with the list's own
-        // scrolling and made taps on the options get lost on real devices.
-        ModalBottomSheet(
-            onDismissRequest = { open = false },
-            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        ) {
+        ModalBottomSheet(onDismissRequest = { open = false }) {
             Text(
                 stringResource(R.string.choose_category),
                 style = MaterialTheme.typography.titleMedium,
