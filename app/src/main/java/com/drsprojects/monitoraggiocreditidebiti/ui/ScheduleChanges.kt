@@ -33,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -42,6 +43,7 @@ import com.drsprojects.monitoraggiocreditidebiti.data.Prepayment
 import com.drsprojects.monitoraggiocreditidebiti.data.PrepaymentEffect
 import com.drsprojects.monitoraggiocreditidebiti.data.RateChange
 import com.drsprojects.monitoraggiocreditidebiti.domain.PositionSummary
+import com.drsprojects.monitoraggiocreditidebiti.domain.Simulation
 import java.time.LocalDate
 
 /** Rate changes and extra repayments of a position. */
@@ -207,6 +209,11 @@ private fun PrepaymentDialog(
     var effect by remember { mutableStateOf(PrepaymentEffect.REDUCE_TERM) }
     val amount = Format.parseAmount(amountText)?.takeIf { it > 0 && it <= balance + 0.001 }
     val dateValid = !date.isBefore(position.startDate) && !date.isAfter(today)
+    val outcome = if (amount != null && dateValid) {
+        remember(position, amount, date, effect) { Simulation.prepayment(position, Prepayment(date, amount, effect)) }
+    } else {
+        null
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -248,6 +255,34 @@ private fun PrepaymentDialog(
                             label = { Text(stringResource(option.labelRes)) },
                         )
                     }
+                }
+                if (outcome != null) {
+                    Text(
+                        buildString {
+                            append(stringResource(R.string.simulation_interest_saved, Format.money(outcome.interestSaved)))
+                            if (outcome.installmentsSaved > 0) {
+                                append('\n')
+                                append(
+                                    pluralStringResource(
+                                        R.plurals.simulation_installments_saved,
+                                        outcome.installmentsSaved,
+                                        outcome.installmentsSaved,
+                                    ),
+                                )
+                            }
+                            outcome.newInstallment?.takeIf { effect == PrepaymentEffect.REDUCE_PAYMENT }?.let {
+                                append('\n')
+                                append(stringResource(R.string.simulation_new_installment, Format.money(it)))
+                            }
+                            outcome.newEndDate?.let {
+                                append('\n')
+                                append(stringResource(R.string.simulation_new_end, Format.date(it)))
+                            }
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.testTag("simulation"),
+                    )
                 }
                 Text(stringResource(R.string.prepayment_penalties), style = MaterialTheme.typography.bodySmall)
             }
