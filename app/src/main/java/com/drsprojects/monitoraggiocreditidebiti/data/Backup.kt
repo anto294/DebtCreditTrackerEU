@@ -9,14 +9,21 @@ import java.time.LocalDate
 object Backup {
 
     private const val VERSION = 1
+    const val MAX_PERIOD_COUNT = 999
 
     data class Content(
         val positions: List<Position>,
         val payments: List<Payment>,
         val incomes: List<Income> = emptyList(),
+        val subscriptions: List<Subscription> = emptyList(),
     )
 
-    fun export(positions: List<Position>, payments: List<Payment>, incomes: List<Income> = emptyList()): String {
+    fun export(
+        positions: List<Position>,
+        payments: List<Payment>,
+        incomes: List<Income> = emptyList(),
+        subscriptions: List<Subscription> = emptyList(),
+    ): String {
         val converters = Converters()
         val root = JSONObject().put("version", VERSION)
         root.put(
@@ -64,6 +71,20 @@ object Backup {
             JSONArray(
                 incomes.map {
                     JSONObject().put("name", it.name).put("monthlyAmount", it.monthlyAmount)
+                },
+            ),
+        )
+        root.put(
+            "subscriptions",
+            JSONArray(
+                subscriptions.map {
+                    JSONObject()
+                        .put("name", it.name)
+                        .put("amount", it.amount)
+                        .put("periodCount", it.periodCount)
+                        .put("periodUnit", it.periodUnit.name)
+                        .put("renewalDate", it.renewalDate.toString())
+                        .put("notes", it.notes)
                 },
             ),
         )
@@ -124,7 +145,21 @@ object Backup {
             Income(name = o.getString("name"), monthlyAmount = o.getDouble("monthlyAmount"))
         }
         require(incomes.all { it.monthlyAmount > 0 && it.monthlyAmount.isFinite() }) { "Invalid incomes" }
-        Content(positions, payments, incomes)
+        // Backups made before subscriptions existed have no "subscriptions" key.
+        val subscriptions = root.optJSONArray("subscriptions")?.objects().orEmpty().map { o ->
+            Subscription(
+                name = o.getString("name"),
+                amount = o.getDouble("amount"),
+                periodCount = o.getInt("periodCount"),
+                periodUnit = BillingUnit.valueOf(o.getString("periodUnit")),
+                renewalDate = LocalDate.parse(o.getString("renewalDate")),
+                notes = o.optString("notes"),
+            )
+        }
+        require(subscriptions.all { it.amount >= 0 && it.amount.isFinite() && it.periodCount in 1..MAX_PERIOD_COUNT }) {
+            "Invalid subscriptions"
+        }
+        Content(positions, payments, incomes, subscriptions)
     } catch (e: IllegalArgumentException) {
         throw e
     } catch (e: Exception) {

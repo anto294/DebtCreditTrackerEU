@@ -49,6 +49,18 @@ fun AppNavigation(vm: LedgerViewModel) {
                 onSettings = { open("settings") },
                 onOverview = { open("overview") },
                 onArchive = { open("archive") },
+                onSubscriptions = { open("subscriptions") },
+            )
+        }
+
+        composable("subscriptions") { entry ->
+            val subscriptions by vm.subscriptions.collectAsState()
+            SubscriptionsScreen(
+                subscriptions = subscriptions,
+                today = today,
+                onSave = vm::saveSubscription,
+                onDelete = vm::deleteSubscription,
+                onBack = { close(entry) },
             )
         }
 

@@ -313,4 +313,47 @@
     <string name="overdue_on">Installment %1$d was due on %2$s.</string>
     <string name="mark_paid">Mark as paid</string>
     <string name="mark_received">Mark as received</string>
+
+    <!-- Subscriptions -->
+    <string name="subscriptions">Subscriptions</string>
+    <string name="subscriptions_empty">No subscriptions yet. Tap + to add streaming, gym, insurance…</string>
+    <string name="subscription_new">New subscription</string>
+    <string name="subscription_edit">Edit subscription</string>
+    <string name="subscription_name">Name (e.g. Netflix)</string>
+    <string name="subscription_amount">Amount per renewal (€)</string>
+    <string name="subscription_every">Repeats every</string>
+    <string name="subscription_renewal_date">Renewal date</string>
+    <string name="subscription_renewal_help">Any date it renews on, past or future: the next ones follow from it.</string>
+    <string name="subscription_total_title">Cost of subscriptions</string>
+    <string name="subscription_total_month">%s per month</string>
+    <string name="subscription_total_year">%s per year</string>
+    <string name="subscription_renews">Renews %1$s · %2$s</string>
+    <string name="subscription_today">today</string>
+    <string name="subscription_equivalent">≈ %s per month</string>
+    <string name="period_unit_week">Weeks</string>
+    <string name="period_unit_month">Months</string>
+    <string name="period_unit_year">Years</string>
+    <string name="preset_weekly">Weekly</string>
+    <string name="preset_monthly">Monthly</string>
+    <string name="preset_quarterly">Every 3 months</string>
+    <string name="preset_half_yearly">Every 6 months</string>
+    <string name="preset_yearly">Yearly</string>
+    <string name="subscription_reminder_title">Subscription renewal</string>
+    <string name="subscription_reminder_text">%1$s: %2$s, %3$s</string>
+    <plurals name="subscription_in_days">
+        <item quantity="one">in %d day</item>
+        <item quantity="other">in %d days</item>
+    </plurals>
+    <plurals name="period_every_weeks">
+        <item quantity="one">Every week</item>
+        <item quantity="other">Every %d weeks</item>
+    </plurals>
+    <plurals name="period_every_months">
+        <item quantity="one">Every month</item>
+        <item quantity="other">Every %d months</item>
+    </plurals>
+    <plurals name="period_every_years">
+        <item quantity="one">Every year</item>
+        <item quantity="other">Every %d years</item>
+    </plurals>
 </resources>

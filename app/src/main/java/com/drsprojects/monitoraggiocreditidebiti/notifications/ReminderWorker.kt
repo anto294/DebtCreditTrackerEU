@@ -18,6 +18,8 @@ import com.drsprojects.monitoraggiocreditidebiti.ui.Format
 import com.drsprojects.monitoraggiocreditidebiti.ui.LoadPreferences
 import com.drsprojects.monitoraggiocreditidebiti.data.LedgerRepository
 import com.drsprojects.monitoraggiocreditidebiti.domain.Reminders
+import com.drsprojects.monitoraggiocreditidebiti.domain.SubscriptionReminder
+import com.drsprojects.monitoraggiocreditidebiti.domain.Subscriptions
 import java.time.LocalDate
 import java.util.concurrent.TimeUnit
 
@@ -35,10 +37,28 @@ open class ReminderWorker(context: Context, parameters: WorkerParameters) : Coro
         val reminders = Reminders.due(dao.positionsOnce(), dao.paymentsOnce(), today, settings.leadDays)
         val shown = preferences.shownKeys()
         reminders.filterNot { it.key in shown }.forEach { Notifier.show(applicationContext, it) }
+        val renewals = Subscriptions.reminders(dao.subscriptionsOnce(), today, settings.leadDays)
+        renewals.filterNot { it.key in shown }.forEach { showRenewal(it) }
         // Only current keys are kept, so the list does not grow forever.
-        preferences.markShown(reminders.map { it.key }.toSet())
+        preferences.markShown(reminders.map { it.key }.toSet() + renewals.map { it.key })
         showMonthlyNotices(preferences, dao.positionsOnce(), dao.paymentsOnce(), dao.incomesOnce(), today)
         return Result.success()
+    }
+
+    private fun showRenewal(renewal: SubscriptionReminder) {
+        val context = applicationContext
+        val whenText = if (renewal.daysLeft == 0) {
+            context.getString(R.string.subscription_today)
+        } else {
+            context.resources.getQuantityString(R.plurals.subscription_in_days, renewal.daysLeft, renewal.daysLeft)
+        }
+        val text = context.getString(
+            R.string.subscription_reminder_text,
+            renewal.subscription.name,
+            Format.money(renewal.subscription.amount),
+            whenText,
+        )
+        Notifier.showSummary(context, renewal.key.hashCode(), context.getString(R.string.subscription_reminder_title), text)
     }
 
     /** Once a month: the summary of what is due and, if needed, the warning about heavy installments. */

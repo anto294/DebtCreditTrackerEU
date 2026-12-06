@@ -7,6 +7,7 @@ import com.drsprojects.monitoraggiocreditidebiti.data.LedgerRepository
 import com.drsprojects.monitoraggiocreditidebiti.data.Payment
 import com.drsprojects.monitoraggiocreditidebiti.data.Position
 import com.drsprojects.monitoraggiocreditidebiti.data.PositionType
+import com.drsprojects.monitoraggiocreditidebiti.data.Subscription
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
@@ -71,6 +72,23 @@ private class FakeDao : LedgerDao {
     }
 
     override suspend fun clearIncomes() = incomes.clear()
+
+    val subscriptions = mutableMapOf<Long, Subscription>()
+
+    override fun observeSubscriptions(): Flow<List<Subscription>> = flowOf(subscriptions.values.toList())
+    override suspend fun subscriptionsOnce() = subscriptions.values.toList()
+
+    override suspend fun saveSubscription(subscription: Subscription): Long {
+        val id = if (subscription.id == 0L) subscriptions.size + 1L else subscription.id
+        subscriptions[id] = subscription.copy(id = id)
+        return id
+    }
+
+    override suspend fun deleteSubscription(subscription: Subscription) {
+        subscriptions.remove(subscription.id)
+    }
+
+    override suspend fun clearSubscriptions() = subscriptions.clear()
 
     val attachments = mutableMapOf<Long, Attachment>()
 

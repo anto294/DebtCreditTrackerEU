@@ -59,6 +59,8 @@ android {
     buildFeatures {
         compose = true
     }
+    // Exported Room schemas feed the migration test.
+    sourceSets.getByName("androidTest").assets.directories.add("$projectDir/schemas")
 }
 
 ksp {
@@ -96,6 +98,7 @@ dependencies {
     // On the JVM, Android's org.json is only a stub.
     testImplementation(libs.json)
     androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.androidx.room.testing)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.kotlinx.serialization.json)
     androidTestImplementation(platform(libs.androidx.compose.bom))

@@ -54,6 +54,7 @@ class ScreensTest {
                 onSettings = onSettings,
                 onOverview = {},
                 onArchive = {},
+                onSubscriptions = {},
             )
         }
     }

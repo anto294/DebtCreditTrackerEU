@@ -325,4 +325,47 @@
     <string name="overdue_on">La rata %1$d è scaduta il %2$s.</string>
     <string name="mark_paid">Segna pagata</string>
     <string name="mark_received">Segna incassata</string>
+
+    <!-- Abbonamenti -->
+    <string name="subscriptions">Abbonamenti</string>
+    <string name="subscriptions_empty">Nessun abbonamento. Tocca + per aggiungere streaming, palestra, assicurazione…</string>
+    <string name="subscription_new">Nuovo abbonamento</string>
+    <string name="subscription_edit">Modifica abbonamento</string>
+    <string name="subscription_name">Nome (es. Netflix)</string>
+    <string name="subscription_amount">Importo per rinnovo (€)</string>
+    <string name="subscription_every">Si ripete ogni</string>
+    <string name="subscription_renewal_date">Data di rinnovo</string>
+    <string name="subscription_renewal_help">Una data qualsiasi in cui si rinnova, passata o futura: le successive si calcolano da lì.</string>
+    <string name="subscription_total_title">Costo degli abbonamenti</string>
+    <string name="subscription_total_month">%s al mese</string>
+    <string name="subscription_total_year">%s all\'anno</string>
+    <string name="subscription_renews">Si rinnova il %1$s · %2$s</string>
+    <string name="subscription_today">oggi</string>
+    <string name="subscription_equivalent">≈ %s al mese</string>
+    <string name="period_unit_week">Settimane</string>
+    <string name="period_unit_month">Mesi</string>
+    <string name="period_unit_year">Anni</string>
+    <string name="preset_weekly">Settimanale</string>
+    <string name="preset_monthly">Mensile</string>
+    <string name="preset_quarterly">Ogni 3 mesi</string>
+    <string name="preset_half_yearly">Ogni 6 mesi</string>
+    <string name="preset_yearly">Annuale</string>
+    <string name="subscription_reminder_title">Rinnovo abbonamento</string>
+    <string name="subscription_reminder_text">%1$s: %2$s, %3$s</string>
+    <plurals name="subscription_in_days">
+        <item quantity="one">tra %d giorno</item>
+        <item quantity="other">tra %d giorni</item>
+    </plurals>
+    <plurals name="period_every_weeks">
+        <item quantity="one">Ogni settimana</item>
+        <item quantity="other">Ogni %d settimane</item>
+    </plurals>
+    <plurals name="period_every_months">
+        <item quantity="one">Ogni mese</item>
+        <item quantity="other">Ogni %d mesi</item>
+    </plurals>
+    <plurals name="period_every_years">
+        <item quantity="one">Ogni anno</item>
+        <item quantity="other">Ogni %d anni</item>
+    </plurals>
 </resources>

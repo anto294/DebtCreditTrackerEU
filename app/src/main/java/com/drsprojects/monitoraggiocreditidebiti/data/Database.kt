@@ -11,8 +11,22 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.Transaction
 import androidx.room.TypeConverters
+import androidx.room.migration.Migration
+import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.execSQL
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
+
+/** Version 2 adds the subscriptions table. */
+val MIGRATION_1_2 = object : Migration(1, 2) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL(
+            "CREATE TABLE IF NOT EXISTS `subscriptions` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`name` TEXT NOT NULL, `amount` REAL NOT NULL, `periodCount` INTEGER NOT NULL, " +
+                "`periodUnit` TEXT NOT NULL, `renewalDate` INTEGER NOT NULL, `notes` TEXT NOT NULL)",
+        )
+    }
+}
 
 @Dao
 interface LedgerDao {
@@ -68,6 +82,21 @@ interface LedgerDao {
     @Query("DELETE FROM incomes")
     suspend fun clearIncomes()
 
+    @Query("SELECT * FROM subscriptions ORDER BY id")
+    fun observeSubscriptions(): Flow<List<Subscription>>
+
+    @Query("SELECT * FROM subscriptions ORDER BY id")
+    suspend fun subscriptionsOnce(): List<Subscription>
+
+    @Upsert
+    suspend fun saveSubscription(subscription: Subscription): Long
+
+    @Delete
+    suspend fun deleteSubscription(subscription: Subscription)
+
+    @Query("DELETE FROM subscriptions")
+    suspend fun clearSubscriptions()
+
     @Query("SELECT * FROM attachments WHERE positionId = :positionId ORDER BY id")
     fun observeAttachments(positionId: Long): Flow<List<Attachment>>
 
@@ -85,13 +114,20 @@ interface LedgerDao {
 
     /** Replace all data in a single transaction (restore backup). */
     @Transaction
-    suspend fun replaceData(positions: List<Position>, payments: List<Payment>, incomes: List<Income>) {
+    suspend fun replaceData(
+        positions: List<Position>,
+        payments: List<Payment>,
+        incomes: List<Income>,
+        subscriptions: List<Subscription>,
+    ) {
         clearAllPayments()
         clearPositions()
         clearIncomes()
+        clearSubscriptions()
         positions.forEach { save(it) }
         payments.forEach { recordPayment(it) }
         incomes.forEach { saveIncome(it) }
+        subscriptions.forEach { saveSubscription(it) }
     }
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -102,9 +138,9 @@ interface LedgerDao {
 }
 
 @Database(
-    entities = [Position::class, Payment::class, Income::class, Attachment::class],
-    // Not released yet: the schema stays at version 1 until the first release, so no migrations exist.
-    version = 1,
+    entities = [Position::class, Payment::class, Income::class, Attachment::class, Subscription::class],
+    // Released at version 1: every schema change from now on needs a migration (see [MIGRATION_1_2]).
+    version = 2,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -122,7 +158,7 @@ abstract class AppDatabase : RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     "ledger.db",
-                ).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2).build().also { instance = it }
             }
     }
 }

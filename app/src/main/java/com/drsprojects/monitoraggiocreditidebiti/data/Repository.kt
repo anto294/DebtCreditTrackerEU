@@ -25,6 +25,17 @@ class LedgerRepository(private val dao: LedgerDao) {
         dao.deleteIncome(income)
     }
 
+    val subscriptions: Flow<List<Subscription>> = dao.observeSubscriptions()
+
+    /** Inserts if id == 0, otherwise updates. */
+    suspend fun saveSubscription(subscription: Subscription) {
+        dao.saveSubscription(subscription)
+    }
+
+    suspend fun deleteSubscription(subscription: Subscription) {
+        dao.deleteSubscription(subscription)
+    }
+
     fun observeAttachments(positionId: Long): Flow<List<Attachment>> = dao.observeAttachments(positionId)
 
     suspend fun attachmentsFor(positionId: Long): List<Attachment> = dao.attachmentsFor(positionId)
@@ -57,11 +68,16 @@ class LedgerRepository(private val dao: LedgerDao) {
         syncDueDates(today)
     }
 
-    suspend fun exportBackup(): String = Backup.export(dao.positionsOnce(), dao.paymentsOnce(), dao.incomesOnce())
+    suspend fun exportBackup(): String = Backup.export(
+        dao.positionsOnce(),
+        dao.paymentsOnce(),
+        dao.incomesOnce(),
+        dao.subscriptionsOnce(),
+    )
 
     suspend fun importBackup(text: String): Int {
         val content = Backup.import(text)
-        dao.replaceData(content.positions, content.payments, content.incomes)
+        dao.replaceData(content.positions, content.payments, content.incomes, content.subscriptions)
         syncDueDates()
         return content.positions.size
     }

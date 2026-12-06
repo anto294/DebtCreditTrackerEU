@@ -104,6 +104,26 @@ data class Income(
     val monthlyAmount: Double,
 )
 
+/** Unit of the billing period of a subscription. */
+enum class BillingUnit { WEEK, MONTH, YEAR }
+
+/**
+ * A recurring payment (streaming, gym, insurance...). It repeats every [periodCount] [periodUnit]s
+ * starting from [renewalDate]; the next renewal is computed from today, so it never needs updating.
+ */
+@Entity(tableName = "subscriptions")
+data class Subscription(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    /** Amount charged at every renewal. */
+    val amount: Double,
+    val periodCount: Int,
+    val periodUnit: BillingUnit,
+    /** A date on which the subscription renews (past or future): the other renewals follow from it. */
+    val renewalDate: LocalDate,
+    val notes: String,
+)
+
 /** A file (contract, receipt...) copied into the app's private storage and linked to a position. */
 @Entity(
     tableName = "attachments",

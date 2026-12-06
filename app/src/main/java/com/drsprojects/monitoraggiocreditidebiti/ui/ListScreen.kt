@@ -26,6 +26,8 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.Repeat
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
@@ -81,6 +83,7 @@ fun ListScreen(
     onSettings: () -> Unit,
     onOverview: () -> Unit,
     onArchive: () -> Unit,
+    onSubscriptions: () -> Unit,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf<Category?>(null) }
@@ -103,7 +106,7 @@ fun ListScreen(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.list_title), style = MaterialTheme.typography.titleLarge) },
-                actions = { MainMenu(onOverview, onArchive, onSettings) },
+                actions = { MainMenu(onOverview, onSubscriptions, onArchive, onSettings) },
             )
         },
         floatingActionButton = {
@@ -160,7 +163,12 @@ fun ListScreen(
 
 /** Overflow menu in the top bar. */
 @Composable
-private fun MainMenu(onOverview: () -> Unit, onArchive: () -> Unit, onSettings: () -> Unit) {
+private fun MainMenu(
+    onOverview: () -> Unit,
+    onSubscriptions: () -> Unit,
+    onArchive: () -> Unit,
+    onSettings: () -> Unit,
+) {
     var expanded by remember { mutableStateOf(false) }
     fun choose(action: () -> Unit) {
         expanded = false
@@ -175,6 +183,12 @@ private fun MainMenu(onOverview: () -> Unit, onArchive: () -> Unit, onSettings: 
                 text = { Text(stringResource(R.string.overview)) },
                 leadingIcon = { Icon(Icons.Default.Info, contentDescription = null) },
                 onClick = { choose(onOverview) },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.subscriptions)) },
+                leadingIcon = { Icon(Lucide.Repeat, contentDescription = null) },
+                onClick = { choose(onSubscriptions) },
+                modifier = Modifier.testTag("menu-subscriptions"),
             )
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.archive)) },

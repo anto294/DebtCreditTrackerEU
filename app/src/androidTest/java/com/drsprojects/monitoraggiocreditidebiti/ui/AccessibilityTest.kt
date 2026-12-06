@@ -59,6 +59,7 @@ class AccessibilityTest {
                     onSettings = {},
                     onOverview = {},
                     onArchive = {},
+                    onSubscriptions = {},
                 )
             }
         }

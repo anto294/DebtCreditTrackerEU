@@ -14,6 +14,7 @@ Everything stays on the device: no account, no server, no tracking.
   <img src="docs/screenshots/detail.png" width="190" alt="Position detail with balance chart" />
   <img src="docs/screenshots/summary.png" width="190" alt="Summary with income load" />
   <img src="docs/screenshots/charts.png" width="190" alt="Next 12 months chart" />
+  <img src="docs/screenshots/subscriptions.png" width="190" alt="Subscriptions" />
 </p>
 
 ## Features
@@ -24,6 +25,9 @@ Everything stays on the device: no account, no server, no tracking.
 - **Payments**: automatic recording of past instalments, manual and partial payments, cancellations.
 - **Overview**: net balance, income-to-instalments ratio with a warning threshold, balance and
   12-month charts, search, filters (overdue, category) and sorting.
+- **Subscriptions**: recurring payments (streaming, gym, insurance) repeating every week, month,
+  N months or year, with the next renewal date, the monthly and yearly cost, and a reminder
+  before each renewal.
 - **Reminders** via WorkManager (1, 3 or 7 days before) with a "mark as paid" action.
 - **Home-screen widget** with the next instalments (hidden while the app lock is on).
 - **Privacy and security**: biometric / device-credential app lock, screen protection in recents,

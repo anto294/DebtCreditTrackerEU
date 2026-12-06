@@ -15,6 +15,10 @@ Single-module app (`:app`), package `com.drsprojects.monitoraggiocreditidebiti`.
 
 - **Amortization is derived, not stored.** The schedule is recomputed from the position
   (principal, rate, term, rate changes, prepayments); only payments are persisted.
+- **Subscriptions** store only the period and one renewal date; `Subscriptions.nextRenewal` counts every
+  occurrence from that date (31 Jan → 28 Feb → 31 Mar), so nothing is rewritten when a renewal passes.
+- **Database migrations**: the schema was released at version 1, so every change needs a `Migration`
+  (see `MIGRATION_1_2`) and a test in `MigrationTest`; exported schemas live in `app/schemas`.
 - **Money** is `Double` rounded to cents at schedule boundaries; the app is indicative, not accounting.
 - **Backup format**: JSON (`version` 1). With a password it is wrapped in an envelope
   `{"format":"encrypted-backup", iterations, salt, iv, data}`: PBKDF2-HMAC-SHA256 (200 000 iterations)

@@ -16,6 +16,7 @@ import com.drsprojects.monitoraggiocreditidebiti.data.Income
 import com.drsprojects.monitoraggiocreditidebiti.data.LedgerRepository
 import com.drsprojects.monitoraggiocreditidebiti.data.Payment
 import com.drsprojects.monitoraggiocreditidebiti.data.Position
+import com.drsprojects.monitoraggiocreditidebiti.data.Subscription
 import com.drsprojects.monitoraggiocreditidebiti.domain.Installment
 import com.drsprojects.monitoraggiocreditidebiti.notifications.ReminderPreferences
 import com.drsprojects.monitoraggiocreditidebiti.notifications.ReminderSettings
@@ -55,6 +56,17 @@ class LedgerViewModel(application: Application) : AndroidViewModel(application) 
 
     fun deleteIncome(income: Income) {
         viewModelScope.launch { repository.deleteIncome(income) }
+    }
+
+    val subscriptions: StateFlow<List<Subscription>> = repository.subscriptions
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    fun saveSubscription(subscription: Subscription) {
+        viewModelScope.launch { repository.saveSubscription(subscription) }
+    }
+
+    fun deleteSubscription(subscription: Subscription) {
+        viewModelScope.launch { repository.deleteSubscription(subscription) }
     }
 
     // Current date
