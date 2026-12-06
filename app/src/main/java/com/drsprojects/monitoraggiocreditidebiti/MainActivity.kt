@@ -21,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
 import androidx.appcompat.app.AppCompatActivity
+import com.drsprojects.monitoraggiocreditidebiti.security.LockPreferences
 import com.drsprojects.monitoraggiocreditidebiti.ui.AppNavigation
 import com.drsprojects.monitoraggiocreditidebiti.ui.FirstRunNotice
 import com.drsprojects.monitoraggiocreditidebiti.ui.LedgerTheme
@@ -39,6 +40,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Set before the first frame: the screenshot in the recent apps must never show the data.
+        if (LockPreferences(this).enabled) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         enableEdgeToEdge()
         setContent {
             val themeSettings by vm.theme.collectAsState()

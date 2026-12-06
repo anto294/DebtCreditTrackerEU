@@ -15,6 +15,26 @@ object AppLock {
 
     fun shouldLock(enabled: Boolean, leftAtMs: Long?, nowMs: Long): Boolean =
         enabled && leftAtMs != null && nowMs - leftAtMs > GRACE_MS
+
+    /** What the lock screen does with the result of [BiometricManager.canAuthenticate]. */
+    enum class Availability {
+        READY,
+
+        /** No screen lock or no hardware: the user cannot authenticate, so the app must not lock them out. */
+        NOT_SET_UP,
+
+        /** A state that can pass (hardware busy, update pending): the app stays locked and the user retries. */
+        TEMPORARILY_UNAVAILABLE,
+    }
+
+    fun availability(canAuthenticateResult: Int): Availability = when (canAuthenticateResult) {
+        BiometricManager.BIOMETRIC_SUCCESS -> Availability.READY
+        BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED,
+        BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE,
+        BiometricManager.BIOMETRIC_ERROR_UNSUPPORTED,
+        -> Availability.NOT_SET_UP
+        else -> Availability.TEMPORARILY_UNAVAILABLE
+    }
 }
 
 class LockPreferences(context: Context) {
@@ -33,8 +53,10 @@ object Authentication {
 
     private const val METHODS = BIOMETRIC_WEAK or DEVICE_CREDENTIAL
 
-    fun isAvailable(context: Context): Boolean =
-        BiometricManager.from(context).canAuthenticate(METHODS) == BiometricManager.BIOMETRIC_SUCCESS
+    fun status(context: Context): AppLock.Availability =
+        AppLock.availability(BiometricManager.from(context).canAuthenticate(METHODS))
+
+    fun isAvailable(context: Context): Boolean = status(context) == AppLock.Availability.READY
 
     fun request(activity: FragmentActivity, title: String, onSuccess: () -> Unit) {
         val prompt = BiometricPrompt(

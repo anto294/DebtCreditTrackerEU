@@ -16,6 +16,7 @@ import com.drsprojects.monitoraggiocreditidebiti.MainActivity
 import com.drsprojects.monitoraggiocreditidebiti.R
 import com.drsprojects.monitoraggiocreditidebiti.data.PositionType
 import com.drsprojects.monitoraggiocreditidebiti.domain.Reminder
+import com.drsprojects.monitoraggiocreditidebiti.security.LockPreferences
 import com.drsprojects.monitoraggiocreditidebiti.ui.Format
 
 object Notifier {
@@ -57,7 +58,7 @@ object Notifier {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val action = if (position.type == PositionType.DEBT) R.string.mark_paid else R.string.mark_received
-        val notification = NotificationCompat.Builder(context, CHANNEL)
+        val builder = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle("${position.name}: ${Format.money(reminder.installment.amount)}")
             .setContentText(text)
@@ -65,8 +66,9 @@ object Notifier {
             // Names and amounts are hidden on the lock screen.
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setAutoCancel(true)
-            .addAction(0, context.getString(action), settle)
-            .build()
+        // With the app lock on, the data cannot be changed without authenticating: the action would skip it.
+        if (!LockPreferences(context).enabled) builder.addAction(0, context.getString(action), settle)
+        val notification = builder.build()
         NotificationManagerCompat.from(context).notify(id, notification)
     }
 

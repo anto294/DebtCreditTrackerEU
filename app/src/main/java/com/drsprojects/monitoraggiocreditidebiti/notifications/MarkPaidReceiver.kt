@@ -7,6 +7,7 @@ import androidx.core.app.NotificationManagerCompat
 import com.drsprojects.monitoraggiocreditidebiti.data.AppDatabase
 import com.drsprojects.monitoraggiocreditidebiti.data.LedgerRepository
 import com.drsprojects.monitoraggiocreditidebiti.domain.Amortization
+import com.drsprojects.monitoraggiocreditidebiti.security.LockPreferences
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -16,6 +17,8 @@ import java.time.LocalDate
 class MarkPaidReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
+        // A notification posted before the lock was switched on may still carry the action.
+        if (LockPreferences(context).enabled) return
         val positionId = intent.getLongExtra(POSITION_ID, 0L)
         val number = intent.getIntExtra(INSTALLMENT, 0)
         val pending = goAsync()

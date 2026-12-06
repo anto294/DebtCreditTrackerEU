@@ -18,7 +18,10 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -27,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import com.drsprojects.monitoraggiocreditidebiti.R
+import com.drsprojects.monitoraggiocreditidebiti.security.AppLock
 import com.drsprojects.monitoraggiocreditidebiti.security.Authentication
 
 private tailrec fun Context.findActivity(): FragmentActivity? = when (this) {
@@ -40,13 +44,18 @@ private tailrec fun Context.findActivity(): FragmentActivity? = when (this) {
 fun LockScreen(onUnlocked: () -> Unit) {
     val context = LocalContext.current
     val title = stringResource(R.string.unlock_data)
+    var unavailable by remember { mutableStateOf(false) }
     val authenticate = {
         val activity = context.findActivity()
-        // If the screen lock was removed from the phone the user must not be locked out.
-        if (!Authentication.isAvailable(context)) {
-            onUnlocked()
-        } else if (activity != null) {
-            Authentication.request(activity, title, onUnlocked)
+        when (Authentication.status(context)) {
+            // The screen lock was removed from the phone: the user must not be locked out.
+            AppLock.Availability.NOT_SET_UP -> onUnlocked()
+            // A temporary state (hardware busy, update pending) must not open the app: try again.
+            AppLock.Availability.TEMPORARILY_UNAVAILABLE -> unavailable = true
+            AppLock.Availability.READY -> {
+                unavailable = false
+                if (activity != null) Authentication.request(activity, title, onUnlocked)
+            }
         }
     }
     LaunchedEffect(Unit) { authenticate() }
@@ -58,6 +67,13 @@ fun LockScreen(onUnlocked: () -> Unit) {
     ) {
         Icon(Icons.Default.Lock, contentDescription = null, modifier = Modifier.size(64.dp))
         Text(stringResource(R.string.app_locked), style = MaterialTheme.typography.headlineSmall)
+        if (unavailable) {
+            Text(
+                stringResource(R.string.lock_unavailable),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
         Button(onClick = authenticate) { Text(stringResource(R.string.unlock)) }
     }
 }
