@@ -72,9 +72,13 @@ fun AppNavigation(vm: LedgerViewModel) {
         }
 
         composable("overview") { entry ->
+            val incomes by vm.incomes.collectAsState()
             OverviewScreen(
                 positions = positions,
                 payments = payments,
+                incomes = incomes,
+                onSaveIncome = vm::saveIncome,
+                onDeleteIncome = vm::deleteIncome,
                 today = today,
                 onOpen = { id -> open("detail/$id") },
                 onBack = { close(entry) },

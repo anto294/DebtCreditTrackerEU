@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.drsprojects.monitoraggiocreditidebiti.R
+import com.drsprojects.monitoraggiocreditidebiti.data.Income
 import com.drsprojects.monitoraggiocreditidebiti.data.Payment
 import com.drsprojects.monitoraggiocreditidebiti.data.Position
 import com.drsprojects.monitoraggiocreditidebiti.data.PositionType
@@ -46,11 +47,17 @@ import java.time.LocalDate
 fun OverviewScreen(
     positions: List<Position>,
     payments: List<Payment>,
+    incomes: List<Income>,
+    onSaveIncome: (Income) -> Unit,
+    onDeleteIncome: (Income) -> Unit,
     today: LocalDate,
     onOpen: (Long) -> Unit,
     onBack: () -> Unit,
 ) {
     val overview = remember(positions, payments, today) { Analytics.overview(positions, payments, today) }
+    val load = remember(positions, payments, incomes, today) {
+        Analytics.incomeLoad(positions, payments, incomes, today)
+    }
 
     Scaffold(
         topBar = {
@@ -71,6 +78,7 @@ fun OverviewScreen(
         ) {
             item { NetBalance(overview) }
             item { Comparison(overview) }
+            item { IncomeCard(load, incomes, onSaveIncome, onDeleteIncome) }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Tile(stringResource(R.string.due_this_month), overview.toPayThisMonth, Modifier.weight(1f))

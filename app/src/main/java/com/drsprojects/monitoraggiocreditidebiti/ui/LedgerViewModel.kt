@@ -8,6 +8,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.drsprojects.monitoraggiocreditidebiti.R
 import com.drsprojects.monitoraggiocreditidebiti.data.AppDatabase
+import com.drsprojects.monitoraggiocreditidebiti.data.Income
 import com.drsprojects.monitoraggiocreditidebiti.data.LedgerRepository
 import com.drsprojects.monitoraggiocreditidebiti.data.Payment
 import com.drsprojects.monitoraggiocreditidebiti.data.Position
@@ -40,6 +41,17 @@ class LedgerViewModel(application: Application) : AndroidViewModel(application) 
 
     val payments: StateFlow<List<Payment>> = repository.payments
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val incomes: StateFlow<List<Income>> = repository.incomes
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    fun saveIncome(income: Income) {
+        viewModelScope.launch { repository.saveIncome(income) }
+    }
+
+    fun deleteIncome(income: Income) {
+        viewModelScope.launch { repository.deleteIncome(income) }
+    }
 
     // Current date
 
