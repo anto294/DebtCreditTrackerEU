@@ -84,19 +84,25 @@ fun ExportPasswordDialog(onDismiss: () -> Unit, onConfirm: (CharArray) -> Unit) 
 @Composable
 fun ImportPasswordDialog(wrongPassword: Boolean, onDismiss: () -> Unit, onConfirm: (CharArray) -> Unit) {
     var password by remember { mutableStateOf("") }
+    // The error refers to the last submitted password: hide it as soon as the user edits the field.
+    var edited by remember { mutableStateOf(false) }
+    val showError = wrongPassword && !edited
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.backup_password_needed)) },
         text = {
             OutlinedTextField(
                 value = password,
-                onValueChange = { password = it },
+                onValueChange = {
+                    password = it
+                    edited = true
+                },
                 label = { Text(stringResource(R.string.backup_password)) },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                isError = wrongPassword,
-                supportingText = if (wrongPassword) {
+                isError = showError,
+                supportingText = if (showError) {
                     { Text(stringResource(R.string.backup_wrong_password)) }
                 } else {
                     null
@@ -107,7 +113,10 @@ fun ImportPasswordDialog(wrongPassword: Boolean, onDismiss: () -> Unit, onConfir
         confirmButton = {
             TextButton(
                 enabled = password.isNotEmpty(),
-                onClick = { onConfirm(password.toCharArray()) },
+                onClick = {
+                    edited = false
+                    onConfirm(password.toCharArray())
+                },
             ) { Text(stringResource(R.string.import_data)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
