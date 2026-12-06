@@ -282,6 +282,8 @@
     <string name="estimated_schedule">Estimated schedule</string>
     <string name="csv">CSV</string>
     <string name="pdf">PDF</string>
+    <string name="pick_date">Choose the date</string>
+    <string name="open_file">Open the document</string>
     <string name="widget_title">Next due dates</string>
     <string name="widget_description">The next installments to pay or receive.</string>
     <string name="widget_empty">Nothing due: all settled.</string>

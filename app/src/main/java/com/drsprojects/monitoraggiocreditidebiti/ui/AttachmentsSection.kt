@@ -6,6 +6,7 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -90,7 +91,7 @@ fun AttachmentsCard(position: Position, vm: LedgerViewModel) {
                         style = MaterialTheme.typography.bodyLarge,
                         modifier = Modifier
                             .weight(1f)
-                            .clickable {
+                            .clickable(onClickLabel = stringResource(R.string.open_file), role = Role.Button) {
                                 try {
                                     context.startActivity(vm.viewIntent(attachment))
                                 } catch (_: ActivityNotFoundException) {

@@ -21,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import com.drsprojects.monitoraggiocreditidebiti.R
 import java.time.Instant
 import java.time.LocalDate
@@ -49,7 +50,11 @@ fun DateField(
             modifier = Modifier.fillMaxWidth().testTag(tag),
         )
         // Area over the field that opens the calendar.
-        Box(Modifier.matchParentSize().clickable { open = true }.testTag("$tag-open"))
+        Box(
+            Modifier.matchParentSize()
+                .clickable(onClickLabel = stringResource(R.string.pick_date), role = Role.Button) { open = true }
+                .testTag("$tag-open"),
+        )
     }
 
     if (open) {

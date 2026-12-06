@@ -3,7 +3,8 @@ package com.drsprojects.monitoraggiocreditidebiti.ui
 import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -105,7 +106,9 @@ private fun PaletteSwatch(palette: ColorPalette, selected: Boolean, onClick: () 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
-        modifier = Modifier.clickable(onClick = onClick).testTag("palette-${palette.name}"),
+        modifier = Modifier
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .testTag("palette-${palette.name}"),
     ) {
         val ring = if (selected) {
             Modifier.border(3.dp, MaterialTheme.colorScheme.onSurface, CircleShape)

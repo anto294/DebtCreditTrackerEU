@@ -1,6 +1,7 @@
 package com.drsprojects.monitoraggiocreditidebiti.ui
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -71,7 +72,7 @@ fun CategoryPicker(category: Category, onPick: (Category) -> Unit) {
                         }
                     },
                     modifier = Modifier
-                        .clickable {
+                        .selectable(selected = option == category, role = Role.RadioButton) {
                             onPick(option)
                             open = false
                         }

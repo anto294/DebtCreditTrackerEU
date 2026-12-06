@@ -18,14 +18,14 @@ import androidx.core.os.LocaleListCompat
 import com.drsprojects.monitoraggiocreditidebiti.R
 
 /** Languages the app is translated into: keep in sync with res/xml/locales_config.xml. */
-private enum class AppLanguage(val tag: String?) {
+internal enum class AppLanguage(val tag: String?) {
     SYSTEM(null),
     ENGLISH("en"),
     ITALIAN("it"),
 }
 
 /** Selected language, or SYSTEM when the app follows the phone language. */
-private fun currentLanguage(): AppLanguage {
+internal fun currentLanguage(): AppLanguage {
     val locales = AppCompatDelegate.getApplicationLocales()
     if (locales.isEmpty) return AppLanguage.SYSTEM
     val language = locales[0]?.language
@@ -33,7 +33,7 @@ private fun currentLanguage(): AppLanguage {
 }
 
 /** Applies the language: the system recreates the activity, so no state is kept here. */
-private fun setLanguage(language: AppLanguage) {
+internal fun setLanguage(language: AppLanguage) {
     AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(language.tag))
 }
 

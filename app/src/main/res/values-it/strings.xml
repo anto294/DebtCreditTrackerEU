@@ -293,6 +293,8 @@
     <string name="estimated_schedule">Piano stimato</string>
     <string name="csv">CSV</string>
     <string name="pdf">PDF</string>
+    <string name="pick_date">Scegli la data</string>
+    <string name="open_file">Apri il documento</string>
     <string name="widget_title">Prossime scadenze</string>
     <string name="widget_description">Le prossime rate da pagare o incassare.</string>
     <string name="widget_empty">Niente in scadenza: tutto saldato.</string>

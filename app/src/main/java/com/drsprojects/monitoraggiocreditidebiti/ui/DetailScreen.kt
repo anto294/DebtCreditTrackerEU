@@ -56,6 +56,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.drsprojects.monitoraggiocreditidebiti.R
@@ -347,7 +348,12 @@ private fun PositionData(position: Position, summary: PositionSummary, onShowSch
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(
-                Modifier.fillMaxWidth().clickable { expanded = !expanded }.testTag("data-card"),
+                Modifier.fillMaxWidth()
+                    .clickable(
+                        onClickLabel = stringResource(if (expanded) R.string.hide_data else R.string.show_data),
+                        role = Role.Button,
+                    ) { expanded = !expanded }
+                    .testTag("data-card"),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
