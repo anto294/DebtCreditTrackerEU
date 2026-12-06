@@ -24,7 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,8 +44,8 @@ import com.drsprojects.monitoraggiocreditidebiti.data.Position
 fun AttachmentsCard(position: Position, vm: LedgerViewModel) {
     val context = LocalContext.current
     val attachments by remember(position.id) { vm.observeAttachments(position.id) }
-        .collectAsState(initial = emptyList())
-    val failed by vm.attachmentError.collectAsState()
+        .collectAsStateWithLifecycle(initialValue = emptyList())
+    val failed by vm.attachmentError.collectAsStateWithLifecycle()
     var toRemove by remember { mutableStateOf<Attachment?>(null) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri != null) vm.addAttachment(position, uri)

@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
@@ -44,11 +44,11 @@ class MainActivity : AppCompatActivity() {
         if (LockPreferences(this).enabled) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         enableEdgeToEdge()
         setContent {
-            val themeSettings by vm.theme.collectAsState()
+            val themeSettings by vm.theme.collectAsStateWithLifecycle()
             val dark = themeSettings.mode.dark(isSystemInDarkTheme())
             // System bar icons follow app theme instead of phone theme.
             LaunchedEffect(dark) { applySystemBars(dark) }
-            val lockActive by vm.lockEnabled.collectAsState()
+            val lockActive by vm.lockEnabled.collectAsStateWithLifecycle()
             // With lock active, content is hidden in screenshots and recent apps.
             LaunchedEffect(lockActive) {
                 if (lockActive) {
@@ -94,8 +94,8 @@ private val MAX_CONTENT_WIDTH = 640.dp
 
 @Composable
 private fun AppRoot(vm: LedgerViewModel, themeSettings: ThemeSettings) {
-    val unlocked by vm.unlocked.collectAsState()
-    val noticeAccepted by vm.noticeAccepted.collectAsState()
+    val unlocked by vm.unlocked.collectAsStateWithLifecycle()
+    val noticeAccepted by vm.noticeAccepted.collectAsStateWithLifecycle()
     // Preserve navigation state while lock screen is displayed.
     val state = rememberSaveableStateHolder()
     LedgerTheme(themeSettings) {

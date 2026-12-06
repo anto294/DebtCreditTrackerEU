@@ -41,7 +41,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -77,14 +77,14 @@ fun DetailScreen(
     onBack: () -> Unit,
     onEdit: (Position) -> Unit,
 ) {
-    val observed by remember(id) { vm.observePosition(id) }.collectAsState(initial = null)
+    val observed by remember(id) { vm.observePosition(id) }.collectAsStateWithLifecycle(initialValue = null)
     var confirmDelete by remember { mutableStateOf(false) }
     var confirmArchive by remember { mutableStateOf(false) }
     var confirmRestore by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<Installment?>(null) }
     var showPaid by rememberSaveable { mutableStateOf(false) }
     var showSchedule by rememberSaveable { mutableStateOf(false) }
-    val today by vm.today.collectAsState()
+    val today by vm.today.collectAsStateWithLifecycle()
     val position = observed
     val paymentsByNumber = payments.filter { it.positionId == id }.associateBy { it.installmentNumber }
 

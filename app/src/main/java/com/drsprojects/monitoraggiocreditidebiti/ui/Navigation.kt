@@ -6,7 +6,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.drsprojects.monitoraggiocreditidebiti.R
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavType
@@ -22,10 +22,10 @@ private fun NavBackStackEntry.positionType(): PositionType =
 @Composable
 fun AppNavigation(vm: LedgerViewModel) {
     val navController = rememberNavController()
-    val positions by vm.positions.collectAsState()
-    val payments by vm.payments.collectAsState()
-    val theme by vm.theme.collectAsState()
-    val today by vm.today.collectAsState()
+    val positions by vm.positions.collectAsStateWithLifecycle()
+    val payments by vm.payments.collectAsStateWithLifecycle()
+    val theme by vm.theme.collectAsStateWithLifecycle()
+    val today by vm.today.collectAsStateWithLifecycle()
 
     // Results of the writes: close the screen that asked for them, or tell that nothing was changed.
     val context = LocalContext.current
@@ -74,7 +74,7 @@ fun AppNavigation(vm: LedgerViewModel) {
         }
 
         composable("subscriptions") { entry ->
-            val subscriptions by vm.subscriptions.collectAsState()
+            val subscriptions by vm.subscriptions.collectAsStateWithLifecycle()
             SubscriptionsScreen(
                 subscriptions = subscriptions,
                 today = today,
@@ -104,7 +104,7 @@ fun AppNavigation(vm: LedgerViewModel) {
         }
 
         composable("overview") { entry ->
-            val incomes by vm.incomes.collectAsState()
+            val incomes by vm.incomes.collectAsStateWithLifecycle()
             OverviewScreen(
                 positions = positions,
                 payments = payments,
@@ -130,7 +130,7 @@ fun AppNavigation(vm: LedgerViewModel) {
         }
 
         composable("settings") { entry ->
-            val backupMessage by vm.backupMessage.collectAsState()
+            val backupMessage by vm.backupMessage.collectAsStateWithLifecycle()
             SettingsScreen(
                 theme = theme,
                 onModeChange = { vm.setThemeMode(it) },
@@ -138,11 +138,11 @@ fun AppNavigation(vm: LedgerViewModel) {
                 onBack = { close(entry) },
                 sections = {
                     LanguageSection()
-                    val reminders by vm.reminders.collectAsState()
+                    val reminders by vm.reminders.collectAsStateWithLifecycle()
                     ReminderSection(reminders, onChange = vm::setReminders)
-                    val lockEnabled by vm.lockEnabled.collectAsState()
+                    val lockEnabled by vm.lockEnabled.collectAsStateWithLifecycle()
                     LockSection(lockEnabled, onChange = vm::setLockEnabled)
-                    val passwordRequest by vm.passwordRequest.collectAsState()
+                    val passwordRequest by vm.passwordRequest.collectAsStateWithLifecycle()
                     BackupSection(
                         message = backupMessage,
                         onExport = vm::exportBackup,
