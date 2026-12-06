@@ -130,7 +130,7 @@ open class ReminderWorker(context: Context, parameters: WorkerParameters) : Coro
                 PERIODIC,
                 ExistingPeriodicWorkPolicy.UPDATE,
                 PeriodicWorkRequestBuilder<ReminderWorker>(24, TimeUnit.HOURS)
-                    .setInitialDelay(delayUntilMorning(LocalDateTime.now()))
+                    .setInitialDelay(delayUntilMorning(LocalDateTime.now()).toMillis(), TimeUnit.MILLISECONDS)
                     .build(),
             )
             manager.enqueueUniqueWork(
