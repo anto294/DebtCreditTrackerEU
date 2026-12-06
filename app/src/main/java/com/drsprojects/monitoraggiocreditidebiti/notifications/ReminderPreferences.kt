@@ -24,6 +24,20 @@ class ReminderPreferences(context: Context) {
             .apply()
     }
 
+    /** Month (yyyy-MM) of the last monthly summary shown. */
+    var digestMonth: String?
+        get() = prefs.getString("digestMonth", null)
+        set(value) {
+            prefs.edit().putString("digestMonth", value).apply()
+        }
+
+    /** Month (yyyy-MM) of the last warning about installments weighing too much on income. */
+    var loadAlertMonth: String?
+        get() = prefs.getString("loadAlertMonth", null)
+        set(value) {
+            prefs.edit().putString("loadAlertMonth", value).apply()
+        }
+
     /** Keys of the reminders already shown. */
     fun shownKeys(): Set<String> = prefs.getStringSet("shown", emptySet()).orEmpty().toSet()
 

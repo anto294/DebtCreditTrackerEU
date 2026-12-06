@@ -70,6 +70,31 @@ object Notifier {
         NotificationManagerCompat.from(context).notify(id, notification)
     }
 
+    /** A plain informational notification that opens the app. */
+    @SuppressLint("MissingPermission")
+    fun showSummary(context: Context, id: Int, title: String, text: String) {
+        if (!hasPermission(context)) return
+        createChannel(context)
+        val open = PendingIntent.getActivity(
+            context,
+            id,
+            Intent(context, MainActivity::class.java),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val notification = NotificationCompat.Builder(context, CHANNEL)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setContentIntent(open)
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .setAutoCancel(true)
+            .build()
+        NotificationManagerCompat.from(context).notify(id, notification)
+    }
+
+    const val DIGEST_ID = 9001
+    const val LOAD_ALERT_ID = 9002
+
     private fun createChannel(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             context.getSystemService(NotificationManager::class.java).createNotificationChannel(

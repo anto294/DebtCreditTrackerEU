@@ -8,7 +8,14 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.drsprojects.monitoraggiocreditidebiti.R
 import com.drsprojects.monitoraggiocreditidebiti.data.AppDatabase
+import com.drsprojects.monitoraggiocreditidebiti.data.Income
+import com.drsprojects.monitoraggiocreditidebiti.data.Payment
+import com.drsprojects.monitoraggiocreditidebiti.data.Position
+import com.drsprojects.monitoraggiocreditidebiti.domain.Digest
+import com.drsprojects.monitoraggiocreditidebiti.ui.Format
+import com.drsprojects.monitoraggiocreditidebiti.ui.LoadPreferences
 import com.drsprojects.monitoraggiocreditidebiti.data.LedgerRepository
 import com.drsprojects.monitoraggiocreditidebiti.domain.Reminders
 import java.time.LocalDate
@@ -30,7 +37,40 @@ open class ReminderWorker(context: Context, parameters: WorkerParameters) : Coro
         reminders.filterNot { it.key in shown }.forEach { Notifier.show(applicationContext, it) }
         // Only current keys are kept, so the list does not grow forever.
         preferences.markShown(reminders.map { it.key }.toSet())
+        showMonthlyNotices(preferences, dao.positionsOnce(), dao.paymentsOnce(), dao.incomesOnce(), today)
         return Result.success()
+    }
+
+    /** Once a month: the summary of what is due and, if needed, the warning about heavy installments. */
+    private fun showMonthlyNotices(
+        preferences: ReminderPreferences,
+        positions: List<Position>,
+        payments: List<Payment>,
+        incomes: List<Income>,
+        today: LocalDate,
+    ) {
+        val digest = Digest.monthly(positions, payments, incomes, today)
+        val month = digest.month.toString()
+        if (!digest.isEmpty && preferences.digestMonth != month) {
+            val text = applicationContext.getString(
+                R.string.digest_text,
+                Format.money(digest.toPay),
+                Format.money(digest.toReceive),
+            )
+            Notifier.showSummary(applicationContext, Notifier.DIGEST_ID, applicationContext.getString(R.string.digest_title), text)
+            preferences.digestMonth = month
+        }
+        val threshold = LoadPreferences(applicationContext).threshold()
+        val percent = digest.loadPercent
+        if (percent != null && digest.isHeavy(threshold) && preferences.loadAlertMonth != month) {
+            val text = applicationContext.getString(
+                R.string.load_alert_text,
+                Format.percent(percent),
+                Format.percent(threshold),
+            )
+            Notifier.showSummary(applicationContext, Notifier.LOAD_ALERT_ID, applicationContext.getString(R.string.load_alert_title), text)
+            preferences.loadAlertMonth = month
+        }
     }
 
     companion object {
