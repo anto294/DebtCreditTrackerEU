@@ -214,9 +214,10 @@ internal fun FormContent(
     val isValid = missingFields.isEmpty() && draft != null
 
     val scrollState = rememberScrollState()
+    val reducedMotion = rememberReducedMotion()
     // Show once that the form scrolls: a short scroll down and back up.
     LaunchedEffect(Unit) {
-        if (existing == null) {
+        if (existing == null && !reducedMotion) {
             delay(700)
             if (scrollState.maxValue > 0 && scrollState.value == 0) {
                 scrollState.animateScrollTo(minOf(scrollState.maxValue, 160))
@@ -435,7 +436,7 @@ internal fun FormContent(
             exit = fadeOut(),
             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp),
         ) {
-            ScrollHint(onClick = { scope.launch { scrollState.animateScrollTo(scrollState.maxValue) } })
+            ScrollHint(animate = !reducedMotion, onClick = { scope.launch { scrollState.animateScrollTo(scrollState.maxValue) } })
         }
         }
     }
@@ -447,13 +448,15 @@ internal fun FormContent(
 
 /** Pill with a bouncing arrow telling the user that more fields are below. */
 @Composable
-private fun ScrollHint(onClick: () -> Unit) {
-    val bounce by rememberInfiniteTransition(label = "scroll-hint").animateFloat(
+private fun ScrollHint(animate: Boolean, onClick: () -> Unit) {
+    val transition = rememberInfiniteTransition(label = "scroll-hint")
+    val animated by transition.animateFloat(
         initialValue = 0f,
         targetValue = 6f,
         animationSpec = infiniteRepeatable(tween(600), RepeatMode.Reverse),
         label = "bounce",
     )
+    val bounce = if (animate) animated else 0f
     Surface(
         onClick = onClick,
         shape = CircleShape,
