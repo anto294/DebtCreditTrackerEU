@@ -11,6 +11,7 @@ import com.drsprojects.monitoraggiocreditidebiti.data.AppDatabase
 import com.drsprojects.monitoraggiocreditidebiti.data.Attachment
 import com.drsprojects.monitoraggiocreditidebiti.data.AttachmentFiles
 import com.drsprojects.monitoraggiocreditidebiti.data.Backup
+import com.drsprojects.monitoraggiocreditidebiti.data.CloudBackupPreferences
 import com.drsprojects.monitoraggiocreditidebiti.data.BackupCrypto
 import com.drsprojects.monitoraggiocreditidebiti.data.WrongPasswordException
 import com.drsprojects.monitoraggiocreditidebiti.data.Income
@@ -140,6 +141,17 @@ class LedgerViewModel(application: Application) : AndroidViewModel(application) 
         Format.currencyCode = code
         _currency.value = code
         NextDueWidget.update(getApplication())
+    }
+
+    // Backup to the Google account
+
+    private val cloudBackupPreferences = CloudBackupPreferences(application)
+    private val _cloudBackup = MutableStateFlow(cloudBackupPreferences.enabled)
+    val cloudBackup: StateFlow<Boolean> = _cloudBackup.asStateFlow()
+
+    fun setCloudBackup(enabled: Boolean) {
+        cloudBackupPreferences.enabled = enabled
+        _cloudBackup.value = enabled
     }
 
     // First run notice

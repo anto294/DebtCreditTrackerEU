@@ -149,6 +149,14 @@ fun AppNavigation(vm: LedgerViewModel) {
                     ReminderSection(reminders, onChange = vm::setReminders)
                     val lockEnabled by vm.lockEnabled.collectAsStateWithLifecycle()
                     LockSection(lockEnabled, onChange = vm::setLockEnabled)
+                    val cloudBackup by vm.cloudBackup.collectAsStateWithLifecycle()
+                    ToggleRow(
+                        title = stringResource(R.string.cloud_backup),
+                        description = stringResource(R.string.cloud_backup_description),
+                        checked = cloudBackup,
+                        onCheckedChange = vm::setCloudBackup,
+                        tag = "cloud-backup",
+                    )
                     val passwordRequest by vm.passwordRequest.collectAsStateWithLifecycle()
                     BackupSection(
                         message = backupMessage,

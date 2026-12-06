@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_backup">Backup nel mio account Google</string>
+    <string name="cloud_backup_description">Android può copiare i dati dell\'app, con nomi e importi, nel tuo account Google. Se lo disattivi non vengono fatte nuove copie; quella già salvata resta finché Google non la sostituisce o la elimina. Il passaggio a un nuovo telefono non cambia.</string>
+</resources>

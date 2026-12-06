@@ -20,9 +20,16 @@ Single-module app (`:app`), package `com.drsprojects.monitoraggiocreditidebiti`.
 - **Database migrations**: the schema was released at version 1, so every change needs a `Migration`
   (see `MIGRATION_1_2`) and a test in `MigrationTest`; exported schemas live in `app/schemas`.
 - **Money** is `Double` rounded to cents at schedule boundaries; the app is indicative, not accounting.
-- **Backup format**: JSON (`version` 1). With a password it is wrapped in an envelope
-  `{"format":"encrypted-backup", iterations, salt, iv, data}`: PBKDF2-HMAC-SHA256 (200 000 iterations)
-  derives an AES-256-GCM key; a wrong password fails the GCM tag check.
+  There is one currency for the whole ledger (setting `Format.currencyCode`, saved in the backup): amounts
+  are never converted, the choice only decides symbol and format. Numbers follow the language of the app.
+- **Writes** that touch several rows (saving a position with its payments, the automatic recording, the
+  restore) run in one `Transactor` transaction; automatic payments are inserted with `IGNORE`, so a record
+  written by the user meanwhile is never overwritten. Results of writes reach the UI as `LedgerEvent`s.
+- **Backup format**: JSON (`version` 1, optional `currency`). With a password it is wrapped in an envelope
+  `{"format":"encrypted-backup", version, iterations, salt, iv, data}`: PBKDF2-HMAC-SHA256 (600 000
+  iterations) derives an AES-256-GCM key; from envelope version 2 the header is GCM associated data.
+  A wrong password fails the GCM tag check; version 1 files (200 000 iterations) can still be read.
+  The importer refuses files over 20 MB and numbers that would break the schedule.
 - **No network permission.** There is no server; see [PRIVACY.md](PRIVACY.md).
 - **Language**: `AppCompatDelegate.setApplicationLocales`, so the choice also works below Android 13.
 - **Strings**: English base in `values/`, Italian in `values-it/`; code and keys are English.

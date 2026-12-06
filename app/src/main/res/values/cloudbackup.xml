@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_backup">Back up to my Google account</string>
+    <string name="cloud_backup_description">Android may copy the app data, including names and amounts, to your Google account. Turning it off stops new copies; one already saved stays until Google replaces or deletes it. Moving to a new phone is not affected.</string>
+</resources>

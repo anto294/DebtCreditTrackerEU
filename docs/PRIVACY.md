@@ -17,7 +17,9 @@ advertising or analytics, and sends no data to the developer.
 
 ## When data may leave the device
 - **Android backup:** if system backup is on, app data may be copied to your Google account or
-  transferred to a new phone. This is managed in Android settings.
+  transferred to a new phone. You can stop the copy to your Google account in the app Settings
+  ("Back up to my Google account"); a copy already saved stays there until Google replaces or
+  deletes it. The transfer to a new phone is managed in Android settings.
 - **Exports:** when you export a backup (JSON) or a schedule (CSV), the file goes where you choose.
   A backup can be encrypted with a password you choose (AES-256); without one, and for CSV files,
   the content is not encrypted.

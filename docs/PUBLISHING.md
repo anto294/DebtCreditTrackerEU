@@ -17,9 +17,10 @@ Notes based on the current code. Play policies change: verify in Play Console.
 
 ## Data safety (draft)
 - No `INTERNET` permission, no analytics or ads SDKs: the developer collects and shares no data.
-- `android:allowBackup="true"`: system backup may include the database. Decide whether to keep it
-  (handy when changing phone) or exclude the database in `res/xml/data_extraction_rules.xml` and
-  `backup_rules.xml`.
+- `android:allowBackup="true"`: system backup may include the database. The user decides: the setting
+  "Back up to my Google account" (on by default) is applied by `LedgerBackupAgent`, which skips the
+  upload to the cloud when it is off; the phone-to-phone transfer is never blocked. The app lock
+  setting is always excluded (`res/xml/data_extraction_rules.xml`, `backup_rules.xml`).
 - Exported files are not encrypted and are created only on user request.
 
 ## Before every release
