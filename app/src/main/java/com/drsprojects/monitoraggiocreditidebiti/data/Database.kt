@@ -69,6 +69,21 @@ interface LedgerDao {
     @Query("DELETE FROM incomes")
     suspend fun clearIncomes()
 
+    @Query("SELECT * FROM attachments WHERE positionId = :positionId ORDER BY id")
+    fun observeAttachments(positionId: Long): Flow<List<Attachment>>
+
+    @Query("SELECT * FROM attachments WHERE positionId = :positionId")
+    suspend fun attachmentsFor(positionId: Long): List<Attachment>
+
+    @Query("SELECT * FROM attachments")
+    suspend fun attachmentsOnce(): List<Attachment>
+
+    @Insert
+    suspend fun saveAttachment(attachment: Attachment): Long
+
+    @Delete
+    suspend fun deleteAttachment(attachment: Attachment)
+
     /** Replace all data in a single transaction (restore backup). */
     @Transaction
     suspend fun replaceData(positions: List<Position>, payments: List<Payment>, incomes: List<Income>) {
@@ -88,10 +103,10 @@ interface LedgerDao {
 }
 
 @Database(
-    entities = [Position::class, Payment::class, Income::class],
-    version = 2,
+    entities = [Position::class, Payment::class, Income::class, Attachment::class],
+    version = 3,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
 )
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {

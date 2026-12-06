@@ -150,6 +150,7 @@ fun DetailScreen(
                 }
                 item { ProgressPanel(position, summary) }
                 item { PositionData(position, summary, onShowSchedule = { showSchedule = true }) }
+                item { AttachmentsCard(position, vm) }
                 if (!position.archived) {
                     item { ScheduleChanges(position, summary, today, onSave = { vm.save(it) {} }) }
                     val next = open.firstOrNull()

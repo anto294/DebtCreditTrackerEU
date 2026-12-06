@@ -8,6 +8,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.drsprojects.monitoraggiocreditidebiti.R
 import com.drsprojects.monitoraggiocreditidebiti.data.AppDatabase
+import com.drsprojects.monitoraggiocreditidebiti.data.Attachment
+import com.drsprojects.monitoraggiocreditidebiti.data.AttachmentFiles
 import com.drsprojects.monitoraggiocreditidebiti.data.Income
 import com.drsprojects.monitoraggiocreditidebiti.data.LedgerRepository
 import com.drsprojects.monitoraggiocreditidebiti.data.Payment
@@ -160,7 +162,10 @@ class LedgerViewModel(application: Application) : AndroidViewModel(application) 
                     val resolver = getApplication<Application>().contentResolver
                     checkNotNull(resolver.openInputStream(source)).use { it.readBytes().decodeToString() }
                 }
-                UiMessage(R.string.restore_succeeded, repository.importBackup(text))
+                val count = repository.importBackup(text)
+                // Restoring replaces every position: files of the old ones are no longer reachable.
+                withContext(Dispatchers.IO) { attachmentFiles.purgeExcept(emptySet()) }
+                UiMessage(R.string.restore_succeeded, count)
             }.getOrElse { UiMessage(R.string.restore_failed) }
         }
     }
@@ -190,10 +195,52 @@ class LedgerViewModel(application: Application) : AndroidViewModel(application) 
 
     fun delete(position: Position, onDone: () -> Unit) {
         viewModelScope.launch {
+            val attachments = repository.attachmentsFor(position.id)
             repository.delete(position)
+            // The rows are removed with the position; the files are removed here.
+            withContext(Dispatchers.IO) { attachments.forEach(attachmentFiles::delete) }
             onDone()
         }
     }
+
+    // Attachments
+
+    private val attachmentFiles = AttachmentFiles(application)
+
+    private val _attachmentError = MutableStateFlow(false)
+    /** True when the last attempt to attach a file failed. */
+    val attachmentError: StateFlow<Boolean> = _attachmentError.asStateFlow()
+
+    fun dismissAttachmentError() {
+        _attachmentError.value = false
+    }
+
+    fun observeAttachments(positionId: Long): Flow<List<Attachment>> = repository.observeAttachments(positionId)
+
+    fun addAttachment(position: Position, source: Uri) {
+        viewModelScope.launch {
+            runCatching {
+                val copied = withContext(Dispatchers.IO) { attachmentFiles.copy(source) }
+                repository.addAttachment(
+                    Attachment(
+                        positionId = position.id,
+                        name = copied.name,
+                        mimeType = copied.mimeType,
+                        fileName = copied.fileName,
+                    ),
+                )
+            }.onFailure { _attachmentError.value = true }
+        }
+    }
+
+    fun removeAttachment(attachment: Attachment) {
+        viewModelScope.launch {
+            repository.removeAttachment(attachment)
+            withContext(Dispatchers.IO) { attachmentFiles.delete(attachment) }
+        }
+    }
+
+    fun viewIntent(attachment: Attachment) = attachmentFiles.viewIntent(attachment)
 
     /** Quick action: records the full installment with today's date. */
     fun markPaid(position: Position, installment: Installment) =

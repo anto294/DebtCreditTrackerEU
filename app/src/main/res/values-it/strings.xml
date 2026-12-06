@@ -69,6 +69,14 @@
     <string name="counterparty_example">Scrivi un nome: verrà salvato per la prossima volta</string>
     <string name="forget_name">Rimuovi %1$s dai suggerimenti</string>
     <string name="scroll_for_more">Scorri per altro</string>
+    <string name="attachments_title">Documenti</string>
+    <string name="attachment_add">Aggiungi file</string>
+    <string name="attachments_empty">Nessun documento. Aggiungi il contratto o una ricevuta.</string>
+    <string name="attachments_note">I file vengono copiati nell\'app e non fanno parte del backup JSON.</string>
+    <string name="attachment_failed">Impossibile aggiungere il file.</string>
+    <string name="attachment_no_app">Nessuna app può aprire questo file.</string>
+    <string name="attachment_remove">Rimuovi documento</string>
+    <string name="attachment_remove_text">Rimuovere \"%1$s\" dall\'app? Il file originale non viene toccato.</string>
     <string name="send_reminder">Invia un messaggio di promemoria</string>
     <string name="reminder_message">Ciao %1$s, un promemoria: la rata di %2$s per \"%4$s\" scade il %3$s. Grazie!</string>
     <string name="digest_title">Questo mese</string>

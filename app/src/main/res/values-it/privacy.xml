@@ -10,7 +10,7 @@
     <string name="privacy_controller">Titolare del trattamento</string>
 
     <string name="privacy_data">Quali dati tratta l’app</string>
-    <string name="privacy_data_text">I dati che inserisci: nomi e importi di finanziamenti e prestiti, controparti (anche nomi di persone), entrate mensili, tassi, date, pagamenti e note, oltre alle preferenze (tema, promemoria, blocco).</string>
+    <string name="privacy_data_text">I dati che inserisci: nomi e importi di finanziamenti e prestiti, controparti (anche nomi di persone), entrate mensili, tassi, date, pagamenti e note, i documenti che alleghi (copiati nell\'archivio privato dell\'app), oltre alle preferenze (tema, promemoria, blocco).</string>
 
     <string name="privacy_storage">Dove stanno i dati</string>
     <string name="privacy_storage_text">Restano sul tuo dispositivo, nello spazio privato dell’app. L’app non ha il permesso di accesso a Internet, non ha account, pubblicità o strumenti di analisi, e non invia dati al titolare.</string>

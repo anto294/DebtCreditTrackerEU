@@ -64,6 +64,14 @@
     <string name="counterparty_example">Type a name; it is saved for next time</string>
     <string name="forget_name">Remove %1$s from suggestions</string>
     <string name="scroll_for_more">Scroll for more</string>
+    <string name="attachments_title">Documents</string>
+    <string name="attachment_add">Add file</string>
+    <string name="attachments_empty">No documents yet. Add the contract or a receipt.</string>
+    <string name="attachments_note">Files are copied into the app and are not part of the JSON backup.</string>
+    <string name="attachment_failed">The file could not be added.</string>
+    <string name="attachment_no_app">No app can open this file.</string>
+    <string name="attachment_remove">Remove document</string>
+    <string name="attachment_remove_text">Remove \"%1$s\" from the app? The original file is not touched.</string>
     <string name="send_reminder">Send a reminder message</string>
     <string name="reminder_message">Hi %1$s, a friendly reminder: the installment of %2$s for \"%4$s\" is due on %3$s. Thanks!</string>
     <string name="digest_title">This month</string>

@@ -1,5 +1,6 @@
 package com.drsprojects.monitoraggiocreditidebiti
 
+import com.drsprojects.monitoraggiocreditidebiti.data.Attachment
 import com.drsprojects.monitoraggiocreditidebiti.data.Income
 import com.drsprojects.monitoraggiocreditidebiti.data.LedgerDao
 import com.drsprojects.monitoraggiocreditidebiti.data.LedgerRepository
@@ -70,6 +71,24 @@ private class FakeDao : LedgerDao {
     }
 
     override suspend fun clearIncomes() = incomes.clear()
+
+    val attachments = mutableMapOf<Long, Attachment>()
+
+    override fun observeAttachments(positionId: Long): Flow<List<Attachment>> =
+        flowOf(attachments.values.filter { it.positionId == positionId })
+
+    override suspend fun attachmentsFor(positionId: Long) = attachments.values.filter { it.positionId == positionId }
+    override suspend fun attachmentsOnce() = attachments.values.toList()
+
+    override suspend fun saveAttachment(attachment: Attachment): Long {
+        val id = attachments.size + 1L
+        attachments[id] = attachment.copy(id = id)
+        return id
+    }
+
+    override suspend fun deleteAttachment(attachment: Attachment) {
+        attachments.remove(attachment.id)
+    }
 }
 
 class RepositoryTest {

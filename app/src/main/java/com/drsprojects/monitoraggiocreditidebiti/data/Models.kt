@@ -104,6 +104,29 @@ data class Income(
     val monthlyAmount: Double,
 )
 
+/** A file (contract, receipt...) copied into the app's private storage and linked to a position. */
+@Entity(
+    tableName = "attachments",
+    foreignKeys = [
+        ForeignKey(
+            entity = Position::class,
+            parentColumns = ["id"],
+            childColumns = ["positionId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index(value = ["positionId"])],
+)
+data class Attachment(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val positionId: Long,
+    /** Name shown to the user. */
+    val name: String,
+    val mimeType: String,
+    /** File name inside the attachments folder of the app. */
+    val fileName: String,
+)
+
 class Converters {
     @TypeConverter
     fun fromEpochDay(value: Long?): LocalDate? = value?.let { LocalDate.ofEpochDay(it) }

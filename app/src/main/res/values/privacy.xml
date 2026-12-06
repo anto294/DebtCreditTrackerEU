@@ -7,7 +7,7 @@
     <string name="privacy_controller">Data controller</string>
 
     <string name="privacy_data">What data the app processes</string>
-    <string name="privacy_data_text">The data you enter: names and amounts of loans, counterparties (including people’s names), your monthly income, rates, dates, payments and notes, plus your preferences (theme, reminders, lock).</string>
+    <string name="privacy_data_text">The data you enter: names and amounts of loans, counterparties (including people’s names), your monthly income, rates, dates, payments and notes, documents you attach (copied into the app’s private storage), plus your preferences (theme, reminders, lock).</string>
 
     <string name="privacy_storage">Where the data is kept</string>
     <string name="privacy_storage_text">It stays on your device, in the app’s private storage. The app has no Internet access permission, no accounts, advertising or analytics, and sends no data to the controller.</string>

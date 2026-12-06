@@ -25,6 +25,18 @@ class LedgerRepository(private val dao: LedgerDao) {
         dao.deleteIncome(income)
     }
 
+    fun observeAttachments(positionId: Long): Flow<List<Attachment>> = dao.observeAttachments(positionId)
+
+    suspend fun attachmentsFor(positionId: Long): List<Attachment> = dao.attachmentsFor(positionId)
+
+    suspend fun addAttachment(attachment: Attachment) {
+        dao.saveAttachment(attachment)
+    }
+
+    suspend fun removeAttachment(attachment: Attachment) {
+        dao.deleteAttachment(attachment)
+    }
+
     suspend fun save(position: Position, today: LocalDate = LocalDate.now()) {
         val previous = if (position.id != 0L) dao.positionOnce(position.id) else null
         val newId = dao.save(position)
