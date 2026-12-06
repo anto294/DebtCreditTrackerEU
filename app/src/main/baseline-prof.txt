@@ -1,0 +1,5 @@
+# Baseline profile: tells ART which code to compile ahead of time, so the first start and the first
+# scrolls do not run interpreted. The whole app is small enough to be listed with wildcards (H = hot,
+# S = used at startup, P = used after startup); regenerate it with a Macrobenchmark if the app grows.
+HSPLcom/drsprojects/monitoraggiocreditidebiti/**;->**(**)**
+Lcom/drsprojects/monitoraggiocreditidebiti/**;

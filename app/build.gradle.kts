@@ -44,6 +44,7 @@ android {
                 // Local testing of the optimized build only: ./gradlew installRelease -PdebugSigning
                 signingConfig = signingConfigs.getByName("debug")
             }
+            isShrinkResources = true
             optimization {
                 enable = true
                 // Whole app: restricting R8 to the androidx and kotlin packages made the
