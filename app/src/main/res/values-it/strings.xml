@@ -39,7 +39,7 @@
     <string name="no_debts">Nessun debito registrato</string>
     <string name="no_credits">Nessun credito registrato</string>
     <string name="tap_plus">Premi + per aggiungerne uno.</string>
-    <string name="search">Cerca nome o controparte</string>
+    <string name="search">Cerca</string>
     <string name="closed">Chiuse (%1$d)</string>
     <string name="no_results">Nessun risultato con questi filtri.</string>
 
@@ -242,6 +242,8 @@
     <string name="language">Lingua</string>
     <string name="filter_overdue">Scadute</string>
     <string name="sort_by">Ordina per</string>
+    <string name="filter">Filtra</string>
+    <string name="clear_filters">Rimuovi filtri</string>
     <string name="sort_next_due">Prossima scadenza</string>
     <string name="sort_balance">Residuo</string>
     <string name="sort_name">Nome</string>

@@ -8,6 +8,9 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 ## [Unreleased]
 
 ### Changed
+- A cleaner home screen: filtering and sorting are two icon buttons next to the search field instead
+  of two rows of chips. The filter button shows how many filters are on and has a "Clear filters"
+  entry; the sort button marks the order in use.
 - The entry form asks for the first installment date. The disbursement date is optional, behind a
   switch, and only refines the APRC; without it, it is taken as one month before the first
   installment.

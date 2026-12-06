@@ -36,7 +36,7 @@
     <string name="no_debts">No debts yet</string>
     <string name="no_credits">No credits yet</string>
     <string name="tap_plus">Tap + to add one.</string>
-    <string name="search">Search name or counterparty</string>
+    <string name="search">Search</string>
     <string name="closed">Closed (%1$d)</string>
     <string name="no_results">No results for these filters.</string>
 
@@ -233,6 +233,8 @@
     <string name="language">Language</string>
     <string name="filter_overdue">Overdue</string>
     <string name="sort_by">Sort by</string>
+    <string name="filter">Filter</string>
+    <string name="clear_filters">Clear filters</string>
     <string name="sort_next_due">Next due date</string>
     <string name="sort_balance">Balance</string>
     <string name="sort_name">Name</string>

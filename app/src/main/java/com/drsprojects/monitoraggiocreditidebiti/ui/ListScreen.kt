@@ -1,7 +1,6 @@
 package com.drsprojects.monitoraggiocreditidebiti.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,26 +11,30 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Repeat
+import com.composables.icons.lucide.ArrowUpDown
+import com.composables.icons.lucide.ListFilter
 import com.composables.icons.lucide.ChartPie
 import com.composables.icons.lucide.Info
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -358,7 +361,7 @@ private fun PositionCard(position: Position, summary: PositionSummary, onClick: 
     }
 }
 
-/** Search, category filter and closed positions. */
+/** Search field with two icon buttons next to it: one opens the filters, the other the sort order. */
 @Composable
 private fun Filters(
     query: String,
@@ -375,59 +378,127 @@ private fun Filters(
     order: PositionOrder,
     onOrderChange: (PositionOrder) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         OutlinedTextField(
             value = query,
             onValueChange = onQueryChange,
-            placeholder = { Text(stringResource(R.string.search)) },
+            placeholder = { Text(stringResource(R.string.search), maxLines = 1) },
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
             singleLine = true,
             shape = CircleShape,
-            modifier = Modifier.fillMaxWidth().testTag("search"),
+            modifier = Modifier.weight(1f).testTag("search"),
         )
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (closedCount > 0 || showClosed) {
-                FilterChip(
-                    selected = showClosed,
-                    onClick = { onShowClosedChange(!showClosed) },
-                    label = { Text(stringResource(R.string.closed, closedCount)) },
-                    modifier = Modifier.testTag("closed"),
-                )
-            }
-            if (hasOverdue || overdueOnly) {
-                FilterChip(
-                    selected = overdueOnly,
-                    onClick = { onOverdueOnlyChange(!overdueOnly) },
-                    label = { Text(stringResource(R.string.filter_overdue)) },
-                    modifier = Modifier.testTag("overdue-only"),
-                )
-            }
-            if (categories.size > 1 || category != null) {
-                categories.forEach { option ->
-                    FilterChip(
-                        selected = category == option,
-                        onClick = { onCategoryChange(if (category == option) null else option) },
-                        label = { Text(stringResource(option.labelRes)) },
-                    )
-                }
+        FilterMenu(
+            categories = categories,
+            category = category,
+            onCategoryChange = onCategoryChange,
+            showClosed = showClosed,
+            onShowClosedChange = onShowClosedChange,
+            closedCount = closedCount,
+            overdueOnly = overdueOnly,
+            onOverdueOnlyChange = onOverdueOnlyChange,
+            hasOverdue = hasOverdue,
+        )
+        SortMenu(order, onOrderChange)
+    }
+}
+
+/**
+ * Filter button: a badge counts the filters in use. Only the filters that can change something are
+ * offered, and the button is hidden when there are none.
+ */
+@Composable
+private fun FilterMenu(
+    categories: List<Category>,
+    category: Category?,
+    onCategoryChange: (Category?) -> Unit,
+    showClosed: Boolean,
+    onShowClosedChange: (Boolean) -> Unit,
+    closedCount: Int,
+    overdueOnly: Boolean,
+    onOverdueOnlyChange: (Boolean) -> Unit,
+    hasOverdue: Boolean,
+) {
+    val hasClosedOption = closedCount > 0 || showClosed
+    val hasOverdueOption = hasOverdue || overdueOnly
+    val hasCategoryOptions = categories.size > 1 || category != null
+    if (!hasClosedOption && !hasOverdueOption && !hasCategoryOptions) return
+
+    var expanded by remember { mutableStateOf(false) }
+    val activeCount = listOf(showClosed, overdueOnly, category != null).count { it }
+    Box {
+        IconButton(onClick = { expanded = true }, modifier = Modifier.testTag("filter")) {
+            BadgedBox(badge = { if (activeCount > 0) Badge { Text(activeCount.toString()) } }) {
+                Icon(Lucide.ListFilter, contentDescription = stringResource(R.string.filter))
             }
         }
-        Row(
-            Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(stringResource(R.string.sort_by), style = MaterialTheme.typography.labelLarge)
-            PositionOrder.entries.forEach { option ->
-                FilterChip(
-                    selected = order == option,
-                    onClick = { onOrderChange(option) },
-                    label = { Text(stringResource(option.labelRes)) },
-                    modifier = Modifier.testTag("order-${option.name}"),
+        // The menu stays open while toggling, so that several filters can be combined.
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            if (hasClosedOption) {
+                ChoiceItem(stringResource(R.string.closed, closedCount), showClosed, "closed") {
+                    onShowClosedChange(!showClosed)
+                }
+            }
+            if (hasOverdueOption) {
+                ChoiceItem(stringResource(R.string.filter_overdue), overdueOnly, "overdue-only") {
+                    onOverdueOnlyChange(!overdueOnly)
+                }
+            }
+            if (hasCategoryOptions) {
+                if (hasClosedOption || hasOverdueOption) HorizontalDivider()
+                categories.forEach { option ->
+                    ChoiceItem(stringResource(option.labelRes), category == option, "filter-category-${option.name}") {
+                        onCategoryChange(if (category == option) null else option)
+                    }
+                }
+            }
+            if (activeCount > 0) {
+                HorizontalDivider()
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.clear_filters)) },
+                    onClick = {
+                        onShowClosedChange(false)
+                        onOverdueOnlyChange(false)
+                        onCategoryChange(null)
+                        expanded = false
+                    },
+                    modifier = Modifier.testTag("clear-filters"),
                 )
             }
         }
     }
+}
+
+/** Sort button: the menu lists the orders and marks the one in use. */
+@Composable
+private fun SortMenu(order: PositionOrder, onOrderChange: (PositionOrder) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { expanded = true }, modifier = Modifier.testTag("sort")) {
+            Icon(Lucide.ArrowUpDown, contentDescription = stringResource(R.string.sort_by))
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            PositionOrder.entries.forEach { option ->
+                ChoiceItem(stringResource(option.labelRes), order == option, "order-${option.name}") {
+                    onOrderChange(option)
+                    expanded = false
+                }
+            }
+        }
+    }
+}
+
+/** Menu entry that shows a check mark while it is selected. */
+@Composable
+private fun ChoiceItem(text: String, selected: Boolean, tag: String, onClick: () -> Unit) {
+    DropdownMenuItem(
+        text = { Text(text) },
+        trailingIcon = {
+            if (selected) Icon(Icons.Default.Check, contentDescription = stringResource(R.string.selected))
+        },
+        onClick = onClick,
+        modifier = Modifier.testTag(tag),
+    )
 }
 
 @Composable
