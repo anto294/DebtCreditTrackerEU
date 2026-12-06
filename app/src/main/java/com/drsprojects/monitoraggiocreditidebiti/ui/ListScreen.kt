@@ -98,7 +98,7 @@ fun ListScreen(
         ofType.associateWith { Amortization.summarize(it, paymentsByPosition[it.id].orEmpty(), today) }
     }
     val open = remember(summaries) { summaries.values.filter { !it.isClosed } }
-    val freeOn = remember(open) { Analytics.freeOn(open) }
+    val freeOn = remember(open, today) { Analytics.freeOn(open, today) }
     val visible = remember(ofType, summaries, query, category, showClosed, overdueOnly, order) {
         Analytics.sort(
             Analytics.filter(ofType, query, category)

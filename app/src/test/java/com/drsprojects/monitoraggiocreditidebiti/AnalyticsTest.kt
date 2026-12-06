@@ -52,7 +52,16 @@ class AnalyticsTest {
         val summaries = listOf(debt, longer).map { Amortization.summarize(it, emptyList(), today) }
 
         assertEquals(LocalDate.of(2026, 1, 10), summaries[0].endDate)
-        assertEquals(LocalDate.of(2027, 1, 10), Analytics.freeOn(summaries))
+        assertEquals(LocalDate.of(2027, 1, 10), Analytics.freeOn(summaries, today))
+    }
+
+    @Test
+    fun freeOnIsNeverInThePastWhileTheScheduleIsOverdue() {
+        val today = LocalDate.of(2027, 6, 15)
+        val overdue = Amortization.summarize(debt, emptyList(), today)
+
+        assertEquals(LocalDate.of(2026, 1, 10), overdue.endDate)
+        assertEquals(today, Analytics.freeOn(listOf(overdue), today))
     }
 
     @Test
@@ -63,9 +72,10 @@ class AnalyticsTest {
         val closed = Amortization.summarize(debt, paid, LocalDate.of(2026, 2, 1))
         val open = Amortization.summarize(credit, emptyList(), LocalDate.of(2026, 2, 1))
 
-        assertEquals(null, Analytics.freeOn(listOf(closed)))
-        assertEquals(open.endDate, Analytics.freeOn(listOf(closed, open)))
-        assertEquals(null, Analytics.freeOn(emptyList()))
+        val today = LocalDate.of(2025, 6, 1)
+        assertEquals(null, Analytics.freeOn(listOf(closed), today))
+        assertEquals(open.endDate, Analytics.freeOn(listOf(closed, open), today))
+        assertEquals(null, Analytics.freeOn(emptyList(), today))
     }
 
     @Test
