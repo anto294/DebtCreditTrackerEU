@@ -22,8 +22,8 @@ import com.drsprojects.monitoraggiocreditidebiti.R
 import com.drsprojects.monitoraggiocreditidebiti.domain.Counterparties
 
 /**
- * Counterparty field with suggestions of European banks and lenders.
- * Free text is always allowed, so a person can be entered too.
+ * Counterparty field with suggestions taken from the names already entered by the user.
+ * Free text is always allowed: a new name is simply saved with the position.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -31,10 +31,10 @@ fun CounterpartyField(
     value: String,
     onValueChange: (String) -> Unit,
     label: String,
-    suggestionsEnabled: Boolean,
+    knownNames: List<String>,
 ) {
     var open by remember { mutableStateOf(false) }
-    val suggestions = if (suggestionsEnabled && open) Counterparties.suggest(value) else emptyList()
+    val suggestions = if (open) Counterparties.suggest(value, knownNames) else emptyList()
 
     ExposedDropdownMenuBox(expanded = suggestions.isNotEmpty(), onExpandedChange = { open = it }) {
         OutlinedTextField(

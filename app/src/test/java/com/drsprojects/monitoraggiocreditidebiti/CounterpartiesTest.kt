@@ -8,30 +8,36 @@ import org.junit.Test
 
 class CounterpartiesTest {
 
+    private val known = Counterparties.known(listOf("Crédit Agricole", "Marco", "Intesa", "intesa ", "Marco", "Intesa"))
+
     @Test
-    fun emptyTextShowsTheFirstSuggestions() {
-        assertEquals(6, Counterparties.suggest("").size)
-        assertEquals(Counterparties.suggested.take(6), Counterparties.suggest(""))
+    fun knownNamesAreDistinctAndMostUsedFirst() {
+        assertEquals(listOf("Intesa", "Marco", "Crédit Agricole"), known)
+    }
+
+    @Test
+    fun nothingIsSuggestedWhenNothingWasEntered() {
+        assertTrue(Counterparties.suggest("", emptyList()).isEmpty())
+    }
+
+    @Test
+    fun emptyTextShowsKnownNames() {
+        assertEquals(known, Counterparties.suggest("", known))
+        assertEquals(2, Counterparties.suggest("", known, limit = 2).size)
     }
 
     @Test
     fun filtersByTextIgnoringCase() {
-        assertEquals(listOf("Intesa Sanpaolo"), Counterparties.suggest("INTESA"))
+        assertEquals(listOf("Intesa"), Counterparties.suggest("INTE", known))
     }
 
     @Test
     fun ignoresAccents() {
-        // "credit" finds "Crédit Agricole" without the accent.
-        assertTrue(Counterparties.suggest("credit").contains("Crédit Agricole"))
+        assertTrue(Counterparties.suggest("credit", known).contains("Crédit Agricole"))
     }
 
     @Test
     fun doesNotSuggestTheTextAlreadyTyped() {
-        assertFalse(Counterparties.suggest("Santander").contains("Santander"))
-    }
-
-    @Test
-    fun aPersonHasNoSuggestions() {
-        assertTrue(Counterparties.suggest("Mario Rossi").isEmpty())
+        assertFalse(Counterparties.suggest("Marco", known).contains("Marco"))
     }
 }

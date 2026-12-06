@@ -2,29 +2,26 @@ package com.drsprojects.monitoraggiocreditidebiti.domain
 
 import java.text.Normalizer
 
-/** European banks and consumer credit companies, offered as suggestions. */
+/** Suggestions for the counterparty field, built from the names the user already entered. */
 object Counterparties {
 
-    val suggested: List<String> = listOf(
-        // Italian banks
-        "Intesa Sanpaolo", "UniCredit", "Banco BPM", "BPER Banca", "Mediobanca", "Fineco Bank",
-        "Banca Mediolanum", "Banca Sella",
-        // European banks and groups
-        "BNP Paribas", "Crédit Agricole", "Société Générale", "Santander", "BBVA", "Deutsche Bank",
-        "Commerzbank", "ING", "ABN AMRO", "Rabobank", "N26", "bunq", "Revolut",
-        // Consumer credit companies
-        "Compass", "Agos", "Findomestic", "Cofidis", "Younited", "Santander Consumer Bank", "Sofinco",
-    )
+    /** Distinct known names, most used first, then alphabetical. */
+    fun known(entered: List<String>): List<String> =
+        entered.map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .groupBy { normalize(it) }
+            .values
+            .sortedWith(compareByDescending<List<String>> { it.size }.thenBy { normalize(it.first()) })
+            .map { it.first() }
 
     /**
-     * Suggestions for the typed text, ignoring case and accents.
+     * Suggestions among [known] names for the typed text, ignoring case and accents.
      * Empty text returns the first entries. An identical entry is not suggested.
      */
-    fun suggest(text: String, limit: Int = 6): List<String> {
+    fun suggest(text: String, known: List<String>, limit: Int = 6): List<String> {
         val query = normalize(text)
-        if (query.isEmpty()) return suggested.take(limit)
-        return suggested
-            .filter { normalize(it).contains(query) && normalize(it) != query }
+        return known
+            .filter { query.isEmpty() || (normalize(it).contains(query) && normalize(it) != query) }
             .take(limit)
     }
 

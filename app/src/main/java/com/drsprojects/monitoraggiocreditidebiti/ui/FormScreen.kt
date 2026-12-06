@@ -49,6 +49,7 @@ import com.drsprojects.monitoraggiocreditidebiti.data.Category
 import com.drsprojects.monitoraggiocreditidebiti.data.Position
 import com.drsprojects.monitoraggiocreditidebiti.data.PositionType
 import com.drsprojects.monitoraggiocreditidebiti.domain.Amortization
+import com.drsprojects.monitoraggiocreditidebiti.domain.Counterparties
 import com.drsprojects.monitoraggiocreditidebiti.domain.Term
 import com.drsprojects.monitoraggiocreditidebiti.domain.TermUnit
 import kotlinx.coroutines.flow.flowOf
@@ -66,6 +67,9 @@ fun FormScreen(
         if (id == 0L) flowOf<Position?>(null) else vm.observePosition(id)
     }.collectAsState(initial = null)
 
+    val positions by vm.positions.collectAsState()
+    val knownCounterparties = remember(positions) { Counterparties.known(positions.map { it.counterparty }) }
+
     if (id != 0L && existing == null) {
         Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.loading)) }) }) { padding ->
             Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -78,6 +82,7 @@ fun FormScreen(
             existing = existing,
             onSave = { position -> vm.save(position, onDone) },
             onBack = onDone,
+            knownCounterparties = knownCounterparties,
         )
     }
 }
@@ -89,6 +94,7 @@ internal fun FormContent(
     existing: Position?,
     onSave: (Position) -> Unit,
     onBack: () -> Unit,
+    knownCounterparties: List<String> = emptyList(),
 ) {
     val isDebt = type == PositionType.DEBT
     val initialTerm = existing?.let { Term.fromMonths(it.termMonths) }
@@ -223,7 +229,7 @@ internal fun FormContent(
                     value = counterparty,
                     onValueChange = { counterparty = it },
                     label = stringResource(if (isDebt) R.string.counterparty_debt else R.string.counterparty_credit),
-                    suggestionsEnabled = isDebt,
+                    knownNames = knownCounterparties,
                 )
             }
 
