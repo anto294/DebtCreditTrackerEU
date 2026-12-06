@@ -1,7 +1,6 @@
 package com.drsprojects.monitoraggiocreditidebiti.data
 
 import android.content.Context
-import androidx.room.AutoMigration
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Delete
@@ -104,9 +103,9 @@ interface LedgerDao {
 
 @Database(
     entities = [Position::class, Payment::class, Income::class, Attachment::class],
-    version = 3,
+    // Not released yet: the schema stays at version 1 until the first release, so no migrations exist.
+    version = 1,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
 )
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
