@@ -97,6 +97,16 @@ class ScreensTest {
     }
 
     @Test
+    fun aboutOpensFromTheMenuAndShowsTheLinks() {
+        showList()
+        rule.onNodeWithTag("menu").performClick()
+        rule.onNodeWithTag("menu-about").performClick()
+        rule.onNodeWithTag("about-version").assertExists()
+        rule.onNodeWithTag("about-website").assertExists()
+        rule.onNodeWithTag("about-source").assertExists()
+    }
+
+    @Test
     fun tappingPositionOpensDetail() {
         var aperta = 0L
         showList(onOpen = { aperta = it })

@@ -7,9 +7,10 @@ import android.content.pm.PackageManager
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -25,25 +26,30 @@ internal const val SOURCE_URL = "https://github.com/anto294/DebtCreditTrackerEU"
 
 /** App name, version and the links of the developer. The links open in the browser: the app has no Internet access. */
 @Composable
-fun AboutSection() {
+fun AboutDialog(onClose: () -> Unit) {
     val context = LocalContext.current
     val version = remember { versionName(context) }
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text(stringResource(R.string.about), style = MaterialTheme.typography.titleMedium)
-        Text(
-            stringResource(R.string.about_version, stringResource(R.string.app_name), version),
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.testTag("about-version"),
-        )
-        OutlinedButton(
-            onClick = { openLink(context, WEBSITE_URL) },
-            modifier = Modifier.fillMaxWidth().testTag("about-website"),
-        ) { Text(stringResource(R.string.about_website)) }
-        OutlinedButton(
-            onClick = { openLink(context, SOURCE_URL) },
-            modifier = Modifier.fillMaxWidth().testTag("about-source"),
-        ) { Text(stringResource(R.string.about_source)) }
-    }
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(stringResource(R.string.about)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    stringResource(R.string.about_version, stringResource(R.string.app_name), version),
+                    modifier = Modifier.testTag("about-version"),
+                )
+                OutlinedButton(
+                    onClick = { openLink(context, WEBSITE_URL) },
+                    modifier = Modifier.fillMaxWidth().testTag("about-website"),
+                ) { Text(stringResource(R.string.about_website)) }
+                OutlinedButton(
+                    onClick = { openLink(context, SOURCE_URL) },
+                    modifier = Modifier.fillMaxWidth().testTag("about-source"),
+                ) { Text(stringResource(R.string.about_source)) }
+            }
+        },
+        confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.close)) } },
+    )
 }
 
 private fun versionName(context: Context): String = try {

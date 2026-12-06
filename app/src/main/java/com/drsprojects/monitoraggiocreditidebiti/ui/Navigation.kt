@@ -161,7 +161,6 @@ fun AppNavigation(vm: LedgerViewModel) {
                         onCancelPassword = vm::cancelPasswordRequest,
                     )
                     PrivacySection()
-                    AboutSection()
                 },
             )
         }

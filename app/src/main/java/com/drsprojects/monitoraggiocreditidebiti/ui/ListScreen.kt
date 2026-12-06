@@ -17,7 +17,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
@@ -28,6 +27,8 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Repeat
+import com.composables.icons.lucide.ChartPie
+import com.composables.icons.lucide.Info
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
@@ -175,6 +176,7 @@ private fun MainMenu(
     onSettings: () -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
+    var showAbout by rememberSaveable { mutableStateOf(false) }
     fun choose(action: () -> Unit) {
         expanded = false
         action()
@@ -186,7 +188,7 @@ private fun MainMenu(
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.overview)) },
-                leadingIcon = { Icon(Icons.Default.Info, contentDescription = null) },
+                leadingIcon = { Icon(Lucide.ChartPie, contentDescription = null) },
                 onClick = { choose(onOverview) },
             )
             DropdownMenuItem(
@@ -205,8 +207,15 @@ private fun MainMenu(
                 leadingIcon = { Icon(Icons.Default.Settings, contentDescription = null) },
                 onClick = { choose(onSettings) },
             )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.about)) },
+                leadingIcon = { Icon(Lucide.Info, contentDescription = null) },
+                onClick = { choose { showAbout = true } },
+                modifier = Modifier.testTag("menu-about"),
+            )
         }
     }
+    if (showAbout) AboutDialog(onClose = { showAbout = false })
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
