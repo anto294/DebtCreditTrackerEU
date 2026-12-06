@@ -59,8 +59,12 @@ and checksums. Publishing to Google Play is described in [docs/PUBLISHING.md](do
 
 Download `app-release.apk` from the [latest release](https://github.com/anto294/DebtCreditTrackerEU/releases/latest),
 allow installing from your browser or file manager when Android asks, and open the file.
-Check the download with `SHA256SUMS.txt`. Releases are signed with the project's own key, so
-updates install over previous versions.
+
+- **Integrity** (corrupted download): `sha256sum -c --ignore-missing SHA256SUMS.txt`.
+- **Authenticity**: `apksigner verify --print-certs app-release.apk` must show the certificate
+  SHA-256 digest `d26d81cb7fa7bf2e09c0a9e163a47ad70b6ea767f640876dff26b95ff6806055`.
+- From v1.0.1 on, releases are signed with this key and update each other in place. An install
+  signed differently (v1.0.0, a debug build, a store build) must be uninstalled first.
 
 ## Contributing
 
