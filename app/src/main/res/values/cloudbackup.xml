@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="cloud_backup">Back up to my Google account</string>
-    <string name="cloud_backup_description">Android may copy the app data, including names and amounts, to your Google account. Turning it off stops new copies; one already saved stays until Google replaces or deletes it. Moving to a new phone is not affected.</string>
+    <string name="cloud_backup_description">Off by default. If you turn it on, Android may copy the app data, including names and amounts, to your Google account. Turning it off stops new copies; one already saved stays until Google replaces or deletes it. Moving to a new phone is not affected.</string>
+    <string name="cloud_backup_confirm_title">Copy the data to Google?</string>
+    <string name="cloud_backup_confirm_text">Android will be able to copy the data of this app to your Google account: names, amounts, notes and attachments. Google keeps it in your account, not the app, and nothing is sent to the developer. You can turn it off at any time, but a copy already saved stays there until Google replaces or deletes it. The app lock settings are never copied.</string>
+    <string name="cloud_backup_confirm">Turn on</string>
 </resources>

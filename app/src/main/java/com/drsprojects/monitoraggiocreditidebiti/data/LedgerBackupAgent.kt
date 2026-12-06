@@ -10,15 +10,15 @@ class CloudBackupPreferences(context: Context) {
 
     private val prefs = context.applicationContext.getSharedPreferences("settings", Context.MODE_PRIVATE)
 
-    /** On by default, as it was before the user could choose. */
+    /** Off until the user turns it on and confirms: nothing goes to the cloud without an explicit choice. */
     var enabled: Boolean
-        get() = prefs.getBoolean(KEY, true)
+        get() = prefs.getBoolean(KEY, false)
         set(value) {
             prefs.edit().putBoolean(KEY, value).apply()
         }
 
     private companion object {
-        const val KEY = "cloudBackup"
+        const val KEY = "cloud_backup"
     }
 }
 

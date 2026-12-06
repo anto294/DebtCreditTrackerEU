@@ -33,7 +33,7 @@ Everything stays on the device: no account, no server, no tracking.
 - **Home-screen widget** with the next instalments (hidden while the app lock is on).
 - **Privacy and security**: biometric / device-credential app lock, screen protection in recents,
   JSON backup optionally **encrypted with a password** (PBKDF2-HMAC-SHA256, 600 000 iterations + AES-256-GCM).
-  You decide whether Android may back the data up to your Google account.
+  The copy to your Google account is off by default and needs your confirmation.
   See the [privacy policy](docs/PRIVACY.md).
 - **Personalisation**: light/dark/system theme, colour palettes and Material You, per-app language
   (English, Italian), choice of the currency (euro-area and other European currencies, no conversion),
