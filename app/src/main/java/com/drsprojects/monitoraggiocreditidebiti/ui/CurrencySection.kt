@@ -29,6 +29,12 @@ import androidx.compose.ui.unit.dp
 import com.drsprojects.monitoraggiocreditidebiti.R
 import java.util.Currency
 
+/** "EUR · Euro"; just the code when this device does not know it. */
+private fun currencyLabel(code: String, locale: java.util.Locale): String {
+    val name = runCatching { Currency.getInstance(code).getDisplayName(locale) }.getOrNull()
+    return if (name == null) code else "$code · $name"
+}
+
 /** Choice of the currency of the ledger. A change only relabels the amounts, so it asks for confirmation. */
 @Composable
 fun CurrencySection(currency: String, onChange: (String) -> Unit) {
@@ -42,7 +48,7 @@ fun CurrencySection(currency: String, onChange: (String) -> Unit) {
         OutlinedButton(
             onClick = { choosing = true },
             modifier = Modifier.fillMaxWidth().testTag("currency"),
-        ) { Text("$currency · ${Currency.getInstance(currency).getDisplayName(locale)}") }
+        ) { Text(currencyLabel(currency, locale)) }
         Text(
             stringResource(R.string.currency_description),
             style = MaterialTheme.typography.bodySmall,
@@ -70,7 +76,7 @@ fun CurrencySection(currency: String, onChange: (String) -> Unit) {
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             RadioButton(selected = code == currency, onClick = null)
-                            Text("$code · ${Currency.getInstance(code).getDisplayName(locale)}")
+                            Text(currencyLabel(code, locale))
                         }
                     }
                 }
