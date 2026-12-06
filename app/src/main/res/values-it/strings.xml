@@ -293,6 +293,11 @@
     <string name="estimated_schedule">Piano stimato</string>
     <string name="csv">CSV</string>
     <string name="pdf">PDF</string>
+    <string name="widget_title">Prossime scadenze</string>
+    <string name="widget_description">Le prossime rate da pagare o incassare.</string>
+    <string name="widget_empty">Niente in scadenza: tutto saldato.</string>
+    <string name="widget_locked">Il blocco dell’app è attivo: apri l’app per vedere le scadenze.</string>
+    <string name="widget_overdue">Scaduta · %1$s</string>
     <string name="chart_title_monthly">Prossimi 12 mesi</string>
     <string name="chart_title_balance">Residuo nel tempo</string>
     <string name="chart_to_pay">Da pagare</string>

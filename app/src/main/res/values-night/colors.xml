@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home screen widget, dark theme: light text on a dark card. -->
+    <color name="widget_background">#F21B1B1F</color>
+    <color name="widget_text">#FFE4E1E6</color>
+    <color name="widget_text_secondary">#FFC7C5CD</color>
+    <color name="widget_debt">#FFFFB4AB</color>
+    <color name="widget_credit">#FF7DDB9B</color>
+</resources>

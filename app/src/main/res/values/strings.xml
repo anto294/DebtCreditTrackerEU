@@ -282,6 +282,11 @@
     <string name="estimated_schedule">Estimated schedule</string>
     <string name="csv">CSV</string>
     <string name="pdf">PDF</string>
+    <string name="widget_title">Next due dates</string>
+    <string name="widget_description">The next installments to pay or receive.</string>
+    <string name="widget_empty">Nothing due: all settled.</string>
+    <string name="widget_locked">App lock is on: open the app to see the due dates.</string>
+    <string name="widget_overdue">Overdue · %1$s</string>
     <string name="chart_title_monthly">Next 12 months</string>
     <string name="chart_title_balance">Remaining balance over time</string>
     <string name="chart_to_pay">To pay</string>

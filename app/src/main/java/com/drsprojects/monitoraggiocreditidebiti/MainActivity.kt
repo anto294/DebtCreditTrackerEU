@@ -27,6 +27,7 @@ import com.drsprojects.monitoraggiocreditidebiti.ui.LedgerTheme
 import com.drsprojects.monitoraggiocreditidebiti.ui.LedgerViewModel
 import com.drsprojects.monitoraggiocreditidebiti.ui.LockScreen
 import com.drsprojects.monitoraggiocreditidebiti.ui.ThemeSettings
+import com.drsprojects.monitoraggiocreditidebiti.widget.NextDueWidget
 
 /**
  * AppCompatActivity (a FragmentActivity, as BiometricPrompt requires for app locking)
@@ -71,6 +72,8 @@ class MainActivity : AppCompatActivity() {
     override fun onStop() {
         super.onStop()
         if (!isChangingConfigurations) vm.onBackgrounded()
+        // Data may have changed while the app was open: keep the home screen widget in step.
+        NextDueWidget.update(applicationContext)
     }
 
     private fun applySystemBars(dark: Boolean) {
