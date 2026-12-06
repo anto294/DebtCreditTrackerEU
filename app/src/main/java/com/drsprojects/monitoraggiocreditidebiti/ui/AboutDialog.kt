@@ -21,7 +21,8 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import com.drsprojects.monitoraggiocreditidebiti.R
 
-internal const val WEBSITE_URL = "https://drsprojects.app"
+internal const val WEBSITE_HOST = "drsprojects.app"
+internal const val WEBSITE_URL = "https://$WEBSITE_HOST"
 internal const val SOURCE_URL = "https://github.com/anto294/DebtCreditTrackerEU"
 
 /** App name, version and the links of the developer. The links open in the browser: the app has no Internet access. */
@@ -41,7 +42,7 @@ fun AboutDialog(onClose: () -> Unit) {
                 OutlinedButton(
                     onClick = { openLink(context, WEBSITE_URL) },
                     modifier = Modifier.fillMaxWidth().testTag("about-website"),
-                ) { Text(stringResource(R.string.about_website)) }
+                ) { Text(stringResource(R.string.about_website, WEBSITE_HOST)) }
                 OutlinedButton(
                     onClick = { openLink(context, SOURCE_URL) },
                     modifier = Modifier.fillMaxWidth().testTag("about-source"),
