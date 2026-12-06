@@ -16,17 +16,32 @@ android {
         applicationId = "com.drsprojects.monitoraggiocreditidebiti"
         minSdk = 24
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.0.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // The release key never lives in the repository: it comes from environment variables
+    // (CI secrets, or your shell) and the build stays unsigned when they are missing.
+    val releaseKeystore = System.getenv("RELEASE_KEYSTORE_FILE")
+    if (releaseKeystore != null) {
+        signingConfigs {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = System.getenv("RELEASE_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("RELEASE_KEY_ALIAS")
+                keyPassword = System.getenv("RELEASE_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // Local testing of the optimized build only: ./gradlew installRelease -PdebugSigning
-            // Publishing requires your own signing key.
-            if (project.hasProperty("debugSigning")) {
+            if (releaseKeystore != null) {
+                signingConfig = signingConfigs.getByName("release")
+            } else if (project.hasProperty("debugSigning")) {
+                // Local testing of the optimized build only: ./gradlew installRelease -PdebugSigning
                 signingConfig = signingConfigs.getByName("debug")
             }
             optimization {
