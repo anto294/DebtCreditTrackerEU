@@ -36,12 +36,18 @@ fun CurrencySection(currency: String, onChange: (String) -> Unit) {
     var choosing by rememberSaveable { mutableStateOf(false) }
     var pending by rememberSaveable { mutableStateOf<String?>(null) }
 
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.currency_title), style = MaterialTheme.typography.titleMedium)
-            Text(stringResource(R.string.currency_description), style = MaterialTheme.typography.bodySmall)
-        }
-        OutlinedButton(onClick = { choosing = true }, modifier = Modifier.testTag("currency")) { Text(currency) }
+    // Same layout as the language and theme sections: title, then the control over the full width.
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Text(stringResource(R.string.currency_title), style = MaterialTheme.typography.titleMedium)
+        OutlinedButton(
+            onClick = { choosing = true },
+            modifier = Modifier.fillMaxWidth().testTag("currency"),
+        ) { Text("$currency · ${Currency.getInstance(currency).getDisplayName(locale)}") }
+        Text(
+            stringResource(R.string.currency_description),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 
     if (choosing) {

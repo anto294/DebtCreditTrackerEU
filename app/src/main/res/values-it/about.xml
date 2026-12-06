@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about">Informazioni</string>
+    <string name="about_version">%1$s · versione %2$s</string>
+    <string name="about_website">Sito web: drsprojects.app</string>
+    <string name="about_source">Codice sorgente su GitHub</string>
+</resources>
