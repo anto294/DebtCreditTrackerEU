@@ -8,7 +8,11 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -77,6 +81,8 @@ class MainActivity : FragmentActivity() {
     }
 }
 
+private val MAX_CONTENT_WIDTH = 640.dp
+
 @Composable
 private fun AppRoot(vm: LedgerViewModel, themeSettings: ThemeSettings) {
     val unlocked by vm.unlocked.collectAsState()
@@ -85,11 +91,16 @@ private fun AppRoot(vm: LedgerViewModel, themeSettings: ThemeSettings) {
     val state = rememberSaveableStateHolder()
     LedgerTheme(themeSettings) {
         Surface(Modifier.fillMaxSize()) {
-            if (unlocked) {
-                state.SaveableStateProvider("app") { AppNavigation(vm) }
-                if (!noticeAccepted) FirstRunNotice(onAccept = vm::acceptNotice)
-            } else {
-                LockScreen(onUnlocked = vm::unlock)
+            // On tablets and in landscape the content stays readable: a centered column of limited width.
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                Box(Modifier.widthIn(max = MAX_CONTENT_WIDTH).fillMaxSize()) {
+                    if (unlocked) {
+                        state.SaveableStateProvider("app") { AppNavigation(vm) }
+                        if (!noticeAccepted) FirstRunNotice(onAccept = vm::acceptNotice)
+                    } else {
+                        LockScreen(onUnlocked = vm::unlock)
+                    }
+                }
             }
         }
     }

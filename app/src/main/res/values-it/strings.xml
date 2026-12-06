@@ -69,6 +69,19 @@
     <string name="counterparty_example">Scrivi un nome: verrà salvato per la prossima volta</string>
     <string name="forget_name">Rimuovi %1$s dai suggerimenti</string>
     <string name="scroll_for_more">Scorri per altro</string>
+    <string name="send_reminder">Invia un messaggio di promemoria</string>
+    <string name="reminder_message">Ciao %1$s, un promemoria: la rata di %2$s per \"%4$s\" scade il %3$s. Grazie!</string>
+    <string name="digest_title">Questo mese</string>
+    <string name="digest_text">Da pagare: %1$s. Da ricevere: %2$s.</string>
+    <string name="load_alert_title">Rate pesanti</string>
+    <string name="load_alert_text">Le rate pesano il %1$s delle tue entrate, sopra la soglia del %2$s.</string>
+    <string name="simulation_interest_saved">Interessi risparmiati: %1$s</string>
+    <string name="simulation_new_installment">Nuova rata: %1$s</string>
+    <string name="simulation_new_end">Ultima rata: %1$s</string>
+    <plurals name="simulation_installments_saved">
+        <item quantity="one">%1$d rata in meno</item>
+        <item quantity="other">%1$d rate in meno</item>
+    </plurals>
     <string name="income_above_threshold">Sopra la tua soglia di avviso del %1$s</string>
     <string name="income_threshold">Soglia di avviso (%)</string>
     <string name="income_threshold_help">La barra diventa rossa sopra questa quota delle entrate. Molti finanziatori considerano prudente circa il 35 per cento.</string>

@@ -64,6 +64,19 @@
     <string name="counterparty_example">Type a name; it is saved for next time</string>
     <string name="forget_name">Remove %1$s from suggestions</string>
     <string name="scroll_for_more">Scroll for more</string>
+    <string name="send_reminder">Send a reminder message</string>
+    <string name="reminder_message">Hi %1$s, a friendly reminder: the installment of %2$s for \"%4$s\" is due on %3$s. Thanks!</string>
+    <string name="digest_title">This month</string>
+    <string name="digest_text">To pay: %1$s. To receive: %2$s.</string>
+    <string name="load_alert_title">Installments are heavy</string>
+    <string name="load_alert_text">Installments take %1$s of your income, above your threshold of %2$s.</string>
+    <string name="simulation_interest_saved">Interest saved: %1$s</string>
+    <string name="simulation_new_installment">New installment: %1$s</string>
+    <string name="simulation_new_end">Last installment: %1$s</string>
+    <plurals name="simulation_installments_saved">
+        <item quantity="one">%1$d installment less</item>
+        <item quantity="other">%1$d installments less</item>
+    </plurals>
     <string name="income_above_threshold">Above your warning threshold of %1$s</string>
     <string name="income_threshold">Warning threshold (%)</string>
     <string name="income_threshold_help">The bar turns red above this share of your income. Many lenders consider about 35 percent a prudent limit.</string>
