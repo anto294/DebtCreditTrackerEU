@@ -51,6 +51,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import android.content.Intent
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -150,6 +152,28 @@ fun DetailScreen(
                 item { PositionData(position, summary, onShowSchedule = { showSchedule = true }) }
                 if (!position.archived) {
                     item { ScheduleChanges(position, summary, today, onSave = { vm.save(it) {} }) }
+                    val next = open.firstOrNull()
+                    if (position.type == PositionType.CREDIT && next != null) {
+                        item {
+                            val context = LocalContext.current
+                            val message = stringResource(
+                                R.string.reminder_message,
+                                position.counterparty.ifBlank { position.name },
+                                Format.money(next.amount),
+                                Format.date(next.dueDate),
+                                position.name,
+                            )
+                            FilledTonalButton(
+                                onClick = {
+                                    val send = Intent(Intent.ACTION_SEND)
+                                        .setType("text/plain")
+                                        .putExtra(Intent.EXTRA_TEXT, message)
+                                    context.startActivity(Intent.createChooser(send, null))
+                                },
+                                modifier = Modifier.fillMaxWidth().testTag("send-reminder"),
+                            ) { Text(stringResource(R.string.send_reminder)) }
+                        }
+                    }
                 }
                 item {
                     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(top = 8.dp)) {
