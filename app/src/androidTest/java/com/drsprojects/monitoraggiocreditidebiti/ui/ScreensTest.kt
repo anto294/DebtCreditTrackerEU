@@ -148,7 +148,7 @@ class ScreensTest {
         rule.onNodeWithTag("save").performScrollTo().assertIsNotEnabled()
 
         rule.onNodeWithTag("name").performScrollTo().performTextInput("Loan")
-        rule.onNodeWithTag("principal").performScrollTo().performTextInput("1.500")
+        rule.onNodeWithTag("principal").performScrollTo().performTextInput("1500")
         rule.onNodeWithTag("tan").performScrollTo().performTextInput("3,5")
         rule.onNodeWithTag("term").performScrollTo().performTextInput("2")
         rule.onNodeWithTag("save").performScrollTo().assertIsEnabled().performClick()
