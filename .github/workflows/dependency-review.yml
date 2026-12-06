@@ -8,6 +8,8 @@ permissions:
 
 jobs:
   dependency-review:
+    # Needs the dependency graph API: public repositories or GitHub Advanced Security only.
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

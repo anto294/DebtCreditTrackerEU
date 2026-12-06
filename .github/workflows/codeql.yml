@@ -18,6 +18,11 @@ permissions:
 jobs:
   analyze:
     name: Analyze Kotlin
+    # Code scanning needs a public repository (or GitHub Advanced Security). The CodeQL Kotlin
+    # extractor also lags behind the Kotlin compiler (it rejected 2.5.0 at the time of writing),
+    # so a failure here is informational and does not block the CI.
+    if: ${{ !github.event.repository.private }}
+    continue-on-error: true
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
