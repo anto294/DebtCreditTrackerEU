@@ -180,7 +180,7 @@ internal fun FormContent(
     val installmentFeeAmount = if (installmentFee.isBlank()) 0.0 else Format.parseAmount(installmentFee)
     val startDate = LocalDate.ofEpochDay(startEpochDay)
     val firstDueDate = LocalDate.ofEpochDay(firstDueEpochDay)
-    val validFirstDueDate = !useCustomFirstDueDate || firstDueDate.isAfter(startDate)
+    val validFirstDueDate = !useCustomFirstDueDate || !firstDueDate.isBefore(startDate)
 
     // Build the draft from valid numeric fields for the preview, schedule, and save action.
     val draft = if (principalAmount != null && rateValue != null && termMonths != null &&

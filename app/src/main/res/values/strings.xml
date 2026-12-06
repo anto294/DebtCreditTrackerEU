@@ -113,7 +113,7 @@
     <string name="custom_first_installment">Custom first installment date</string>
     <string name="custom_first_installment_description">Otherwise it is due one month after disbursement.</string>
     <string name="field_first_installment">First installment date *</string>
-    <string name="first_installment_error">The first installment must follow disbursement.</string>
+    <string name="first_installment_error">The first installment cannot be before disbursement.</string>
     <plurals name="past_installments_paid">
         <item quantity="one">%1$d past installment will be marked as paid.</item>
         <item quantity="other">%1$d past installments will be marked as paid.</item>

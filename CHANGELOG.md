@@ -5,6 +5,11 @@ All notable changes to this project are documented here. The format follows
 [Semantic Versioning](https://semver.org/). The section of a version is used as the text of its
 GitHub release, so every release needs an entry here before its tag is pushed.
 
+## [Unreleased]
+
+### Fixed
+- The first installment can now be due on the disbursement date. Only an earlier date is rejected.
+
 ## [1.1.1] - 2026-12-06
 
 ### Fixed

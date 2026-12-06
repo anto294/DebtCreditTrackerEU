@@ -118,7 +118,7 @@
     <string name="custom_first_installment">Prima rata in una data diversa</string>
     <string name="custom_first_installment_description">Altrimenti scade un mese dopo l’erogazione.</string>
     <string name="field_first_installment">Data prima rata *</string>
-    <string name="first_installment_error">La prima rata deve seguire l’erogazione.</string>
+    <string name="first_installment_error">La prima rata non può precedere l’erogazione.</string>
     <plurals name="past_installments_paid">
         <item quantity="one">%1$d rata già scaduta sarà segnata come pagata.</item>
         <item quantity="other">%1$d rate già scadute saranno segnate come pagate.</item>

@@ -8,6 +8,7 @@ import com.drsprojects.monitoraggiocreditidebiti.data.PrepaymentEffect
 import com.drsprojects.monitoraggiocreditidebiti.data.RateChange
 import com.drsprojects.monitoraggiocreditidebiti.domain.Amortization
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
@@ -33,6 +34,16 @@ class AdvancedScheduleTest {
         assertEquals(LocalDate.of(2025, 3, 31), schedule[0].dueDate)
         assertEquals(LocalDate.of(2025, 4, 30), schedule[1].dueDate)
         assertEquals(LocalDate.of(2025, 5, 31), schedule[2].dueDate)
+    }
+
+    @Test
+    fun theFirstInstallmentCanFallOnTheDisbursementDate() {
+        val position = base.copy(firstDueDate = base.startDate)
+        val schedule = Amortization.schedule(position)
+        assertEquals(base.startDate, schedule[0].dueDate)
+        assertEquals(base.termMonths, schedule.size)
+        assertEquals(base.principal, schedule.sumOf { it.principalPart }, 0.001)
+        assertNotNull(Amortization.aprc(position))
     }
 
     @Test
