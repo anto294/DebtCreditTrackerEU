@@ -9,11 +9,11 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:pathData="M54,23 A31,31 0 1,1 53.99,23 Z"
+        android:pathData="M54,24 A30,30 0 1,1 53.99,24 Z"
         android:strokeColor="#4DFFFFFF"
         android:strokeWidth="5" />
     <path
-        android:pathData="M54,23 A31,31 0 1,1 23,54"
+        android:pathData="M54,24 A30,30 0 1,1 24,54"
         android:strokeColor="#A3F3E4"
         android:strokeLineCap="round"
         android:strokeWidth="5" />
