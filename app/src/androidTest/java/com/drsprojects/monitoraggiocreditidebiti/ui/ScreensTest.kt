@@ -3,6 +3,10 @@ package com.drsprojects.monitoraggiocreditidebiti.ui
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -97,6 +101,36 @@ class ScreensTest {
         showList(onOpen = { aperta = it })
         rule.onNodeWithText("New car").performClick()
         assertEquals(2L, aperta)
+    }
+
+    @Test
+    fun formShowsScrollHintUntilTheEndIsReached() {
+        rule.setContent { FormContent(type = PositionType.DEBT, existing = null, onSave = {}, onBack = {}) }
+        rule.onNodeWithTag("scroll-hint").assertExists()
+        rule.onNodeWithTag("save").performScrollTo()
+        // Scroll the last bit (the bottom padding) and let the fade-out finish.
+        repeat(3) { rule.onNode(hasScrollAction()).performTouchInput { swipeUp() } }
+        rule.waitUntil(timeoutMillis = 5_000) {
+            rule.onAllNodesWithTag("scroll-hint").fetchSemanticsNodes().isEmpty()
+        }
+    }
+
+    @Test
+    fun savedCounterpartyCanBeRemovedFromSuggestions() {
+        var forgotten: String? = null
+        rule.setContent {
+            FormContent(
+                type = PositionType.DEBT,
+                existing = null,
+                onSave = {},
+                onBack = {},
+                knownCounterparties = listOf("Alpha Bank"),
+                onForgetCounterparty = { forgotten = it },
+            )
+        }
+        rule.onNodeWithTag("counterparty").performScrollTo().performClick()
+        rule.onNodeWithTag("forget-Alpha Bank").performClick()
+        assertEquals("Alpha Bank", forgotten)
     }
 
     @Test

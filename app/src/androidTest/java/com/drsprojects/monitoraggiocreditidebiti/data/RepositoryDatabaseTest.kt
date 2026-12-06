@@ -141,6 +141,18 @@ class RepositoryDatabaseTest {
     }
 
     @Test
+    fun attachmentsFollowTheirPositionAndAreDeletedWithIt() = runBlocking {
+        repo.save(position(automatico = false), today = LocalDate.of(2025, 1, 1))
+        val saved = db.dao().positionsOnce().single()
+        repo.addAttachment(Attachment(positionId = saved.id, name = "Contract.pdf", mimeType = "application/pdf", fileName = "f1"))
+        assertEquals(listOf("Contract.pdf"), repo.observeAttachments(saved.id).first().map { it.name })
+
+        repo.archive(saved)
+        repo.delete(db.dao().positionOnce(saved.id)!!)
+        assertTrue(db.dao().attachmentsOnce().isEmpty())
+    }
+
+    @Test
     fun deletingPositionAlsoDeletesPayments() = runBlocking {
         repo.save(position(automatico = true), today = LocalDate.of(2025, 4, 15))
         val p = db.dao().positionsOnce().single()
