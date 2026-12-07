@@ -21,7 +21,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
 import androidx.appcompat.app.AppCompatActivity
-import com.drsprojects.monitoraggiocreditidebiti.notifications.ReminderPreferences
 import com.drsprojects.monitoraggiocreditidebiti.notifications.ReminderWorker
 import com.drsprojects.monitoraggiocreditidebiti.security.LockPreferences
 import com.drsprojects.monitoraggiocreditidebiti.ui.AppNavigation
@@ -79,9 +78,9 @@ class MainActivity : AppCompatActivity() {
         if (!isChangingConfigurations) vm.onBackgrounded()
         // Data may have changed while the app was open: keep the home screen widget in step.
         NextDueWidget.update(applicationContext)
-        // Same for the dot on the app icon; this also starts the daily check if only the dot is on.
-        val reminders = ReminderPreferences(applicationContext).load()
-        if (reminders.isActive) ReminderWorker.schedule(applicationContext, true)
+        // Same for the dot on the app icon. The daily check itself is scheduled when the settings change
+        // and when the process starts, not at every exit.
+        if (vm.reminders.value.isActive) ReminderWorker.runNow(applicationContext)
     }
 
     private fun applySystemBars(dark: Boolean) {

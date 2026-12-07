@@ -146,15 +146,29 @@ open class ReminderWorker(context: Context, parameters: WorkerParameters) : Coro
                 Notifier.clearPending(context)
                 return
             }
-            // Once a day, in the morning: a 12 hour period would notify at whatever hour the user switched it on.
+            enqueueDaily(manager, ExistingPeriodicWorkPolicy.UPDATE)
+            runNow(context)
+        }
+
+        /**
+         * Makes sure the daily check exists (e.g. after an update or a restore) without moving it if it
+         * is already scheduled. Cheap: called when the process starts.
+         */
+        fun ensureScheduled(context: Context) {
+            if (ReminderPreferences(context).load().isActive) {
+                enqueueDaily(WorkManager.getInstance(context), ExistingPeriodicWorkPolicy.KEEP)
+            }
+        }
+
+        // Once a day, in the morning: a 12 hour period would notify at whatever hour the user switched it on.
+        private fun enqueueDaily(manager: WorkManager, policy: ExistingPeriodicWorkPolicy) {
             manager.enqueueUniquePeriodicWork(
                 PERIODIC,
-                ExistingPeriodicWorkPolicy.UPDATE,
+                policy,
                 PeriodicWorkRequestBuilder<ReminderWorker>(24, TimeUnit.HOURS)
                     .setInitialDelay(delayUntilMorning(LocalDateTime.now()).toMillis(), TimeUnit.MILLISECONDS)
                     .build(),
             )
-            runNow(context)
         }
     }
 }
