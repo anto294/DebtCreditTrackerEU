@@ -112,7 +112,8 @@ class LedgerViewModel(
     /** Call on every return to the foreground: the day may have changed. */
     fun onResumed() {
         _today.value = LocalDate.now()
-        write { repository.syncDueDates() }
+        // Not an action of the user: a failure must not show a message or leave an event for later.
+        viewModelScope.launch { runCatchingCancellable { repository.syncDueDates() } }
     }
 
     // Theme
