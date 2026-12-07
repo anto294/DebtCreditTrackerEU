@@ -15,14 +15,17 @@ data class Reminder(
 
 object Reminders {
 
-    /** For how many days after the due date an unpaid installment is still notified. */
-    private const val OVERDUE_DAYS = 3
-
     /**
-     * At most one reminder per stage of each open installment: during the lead period,
-     * on the due date and in the first days of delay.
+     * At most one reminder per stage of each open installment: during the lead period, on the due date and,
+     * once overdue, every [overdueEvery] days (0 = never) until it is settled.
      */
-    fun due(positions: List<Position>, payments: List<Payment>, today: LocalDate, leadDays: Int): List<Reminder> {
+    fun due(
+        positions: List<Position>,
+        payments: List<Payment>,
+        today: LocalDate,
+        leadDays: Int,
+        overdueEvery: Int = 1,
+    ): List<Reminder> {
         val byPosition = payments.groupBy { it.positionId }
         return positions.filterNot { it.archived }.flatMap { position ->
             Analytics.openInstallments(position, byPosition[position.id].orEmpty()).mapNotNull { installment ->
@@ -30,11 +33,51 @@ object Reminders {
                 val stage = when {
                     days == 0 -> "today"
                     days in 1..leadDays -> "upcoming"
-                    days in -OVERDUE_DAYS..-1 -> "overdue"
+                    // The period index changes every [overdueEvery] days: the first day late is always notified.
+                    days < 0 && overdueEvery > 0 -> "overdue-${(-days - 1) / overdueEvery}"
                     else -> null
                 }
                 stage?.let { Reminder("${position.id}-${installment.number}-$it", position, installment, days) }
             }
         }
+    }
+}
+
+/** What is waiting for the user today: installments due today or already late. */
+data class PendingSummary(val count: Int, val overdueCount: Int, val oldestDaysLate: Int) {
+    val isEmpty get() = count == 0
+}
+
+object Pending {
+
+    /** Days late at which the indicator reaches its darkest red. */
+    const val FULL_RED_DAYS = 14
+
+    private const val AMBER = 0xFFFFB300.toInt()
+    private const val DEEP_RED = 0xFFB71C1C.toInt()
+
+    fun summarize(positions: List<Position>, payments: List<Payment>, today: LocalDate): PendingSummary {
+        val byPosition = payments.groupBy { it.positionId }
+        val late = positions.filterNot { it.archived }.flatMap { position ->
+            Analytics.openInstallments(position, byPosition[position.id].orEmpty())
+                .map { ChronoUnit.DAYS.between(it.dueDate, today).toInt() }
+                .filter { it >= 0 }
+        }
+        return PendingSummary(
+            count = late.size,
+            overdueCount = late.count { it > 0 },
+            oldestDaysLate = late.maxOrNull() ?: 0,
+        )
+    }
+
+    /** ARGB color: amber when due today, going linearly to deep red after [FULL_RED_DAYS] days late. */
+    fun color(daysLate: Int): Int {
+        val t = (daysLate.coerceIn(0, FULL_RED_DAYS)).toFloat() / FULL_RED_DAYS
+        fun channel(shift: Int): Int {
+            val from = (AMBER shr shift) and 0xFF
+            val to = (DEEP_RED shr shift) and 0xFF
+            return (from + (to - from) * t).toInt()
+        }
+        return (0xFF shl 24) or (channel(16) shl 16) or (channel(8) shl 8) or channel(0)
     }
 }

@@ -15,6 +15,8 @@ import androidx.core.content.ContextCompat
 import com.drsprojects.monitoraggiocreditidebiti.MainActivity
 import com.drsprojects.monitoraggiocreditidebiti.R
 import com.drsprojects.monitoraggiocreditidebiti.data.PositionType
+import com.drsprojects.monitoraggiocreditidebiti.domain.Pending
+import com.drsprojects.monitoraggiocreditidebiti.domain.PendingSummary
 import com.drsprojects.monitoraggiocreditidebiti.domain.Reminder
 import com.drsprojects.monitoraggiocreditidebiti.security.LockPreferences
 import com.drsprojects.monitoraggiocreditidebiti.ui.Format
@@ -26,6 +28,9 @@ object Notifier {
 
     /** Monthly summary and income load warning: the user can silence them without losing the reminders. */
     private const val SUMMARIES_CHANNEL = "summaries"
+
+    /** The icon dot: no sound, no pop-up. */
+    private const val PENDING_CHANNEL = "pending"
 
     fun hasPermission(context: Context): Boolean =
         Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
@@ -100,6 +105,51 @@ object Notifier {
 
     const val DIGEST_ID = 9001
     const val LOAD_ALERT_ID = 9002
+    private const val PENDING_ID = 9003
+
+    /**
+     * Quiet notification that keeps the dot on the app icon. Its color goes from amber to deep red as the
+     * oldest installment gets later; whether the launcher uses it for the dot is up to the launcher.
+     */
+    @SuppressLint("MissingPermission")
+    fun showPending(context: Context, pending: PendingSummary) {
+        if (!hasPermission(context)) return
+        createChannel(context)
+        val open = PendingIntent.getActivity(
+            context,
+            PENDING_ID,
+            Intent(context, MainActivity::class.java),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val text = if (pending.oldestDaysLate == 0) {
+            context.getString(R.string.pending_due_today)
+        } else {
+            context.resources.getQuantityString(
+                R.plurals.pending_days_late, pending.oldestDaysLate, pending.oldestDaysLate,
+            )
+        }
+        val notification = NotificationCompat.Builder(context, PENDING_CHANNEL)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(
+                context.resources.getQuantityString(R.plurals.pending_title, pending.count, pending.count),
+            )
+            .setContentText(text)
+            .setColor(Pending.color(pending.oldestDaysLate))
+            .setNumber(pending.count)
+            .setBadgeIconType(NotificationCompat.BADGE_ICON_SMALL)
+            .setContentIntent(open)
+            .setOnlyAlertOnce(true)
+            .setSilent(true)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            // Amounts and names are not shown: only the count, and not on the lock screen.
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .build()
+        NotificationManagerCompat.from(context).notify(PENDING_ID, notification)
+    }
+
+    fun clearPending(context: Context) {
+        NotificationManagerCompat.from(context).cancel(PENDING_ID)
+    }
 
     private fun createChannel(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -117,6 +167,13 @@ object Notifier {
                     context.getString(R.string.summaries_channel),
                     NotificationManager.IMPORTANCE_LOW,
                 ),
+            )
+            manager.createNotificationChannel(
+                NotificationChannel(
+                    PENDING_CHANNEL,
+                    context.getString(R.string.pending_channel),
+                    NotificationManager.IMPORTANCE_LOW,
+                ).apply { setShowBadge(true) },
             )
         }
     }

@@ -16,6 +16,7 @@ import com.drsprojects.monitoraggiocreditidebiti.data.Position
 import com.drsprojects.monitoraggiocreditidebiti.domain.Digest
 import com.drsprojects.monitoraggiocreditidebiti.ui.Format
 import com.drsprojects.monitoraggiocreditidebiti.ui.LoadPreferences
+import com.drsprojects.monitoraggiocreditidebiti.domain.Pending
 import com.drsprojects.monitoraggiocreditidebiti.domain.Reminders
 import com.drsprojects.monitoraggiocreditidebiti.domain.SubscriptionReminder
 import com.drsprojects.monitoraggiocreditidebiti.domain.Subscriptions
@@ -39,7 +40,7 @@ open class ReminderWorker(context: Context, parameters: WorkerParameters) : Coro
         // One read of each table for the whole run.
         val positions = dao.positionsOnce()
         val payments = dao.paymentsOnce()
-        val reminders = Reminders.due(positions, payments, today, settings.leadDays)
+        val reminders = Reminders.due(positions, payments, today, settings.leadDays, settings.overdueEvery)
         val shown = preferences.shownKeys()
         reminders.filterNot { it.key in shown }.forEach { Notifier.show(applicationContext, it) }
         val renewals = Subscriptions.reminders(dao.subscriptionsOnce(), today, settings.leadDays)
@@ -47,6 +48,13 @@ open class ReminderWorker(context: Context, parameters: WorkerParameters) : Coro
         // Only current keys are kept, so the list does not grow forever.
         preferences.markShown(reminders.map { it.key }.toSet() + renewals.map { it.key })
         showMonthlyNotices(preferences, positions, payments, dao.incomesOnce(), today)
+        // The dot on the app icon follows the notification: it is posted while something is due or late.
+        val pending = Pending.summarize(positions, payments, today)
+        if (settings.badge && !pending.isEmpty) {
+            Notifier.showPending(applicationContext, pending)
+        } else {
+            Notifier.clearPending(applicationContext)
+        }
         return Result.success()
     }
 
@@ -117,11 +125,21 @@ open class ReminderWorker(context: Context, parameters: WorkerParameters) : Coro
             return Duration.between(now, if (today.isAfter(now)) today else today.plusDays(1))
         }
 
+        /** Runs the check now, e.g. after the data changed, so the icon dot is up to date. */
+        fun runNow(context: Context) {
+            WorkManager.getInstance(context).enqueueUniqueWork(
+                IMMEDIATE,
+                ExistingWorkPolicy.REPLACE,
+                OneTimeWorkRequestBuilder<ReminderWorker>().build(),
+            )
+        }
+
         fun schedule(context: Context, enabled: Boolean) {
             val manager = WorkManager.getInstance(context)
             if (!enabled) {
                 manager.cancelUniqueWork(PERIODIC)
                 manager.cancelUniqueWork(IMMEDIATE)
+                Notifier.clearPending(context)
                 return
             }
             // Once a day, in the morning: a 12 hour period would notify at whatever hour the user switched it on.
@@ -132,11 +150,7 @@ open class ReminderWorker(context: Context, parameters: WorkerParameters) : Coro
                     .setInitialDelay(delayUntilMorning(LocalDateTime.now()).toMillis(), TimeUnit.MILLISECONDS)
                     .build(),
             )
-            manager.enqueueUniqueWork(
-                IMMEDIATE,
-                ExistingWorkPolicy.REPLACE,
-                OneTimeWorkRequestBuilder<ReminderWorker>().build(),
-            )
+            runNow(context)
         }
     }
 }

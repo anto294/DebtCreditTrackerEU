@@ -7,6 +7,16 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 
 ## [Unreleased]
 
+### Added
+- A dot on the app icon while an installment is due or late. It comes from a quiet notification
+  whose color goes from amber to deep red over 14 days of delay (the launcher decides whether it
+  uses that color). It can be turned off in Settings.
+- Overdue installments are now notified again every 1, 3 or 7 days until they are settled, or never.
+  Before, they were notified only for the first 3 days.
+
+### Changed
+- The reminder settings are grouped with icons: how long before, how often when overdue, icon dot.
+
 ## [1.2.0] - 2026-12-06
 
 ### Changed

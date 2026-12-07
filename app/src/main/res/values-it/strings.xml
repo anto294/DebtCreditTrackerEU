@@ -256,7 +256,7 @@
     <string name="orange">Arancio</string>
     <string name="dynamic">Dinamico</string>
     <string name="reminders">Promemoria delle scadenze</string>
-    <string name="reminders_description">Una notifica prima della scadenza e il giorno stesso.</string>
+    <string name="reminders_description">Una notifica prima della scadenza, il giorno stesso e quando una rata è in ritardo.</string>
     <plurals name="days">
         <item quantity="one">%1$d giorno</item>
         <item quantity="other">%1$d giorni</item>

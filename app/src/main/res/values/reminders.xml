@@ -3,4 +3,19 @@
     <string name="permission_revoked">Notifications are turned off for this app in the system settings, so no reminder can be shown.</string>
     <string name="open_notification_settings">Open notification settings</string>
     <string name="summaries_channel">Monthly summaries</string>
+    <string name="pending_channel">Installments to settle</string>
+    <plurals name="pending_title">
+        <item quantity="one">%1$d installment to settle</item>
+        <item quantity="other">%1$d installments to settle</item>
+    </plurals>
+    <string name="pending_due_today">Due today</string>
+    <plurals name="pending_days_late">
+        <item quantity="one">The oldest is 1 day late</item>
+        <item quantity="other">The oldest is %1$d days late</item>
+    </plurals>
+    <string name="reminder_before">Remind me before</string>
+    <string name="reminder_overdue">Remind me again when overdue</string>
+    <string name="reminder_overdue_never">Never</string>
+    <string name="icon_dot">Dot on the app icon</string>
+    <string name="icon_dot_description">Stays on while an installment is due or late and turns redder day by day. The color depends on your launcher.</string>
 </resources>

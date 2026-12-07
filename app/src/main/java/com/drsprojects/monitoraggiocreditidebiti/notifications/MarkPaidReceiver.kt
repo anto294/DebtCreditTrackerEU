@@ -34,6 +34,8 @@ class MarkPaidReceiver : BroadcastReceiver() {
                 NotificationManagerCompat.from(context).cancel(Notifier.notificationId(positionId, number))
                 // The home screen widget must not keep showing the installment that was just settled.
                 NextDueWidget.update(context)
+                // The icon dot must not stay for the installment that was just settled.
+                ReminderWorker.runNow(context)
             } catch (_: Exception) {
                 // The notification stays: the user can retry from it or from the app. A receiver must never crash the app.
             } finally {

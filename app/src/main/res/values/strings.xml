@@ -247,7 +247,7 @@
     <string name="orange">Orange</string>
     <string name="dynamic">Dynamic</string>
     <string name="reminders">Due date reminders</string>
-    <string name="reminders_description">A notification before the due date and on the day.</string>
+    <string name="reminders_description">A notification before the due date, on the day and when an installment is late.</string>
     <plurals name="days">
         <item quantity="one">%1$d day</item>
         <item quantity="other">%1$d days</item>

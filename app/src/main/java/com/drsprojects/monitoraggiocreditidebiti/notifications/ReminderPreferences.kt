@@ -2,9 +2,20 @@ package com.drsprojects.monitoraggiocreditidebiti.notifications
 
 import android.content.Context
 
-data class ReminderSettings(val enabled: Boolean = false, val leadDays: Int = 3) {
+/**
+ * @property leadDays how many days before the due date the first reminder comes.
+ * @property overdueEvery every how many days an overdue installment is notified again; 0 = never.
+ * @property badge a quiet notification that keeps the dot on the app icon while something is due or late.
+ */
+data class ReminderSettings(
+    val enabled: Boolean = false,
+    val leadDays: Int = 3,
+    val overdueEvery: Int = 1,
+    val badge: Boolean = true,
+) {
     companion object {
         val LEAD_CHOICES = listOf(1, 3, 7)
+        val OVERDUE_CHOICES = listOf(0, 1, 3, 7)
     }
 }
 
@@ -15,12 +26,16 @@ class ReminderPreferences(context: Context) {
     fun load() = ReminderSettings(
         enabled = prefs.getBoolean("enabled", false),
         leadDays = prefs.getInt("leadDays", 3),
+        overdueEvery = prefs.getInt("overdueEvery", 1),
+        badge = prefs.getBoolean("badge", true),
     )
 
     fun save(settings: ReminderSettings) {
         prefs.edit()
             .putBoolean("enabled", settings.enabled)
             .putInt("leadDays", settings.leadDays)
+            .putInt("overdueEvery", settings.overdueEvery)
+            .putBoolean("badge", settings.badge)
             .apply()
     }
 

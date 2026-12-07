@@ -3,4 +3,19 @@
     <string name="permission_revoked">Le notifiche sono disattivate per l\'app nelle impostazioni di sistema: nessun promemoria può essere mostrato.</string>
     <string name="open_notification_settings">Apri le impostazioni delle notifiche</string>
     <string name="summaries_channel">Riepiloghi mensili</string>
+    <string name="pending_channel">Rate da saldare</string>
+    <plurals name="pending_title">
+        <item quantity="one">%1$d rata da saldare</item>
+        <item quantity="other">%1$d rate da saldare</item>
+    </plurals>
+    <string name="pending_due_today">Scade oggi</string>
+    <plurals name="pending_days_late">
+        <item quantity="one">La più vecchia è in ritardo di 1 giorno</item>
+        <item quantity="other">La più vecchia è in ritardo di %1$d giorni</item>
+    </plurals>
+    <string name="reminder_before">Avvisami prima</string>
+    <string name="reminder_overdue">Ricordamelo di nuovo se scaduta</string>
+    <string name="reminder_overdue_never">Mai</string>
+    <string name="icon_dot">Pallino sull\'icona dell\'app</string>
+    <string name="icon_dot_description">Resta acceso finché una rata è in scadenza o in ritardo e diventa più rosso giorno dopo giorno. Il colore dipende dal tuo launcher.</string>
 </resources>

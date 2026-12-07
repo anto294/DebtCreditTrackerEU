@@ -8,7 +8,18 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.Icon
+import androidx.compose.material3.SingleChoiceSegmentedButtonRowScope
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
+import com.composables.icons.lucide.Bell
+import com.composables.icons.lucide.BellRing
+import com.composables.icons.lucide.CircleDot
+import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.Repeat
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
@@ -32,6 +43,19 @@ import com.drsprojects.monitoraggiocreditidebiti.R
 import com.drsprojects.monitoraggiocreditidebiti.notifications.Notifier
 import com.drsprojects.monitoraggiocreditidebiti.notifications.ReminderSettings
 
+/** A labelled row of segmented buttons, with an icon next to the label. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ChoiceGroup(icon: ImageVector, label: String, buttons: @Composable SingleChoiceSegmentedButtonRowScope.() -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            Text(label, style = MaterialTheme.typography.titleSmall)
+        }
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth(), content = buttons)
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReminderSection(settings: ReminderSettings, onChange: (ReminderSettings) -> Unit) {
@@ -49,32 +73,68 @@ fun ReminderSection(settings: ReminderSettings, onChange: (ReminderSettings) -> 
     val active = settings.enabled && permitted
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        ToggleRow(
-            title = stringResource(R.string.reminders),
-            description = stringResource(R.string.reminders_description),
-            checked = active,
-            onCheckedChange = { enabled ->
-                if (enabled && !Notifier.hasPermission(context) &&
-                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-                ) {
-                    request.launch(Manifest.permission.POST_NOTIFICATIONS)
-                } else {
-                    onChange(settings.copy(enabled = enabled))
-                }
-            },
-            tag = "reminders",
-        )
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Icon(Lucide.Bell, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            ToggleRow(
+                title = stringResource(R.string.reminders),
+                description = stringResource(R.string.reminders_description),
+                checked = active,
+                onCheckedChange = { enabled ->
+                    if (enabled && !Notifier.hasPermission(context) &&
+                        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                    ) {
+                        request.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    } else {
+                        onChange(settings.copy(enabled = enabled))
+                    }
+                },
+                tag = "reminders",
+                modifier = Modifier.weight(1f),
+            )
+        }
         if (active) {
-            val choices = ReminderSettings.LEAD_CHOICES
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            ChoiceGroup(Lucide.BellRing, stringResource(R.string.reminder_before)) {
+                val choices = ReminderSettings.LEAD_CHOICES
                 choices.forEachIndexed { index, days ->
                     SegmentedButton(
                         selected = settings.leadDays == days,
                         onClick = { onChange(settings.copy(leadDays = days)) },
                         shape = SegmentedButtonDefaults.itemShape(index, choices.size),
                         label = { Text(pluralStringResource(R.plurals.days, days, days)) },
+                        modifier = Modifier.testTag("lead-$days"),
                     )
                 }
+            }
+            ChoiceGroup(Lucide.Repeat, stringResource(R.string.reminder_overdue)) {
+                val choices = ReminderSettings.OVERDUE_CHOICES
+                choices.forEachIndexed { index, days ->
+                    SegmentedButton(
+                        selected = settings.overdueEvery == days,
+                        onClick = { onChange(settings.copy(overdueEvery = days)) },
+                        shape = SegmentedButtonDefaults.itemShape(index, choices.size),
+                        label = {
+                            Text(
+                                if (days == 0) {
+                                    stringResource(R.string.reminder_overdue_never)
+                                } else {
+                                    pluralStringResource(R.plurals.days, days, days)
+                                },
+                            )
+                        },
+                        modifier = Modifier.testTag("overdue-every-$days"),
+                    )
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Icon(Lucide.CircleDot, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                ToggleRow(
+                    title = stringResource(R.string.icon_dot),
+                    description = stringResource(R.string.icon_dot_description),
+                    checked = settings.badge,
+                    onCheckedChange = { onChange(settings.copy(badge = it)) },
+                    tag = "icon-dot",
+                    modifier = Modifier.weight(1f),
+                )
             }
         }
         if (denied || (settings.enabled && !permitted)) {
