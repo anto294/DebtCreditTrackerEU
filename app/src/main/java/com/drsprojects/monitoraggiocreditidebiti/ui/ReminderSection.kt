@@ -117,7 +117,7 @@ fun ReminderSection(settings: ReminderSettings, onChange: (ReminderSettings) -> 
                                 if (days == 0) {
                                     stringResource(R.string.reminder_overdue_never)
                                 } else {
-                                    pluralStringResource(R.plurals.days, days, days)
+                                    pluralStringResource(R.plurals.every_days, days, days)
                                 },
                             )
                         },
@@ -125,6 +125,11 @@ fun ReminderSection(settings: ReminderSettings, onChange: (ReminderSettings) -> 
                     )
                 }
             }
+            Text(
+                stringResource(R.string.reminder_overdue_description),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Icon(Lucide.CircleDot, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 ToggleRow(

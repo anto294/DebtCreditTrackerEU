@@ -176,7 +176,9 @@ internal fun FormContent(
     }
     var notes by rememberSaveable { mutableStateOf(existing?.notes ?: "") }
     var autoPay by rememberSaveable { mutableStateOf(existing?.autoPay ?: false) }
-    var reminderDays by rememberSaveable { mutableStateOf(existing?.reminderDays) }
+    // null = the app setting, empty = off. Kept as a mask so that it survives rotation.
+    var reminderMask by rememberSaveable { mutableStateOf(existing?.reminderMask) }
+    val reminderLeads = Position.leadsOf(reminderMask)
     var showSchedule by rememberSaveable { mutableStateOf(false) }
     var step by rememberSaveable { mutableStateOf(0) }
     // Prevent a double tap on Save from creating two positions.
@@ -222,7 +224,7 @@ internal fun FormContent(
             rateChanges = existing?.rateChanges.orEmpty(),
             prepayments = existing?.prepayments.orEmpty(),
             archived = existing?.archived ?: false,
-            reminderDays = reminderDays,
+            reminderMask = reminderMask,
         )
     } else {
         null
@@ -502,7 +504,7 @@ internal fun FormContent(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                ReminderChoice(selected = reminderDays, onSelect = { reminderDays = it })
+                ReminderChoice(selected = reminderLeads, onSelect = { reminderMask = Position.maskOf(it) })
             }
 
             if (missingFields.isNotEmpty()) {

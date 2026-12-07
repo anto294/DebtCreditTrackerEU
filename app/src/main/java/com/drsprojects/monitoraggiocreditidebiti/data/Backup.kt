@@ -22,8 +22,6 @@ object Backup {
 
     /** Highest nominal annual rate (in percent) accepted from a file. */
     private const val MAX_RATE = 1000.0
-private const val MAX_REMINDER_DAYS = 365
-
     /** Reads a backup file, refusing the ones bigger than [maxBytes]. @throws IllegalArgumentException if too big. */
     fun read(input: InputStream, maxBytes: Int = MAX_BYTES): String {
         val output = ByteArrayOutputStream()
@@ -78,7 +76,7 @@ private const val MAX_REMINDER_DAYS = 365
                         .put("rateChanges", converters.rateChangesToText(p.rateChanges))
                         .put("prepayments", converters.prepaymentsToText(p.prepayments))
                         .put("archived", p.archived)
-                        .put("reminderDays", p.reminderDays ?: JSONObject.NULL)
+                        .put("reminderLeads", p.reminderLeads?.let { JSONArray(it) } ?: JSONObject.NULL)
                 },
             ),
         )
@@ -150,7 +148,16 @@ private const val MAX_REMINDER_DAYS = 365
                 rateChanges = converters.textToRateChanges(o.optString("rateChanges", "")),
                 prepayments = converters.textToPrepayments(o.optString("prepayments", "")),
                 archived = o.optBoolean("archived"),
-                reminderDays = if (o.isNull("reminderDays")) null else o.getInt("reminderDays"),
+                reminderMask = if (o.isNull("reminderLeads")) {
+                    null
+                } else {
+                    val leads = o.getJSONArray("reminderLeads")
+                    // An unknown lead time is a corrupt file, not something to drop silently.
+                    require((0 until leads.length()).all { leads.getInt(it) in Position.REMINDER_LEADS }) {
+                        "Invalid reminder: ${o.optString("name")}"
+                    }
+                    Position.maskOf((0 until leads.length()).map { leads.getInt(it) })
+                },
             )
         }
         positions.forEach {
@@ -162,7 +169,6 @@ private const val MAX_REMINDER_DAYS = 365
                 it.annualRate.inRange(0.0, MAX_RATE) &&
                     it.upfrontFees.inRange(0.0, Double.MAX_VALUE) &&
                     it.installmentFee.inRange(0.0, Double.MAX_VALUE) &&
-                    (it.reminderDays == null || it.reminderDays in Position.REMINDER_OFF..MAX_REMINDER_DAYS) &&
                     it.rateChanges.all { change ->
                         change.fromInstallment >= 1 && change.annualRate.inRange(0.0, MAX_RATE)
                     } &&

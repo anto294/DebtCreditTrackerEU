@@ -27,16 +27,17 @@ object Reminders {
         overdueEvery: Int = 1,
     ): List<Reminder> {
         val byPosition = payments.groupBy { it.positionId }
-        return positions.filter { !it.archived && it.reminderDays != Position.REMINDER_OFF }.flatMap { position ->
-            // A loan can have its own lead time.
-            val lead = position.reminderDays ?: leadDays
+        return positions.filter { !it.archived && !it.remindersOff }.flatMap { position ->
+            // A loan can have its own lead times, each one notified once.
+            val leads = (position.reminderLeads ?: listOf(leadDays)).sorted()
             Analytics.openInstallments(position, byPosition[position.id].orEmpty()).mapNotNull { installment ->
                 val days = ChronoUnit.DAYS.between(today, installment.dueDate).toInt()
                 val stage = when {
                     days == 0 -> "today"
-                    days in 1..lead -> "upcoming"
+                    // The smallest lead time that includes this day: one notice each time a window is entered.
+                    days > 0 -> leads.firstOrNull { it >= days }?.let { "upcoming-$it" }
                     // The period index changes every [overdueEvery] days: the first day late is always notified.
-                    days < 0 && overdueEvery > 0 -> "overdue-${(-days - 1) / overdueEvery}"
+                    overdueEvery > 0 -> "overdue-${(-days - 1) / overdueEvery}"
                     else -> null
                 }
                 stage?.let { Reminder("${position.id}-${installment.number}-$it", position, installment, days) }
@@ -60,7 +61,7 @@ object Pending {
 
     fun summarize(positions: List<Position>, payments: List<Payment>, today: LocalDate): PendingSummary {
         val byPosition = payments.groupBy { it.positionId }
-        val late = positions.filter { !it.archived && it.reminderDays != Position.REMINDER_OFF }.flatMap { position ->
+        val late = positions.filter { !it.archived && !it.remindersOff }.flatMap { position ->
             Analytics.openInstallments(position, byPosition[position.id].orEmpty())
                 .map { ChronoUnit.DAYS.between(it.dueDate, today).toInt() }
                 .filter { it >= 0 }

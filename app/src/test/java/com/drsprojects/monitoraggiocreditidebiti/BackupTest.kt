@@ -45,12 +45,11 @@ class BackupTest {
 
     @Test
     fun theReminderOfALoanSurvivesABackup() {
-        listOf(null, Position.REMINDER_OFF, 7).forEach { days ->
-            val restored = Backup.import(Backup.export(listOf(position.copy(reminderDays = days)), emptyList()))
-            assertEquals(days, restored.positions.single().reminderDays)
-        }
-        assertThrows(IllegalArgumentException::class.java) {
-            Backup.import(Backup.export(listOf(position.copy(reminderDays = -5)), emptyList()))
+        listOf(null, emptyList(), listOf(3), listOf(1, 7), listOf(1, 3, 7)).forEach { leads ->
+            val saved = position.copy(reminderMask = Position.maskOf(leads))
+            val restored = Backup.import(Backup.export(listOf(saved), emptyList())).positions.single()
+            assertEquals(leads, restored.reminderLeads)
+            assertEquals(saved.reminderMask, restored.reminderMask)
         }
     }
 

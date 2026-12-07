@@ -36,7 +36,7 @@ class RemindersTest {
 
     @Test
     fun remindsInAdvanceOnTheDayAndWhenOverdue() {
-        assertEquals(listOf("1-1-upcoming"), keys(LocalDate.of(2025, 2, 7)))
+        assertEquals(listOf("1-1-upcoming-3"), keys(LocalDate.of(2025, 2, 7)))
         assertEquals(listOf("1-1-today"), keys(LocalDate.of(2025, 2, 10)))
         assertEquals(listOf("1-1-overdue-1"), keys(LocalDate.of(2025, 2, 12)))
     }
@@ -71,7 +71,7 @@ class RemindersTest {
 
     @Test
     fun theLeadTimeIsConfigurable() {
-        assertEquals(listOf("1-1-upcoming"), keys(LocalDate.of(2025, 2, 3), leadDays = 7))
+        assertEquals(listOf("1-1-upcoming-7"), keys(LocalDate.of(2025, 2, 3), leadDays = 7))
     }
 
     @Test
@@ -79,13 +79,26 @@ class RemindersTest {
         val day = LocalDate.of(2025, 2, 3) // 7 days before the first installment
         fun keysOf(p: Position) = Reminders.due(listOf(p), emptyList(), day, 3).map { it.key }
         assertTrue(keysOf(position).isEmpty())
-        assertEquals(listOf("1-1-upcoming"), keysOf(position.copy(reminderDays = 7)))
-        assertTrue(keysOf(position.copy(reminderDays = Position.REMINDER_OFF)).isEmpty())
+        assertEquals(listOf("1-1-upcoming-7"), keysOf(position.copy(reminderMask = Position.maskOf(listOf(7)))))
+        assertTrue(keysOf(position.copy(reminderMask = Position.maskOf(emptyList()))).isEmpty())
         // Off means nothing at all, not even once overdue or for the icon dot.
         val late = LocalDate.of(2025, 3, 1)
-        val off = position.copy(reminderDays = Position.REMINDER_OFF)
+        val off = position.copy(reminderMask = Position.maskOf(emptyList()))
         assertTrue(Reminders.due(listOf(off), emptyList(), late, 3).isEmpty())
         assertTrue(Pending.summarize(listOf(off), emptyList(), late).isEmpty)
+    }
+
+    @Test
+    fun aLoanCanBeNotifiedAtSeveralLeadTimes() {
+        val several = position.copy(reminderMask = Position.maskOf(listOf(1, 3, 7)))
+        // First installment on 10 February: one notice for each window entered.
+        fun keysOn(day: Int) = Reminders.due(listOf(several), emptyList(), LocalDate.of(2025, 2, day), 3).map { it.key }
+        assertEquals(listOf("1-1-upcoming-7"), keysOn(3))
+        assertEquals(keysOn(3), keysOn(6))
+        assertEquals(listOf("1-1-upcoming-3"), keysOn(7))
+        assertEquals(listOf("1-1-upcoming-1"), keysOn(9))
+        assertEquals(listOf("1-1-today"), keysOn(10))
+        assertTrue(keysOn(2).isEmpty())
     }
 
     @Test

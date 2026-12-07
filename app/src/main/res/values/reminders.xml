@@ -28,6 +28,15 @@
     <string name="reminder_enabled">Remind me about the installments</string>
     <string name="form_step_options">Options</string>
     <string name="next">Next</string>
+    <plurals name="days_before">
+        <item quantity="one">%1$d day before</item>
+        <item quantity="other">%1$d days before</item>
+    </plurals>
+    <plurals name="every_days">
+        <item quantity="one">Every day</item>
+        <item quantity="other">Every %1$d days</item>
+    </plurals>
+    <string name="reminder_overdue_description">Repeated until the installment is paid.</string>
     <string name="step_of">Step %1$d of %2$d</string>
     <string name="notifications">Notifications</string>
     <string name="notifications_description">Reminders, repeats for late installments and the icon dot</string>

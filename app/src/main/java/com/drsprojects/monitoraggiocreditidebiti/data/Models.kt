@@ -68,13 +68,31 @@ data class Position(
     /** Set aside: hidden from the active lists and deletable only from the archive. */
     @ColumnInfo(defaultValue = "0") val archived: Boolean = false,
     /**
-     * Days before each due date at which this loan is notified; null = the setting of the app,
-     * [REMINDER_OFF] = no reminders for this loan.
+     * Which of [REMINDER_LEADS] notify this loan, one bit each (bit i = REMINDER_LEADS[i]);
+     * null = the setting of the app, 0 = no reminders for this loan.
+     * Use [reminderLeads] and [maskOf] instead of reading the bits.
      */
-    val reminderDays: Int? = null,
+    @ColumnInfo(name = "reminderDays") val reminderMask: Int? = null,
 ) {
+    /** Days before each due date at which this loan is notified; null = the setting of the app. */
+    val reminderLeads: List<Int>? get() = leadsOf(reminderMask)
+
+    /** True when the user turned the reminders of this loan off. */
+    val remindersOff: Boolean get() = reminderLeads?.isEmpty() == true
+
     companion object {
-        const val REMINDER_OFF = -1
+        /** Lead times that can be chosen for a single loan. */
+        val REMINDER_LEADS = listOf(1, 3, 7)
+
+        /** The lead times of a stored value (null = the setting of the app, empty = off). */
+        fun leadsOf(mask: Int?): List<Int>? = mask?.let {
+            REMINDER_LEADS.filterIndexed { index, _ -> it > 0 && it and (1 shl index) != 0 }
+        }
+
+        /** The stored value for these lead times (null = the setting of the app, empty = off). */
+        fun maskOf(leads: Collection<Int>?): Int? = leads?.let {
+            REMINDER_LEADS.indices.sumOf { index -> if (REMINDER_LEADS[index] in it) 1 shl index else 0 }
+        }
     }
 }
 
