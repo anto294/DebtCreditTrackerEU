@@ -103,13 +103,15 @@ class ScreensTest {
     }
 
     @Test
-    fun aboutOpensFromTheMenuAndShowsTheLinks() {
+    fun aboutOpensFromTheMenuAndShowsPrivacyAndWebsite() {
         showList()
         rule.onNodeWithTag("menu").performClick()
         rule.onNodeWithTag("menu-about").performClick()
         rule.onNodeWithTag("about-version").assertExists()
         rule.onNodeWithTag("about-website").assertExists()
-        rule.onNodeWithTag("about-source").assertExists()
+        rule.onNodeWithTag("about-privacy").assertExists()
+        rule.onNodeWithTag("about-privacy").performClick()
+        rule.onNodeWithTag("privacy").assertExists()
     }
 
     @Test

@@ -1,7 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="about">About</string>
-    <string name="about_version">%1$s · version %2$s</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_tagline">Keep track of your debts and credits: installments, due dates and what is left to pay.</string>
+    <string name="about_private_title">Your data stays on your phone</string>
+    <string name="about_private_text">There is no account and nothing is uploaded. Backups are files you choose where to save.</string>
+    <string name="about_offline_title">Works offline</string>
+    <string name="about_offline_text">The app has no Internet access: it cannot send anything even by mistake.</string>
+    <string name="about_no_tracking_title">No ads, no tracking</string>
+    <string name="about_no_tracking_text">No advertising, no analytics and no third-party code that collects data.</string>
+    <string name="about_privacy_description">What the app stores and your rights</string>
     <string name="about_website">Website: %1$s</string>
-    <string name="about_source">Source code on GitHub</string>
+    <string name="about_website_description">Opens in your browser</string>
 </resources>

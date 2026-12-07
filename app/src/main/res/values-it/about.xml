@@ -1,7 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="about">Informazioni</string>
-    <string name="about_version">%1$s · versione %2$s</string>
+    <string name="about_version">Versione %1$s</string>
+    <string name="about_tagline">Tieni traccia di debiti e crediti: rate, scadenze e quanto resta da pagare.</string>
+    <string name="about_private_title">I tuoi dati restano sul telefono</string>
+    <string name="about_private_text">Non c\'è nessun account e nulla viene caricato. I backup sono file che salvi dove vuoi tu.</string>
+    <string name="about_offline_title">Funziona offline</string>
+    <string name="about_offline_text">L\'app non ha accesso a Internet: non può inviare nulla nemmeno per errore.</string>
+    <string name="about_no_tracking_title">Niente pubblicità, niente tracciamento</string>
+    <string name="about_no_tracking_text">Nessuna pubblicità, nessuna analisi d\'uso e nessun codice di terzi che raccolga dati.</string>
+    <string name="about_privacy_description">Cosa conserva l\'app e i tuoi diritti</string>
     <string name="about_website">Sito web: %1$s</string>
-    <string name="about_source">Codice sorgente su GitHub</string>
+    <string name="about_website_description">Si apre nel browser</string>
 </resources>
