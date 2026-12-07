@@ -1,0 +1,38 @@
+# Added on top of the default rules of detekt (see buildUponDefaultConfig in app/build.gradle.kts).
+# The defaults fit libraries and servers: a Compose app needs a few adjustments.
+
+naming:
+  FunctionNaming:
+    # @Composable functions are named like classes.
+    ignoreAnnotated: ['Composable']
+  TopLevelPropertyNaming:
+    constantPattern: '[A-Z][A-Za-z0-9_]*'
+
+complexity:
+  LongMethod:
+    allowedLines: 150
+    ignoreAnnotated: ['Composable']
+  LongParameterList:
+    allowedFunctionParameters: 14
+    allowedConstructorParameters: 14
+    ignoreDefaultParameters: true
+    ignoreAnnotated: ['Composable']
+  CyclomaticComplexMethod:
+    ignoreAnnotated: ['Composable']
+  TooManyFunctions:
+    active: false
+  LargeClass:
+    allowedLines: 800
+  NestedBlockDepth:
+    allowedDepth: 6
+
+style:
+  MagicNumber:
+    # Layout dimensions and test data are numbers by nature.
+    active: false
+  ReturnCount:
+    max: 4
+  MaxLineLength:
+    maxLineLength: 140
+  UnusedPrivateProperty:
+    ignoreAnnotated: ['Preview']

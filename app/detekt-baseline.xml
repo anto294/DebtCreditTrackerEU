@@ -1,0 +1,32 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:FormScreen.kt:principalAmount != null &amp;&amp; rateValue != null &amp;&amp; termMonths != null &amp;&amp; upfrontFeesAmount != null &amp;&amp; installmentFeeAmount != null &amp;&amp; validFirstDueDate</ID>
+    <ID>CyclomaticComplexMethod:Backup.kt:Backup$fun import: Content</ID>
+    <ID>CyclomaticComplexMethod:SchedulePdf.kt:SchedulePdf$fun write</ID>
+    <ID>ExplicitItLambdaMultipleParameters:ScheduleDialog.kt:{ _, it -&gt; it.number }</ID>
+    <ID>MatchingDeclarationName:FirstRunNotice.kt:NoticePreferences</ID>
+    <ID>MatchingDeclarationName:LanguageSection.kt:AppLanguage</ID>
+    <ID>MatchingDeclarationName:Repository.kt:LedgerRepository</ID>
+    <ID>MaxLineLength:DetailScreen.kt:DateField(date = date, onDateChange = { dateEpochDay = it.toEpochDay() }, label = stringResource(R.string.payment_date), tag = "date")</ID>
+    <ID>MaxLineLength:Format.kt:Format$if (formats.grouped == null) trimmed = trimmed.filterNot { it.isWhitespace() || it == NO_BREAK_SPACE || it == NARROW_NO_BREAK_SPACE }</ID>
+    <ID>MaxLineLength:RepositoryDatabaseTest.kt:RepositoryDatabaseTest$db.dao().recordPayment(Payment(positionId = id, installmentNumber = 1, paidOn = LocalDate.of(2025, 2, 1), amount = 0.0, voided = true))</ID>
+    <ID>MaxLineLength:RepositoryDatabaseTest.kt:RepositoryDatabaseTest$db.dao().recordPayment(Payment(positionId = id, installmentNumber = 1, paidOn = LocalDate.of(2025, 2, 1), amount = 40.0, partial = true))</ID>
+    <ID>NewLineAtEndOfFile:ExampleInstrumentedTest.kt:com.drsprojects.monitoraggiocreditidebiti.ExampleInstrumentedTest.kt</ID>
+    <ID>NewLineAtEndOfFile:ExampleUnitTest.kt:com.drsprojects.monitoraggiocreditidebiti.ExampleUnitTest.kt</ID>
+    <ID>StringShouldBeRawString:BackupCryptoTest.kt:BackupCryptoTest$"\"data\":\""</ID>
+    <ID>StringShouldBeRawString:BackupCryptoTest.kt:BackupCryptoTest$"\"data\":\"00"</ID>
+    <ID>StringShouldBeRawString:BackupTest.kt:BackupTest$"\"a;b\";\"a;b\""</ID>
+    <ID>StringShouldBeRawString:Csv.kt:Csv$"\"${text.replace("\"", "\"\"")}\""</ID>
+    <ID>StringShouldBeRawString:Format.kt:Format.Formats$"[1-9]\\d{0,2}($group\\d{3})+($decimal\\d{1,2})?"</ID>
+    <ID>StringShouldBeRawString:IncomeTest.kt:IncomeTest$"{\"version\":1,\"positions\":[],\"payments\":[]}"</ID>
+    <ID>ThrowsCount:BackupCrypto.kt:BackupCrypto$fun decrypt: String</ID>
+    <ID>TooGenericExceptionCaught:AttachmentFiles.kt:AttachmentFiles$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:Backup.kt:Backup$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:BackupCrypto.kt:BackupCrypto$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:LedgerViewModel.kt:LedgerViewModel$e: Exception</ID>
+    <ID>TooGenericExceptionCaught:Results.kt:e: Exception</ID>
+    <ID>WildcardImport:ExampleUnitTest.kt:import org.junit.Assert.*</ID>
+  </CurrentIssues>
+</SmellBaseline>
