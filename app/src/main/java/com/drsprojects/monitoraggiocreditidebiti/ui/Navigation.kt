@@ -1,6 +1,5 @@
 package com.drsprojects.monitoraggiocreditidebiti.ui
 
-import android.app.Activity
 import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -148,11 +147,9 @@ fun AppNavigation(vm: LedgerViewModel) {
                 sections = {
                     LanguageSection()
                     val currency by vm.currency.collectAsStateWithLifecycle()
-                    CurrencySection(currency) {
-                        vm.setCurrency(it)
-                        // The screens format every amount while they are drawn: draw them again.
-                        (context as? Activity)?.recreate()
-                    }
+                    // The amounts are formatted while the screens are drawn and read the currency from snapshot
+                    // state: they are drawn again by themselves.
+                    CurrencySection(currency, onChange = vm::setCurrency)
                     NavigationRow(
                         icon = Lucide.Bell,
                         title = stringResource(R.string.notifications),

@@ -1,5 +1,6 @@
 package com.drsprojects.monitoraggiocreditidebiti.ui
 
+import androidx.compose.runtime.mutableStateOf
 import com.drsprojects.monitoraggiocreditidebiti.data.Backup
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -17,9 +18,16 @@ import java.util.Locale
  */
 object Format {
 
+    // Snapshot state: a screen that formats an amount while it is drawn reads it, so it is drawn again by
+    // itself when the currency changes (no need to recreate the Activity). Other threads read the plain value.
+    private val currency = mutableStateOf(Backup.DEFAULT_CURRENCY)
+
     /** ISO 4217 code of the currency of every amount. Set at startup and when the user changes it. */
-    @Volatile
-    var currencyCode: String = Backup.DEFAULT_CURRENCY
+    var currencyCode: String
+        get() = currency.value
+        set(value) {
+            currency.value = value
+        }
 
     /**
      * [NumberFormat] is not thread-safe and amounts are formatted from the screen, the reminder worker and the
