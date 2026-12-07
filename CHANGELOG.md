@@ -7,6 +7,8 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-07
+
 ### Added
 - A dot on the app icon while an installment is due or late. It comes from a quiet notification
   whose color goes from amber to deep red over 14 days of delay (the launcher decides whether it
@@ -101,6 +103,7 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 
 First public release.
 
+[1.3.0]: https://github.com/anto294/DebtCreditTrackerEU/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/anto294/DebtCreditTrackerEU/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/anto294/DebtCreditTrackerEU/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/anto294/DebtCreditTrackerEU/compare/v1.0.1...v1.1.0
