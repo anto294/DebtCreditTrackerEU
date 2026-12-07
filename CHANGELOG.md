@@ -7,6 +7,9 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 
 ## [Unreleased]
 
+### Added
+- Loan category "Taxes", for instalment plans with the tax authority.
+
 ### Fixed
 - The subscription form offered the billing period twice, above and below the number field: the
   shortcuts are gone, and the number and its unit remain.

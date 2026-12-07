@@ -9,6 +9,7 @@ import com.composables.icons.lucide.Hammer
 import com.composables.icons.lucide.HandHeart
 import com.composables.icons.lucide.HeartPulse
 import com.composables.icons.lucide.House
+import com.composables.icons.lucide.Landmark
 import com.composables.icons.lucide.Laptop
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Plane
@@ -29,5 +30,6 @@ fun Category.icon(): ImageVector = when (this) {
     Category.HEALTH -> Lucide.HeartPulse
     Category.HOME_IMPROVEMENT -> Lucide.Hammer
     Category.BUSINESS -> Lucide.Briefcase
+    Category.TAXES -> Lucide.Landmark
     Category.OTHER -> Lucide.Ellipsis
 }

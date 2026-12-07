@@ -58,6 +58,7 @@
     <string name="cat_health">Salute</string>
     <string name="cat_home_improvement">Ristrutturazione e arredo</string>
     <string name="cat_business">Attività</string>
+    <string name="cat_taxes">Fisco e tasse</string>
     <string name="cat_other">Altro</string>
     <string name="action_in_seconds">%1$s (%2$d)</string>
     <string name="archive_title">Archiviare “%1$s”?</string>

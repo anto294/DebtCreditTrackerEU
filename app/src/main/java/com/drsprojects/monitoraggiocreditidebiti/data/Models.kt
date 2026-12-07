@@ -31,6 +31,7 @@ enum class Category {
     HEALTH,
     HOME_IMPROVEMENT,
     BUSINESS,
+    TAXES,
     OTHER,
 }
 

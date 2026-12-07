@@ -22,6 +22,7 @@ val Category.labelRes: Int
         Category.HEALTH -> R.string.cat_health
         Category.HOME_IMPROVEMENT -> R.string.cat_home_improvement
         Category.BUSINESS -> R.string.cat_business
+        Category.TAXES -> R.string.cat_taxes
         Category.OTHER -> R.string.cat_other
     }
 
