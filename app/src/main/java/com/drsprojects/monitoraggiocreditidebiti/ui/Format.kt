@@ -7,7 +7,10 @@ import java.math.RoundingMode
 import java.text.DecimalFormatSymbols
 import java.text.NumberFormat
 import java.time.LocalDate
+import java.time.chrono.IsoChronology
 import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeFormatterBuilder
+import java.time.format.FormatStyle
 import java.time.format.ResolverStyle
 import java.util.Currency
 import java.util.Locale
@@ -45,6 +48,20 @@ object Format {
         val grouped: Regex?
         val plain = Regex("\\d+([.,]\\d{1,2})?")
 
+        // The pattern of the language ("dd/MM/yy", "M/d/yy", "dd.MM.yy"...), then written out in full.
+        private val shortPattern = DateTimeFormatterBuilder.getLocalizedDateTimePattern(
+            FormatStyle.SHORT, null, IsoChronology.INSTANCE, locale,
+        )
+        val date: DateTimeFormatter = DateTimeFormatter.ofPattern(
+            shortPattern.replace(Regex("d+"), "dd").replace(Regex("M+"), "MM").replace(Regex("y+"), "yyyy"),
+            locale,
+        )
+        val shortDate: DateTimeFormatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT).withLocale(locale)
+        val inputDate: DateTimeFormatter = DateTimeFormatter.ofPattern(
+            shortPattern.replace(Regex("d+"), "d").replace(Regex("M+"), "M").replace(Regex("y+"), "uuuu"),
+            locale,
+        ).withResolverStyle(ResolverStyle.STRICT)
+
         init {
             val grouping = symbols.groupingSeparator
             // Where the groups are separated by a space the spaces are simply removed before reading.
@@ -71,26 +88,24 @@ object Format {
         return Formats(locale, code).also(cache::set)
     }
 
-    private val dateFormat = DateTimeFormatter.ofPattern("dd/MM/yyyy")
-    private val shortDateFormat = DateTimeFormatter.ofPattern("dd/MM/yy")
-
-    // STRICT: impossible dates such as 31/02 are rejected instead of silently adjusted.
-    private val inputDateFormat = DateTimeFormatter.ofPattern("d/M/uuuu").withResolverStyle(ResolverStyle.STRICT)
 
     private val ratePattern = Regex("\\d{1,3}([.,]\\d{1,4})?")
 
     fun money(amount: Double): String = formats().money.format(amount)
 
-    fun date(date: LocalDate): String = date.format(dateFormat)
+    /** Date in the order and with the separators of the language, always with a four digit year. */
+    fun date(date: LocalDate): String = date.format(formats().date)
 
-    fun shortDate(date: LocalDate): String = date.format(shortDateFormat)
+    /** Same, with a two digit year: for tables and charts. */
+    fun shortDate(date: LocalDate): String = date.format(formats().shortDate)
 
     /** Month and year in the language of the app, e.g. "March 2031" or "marzo 2031". */
     fun monthYear(date: LocalDate): String =
         date.format(DateTimeFormatter.ofPattern("LLLL yyyy", Locale.getDefault()))
 
+    /** A date typed in the format of [date]; impossible dates such as 31/02 are rejected, not adjusted. */
     fun parseDate(text: String): LocalDate? =
-        runCatching { LocalDate.parse(text.trim(), inputDateFormat) }.getOrNull()
+        runCatching { LocalDate.parse(text.trim(), formats().inputDate) }.getOrNull()
 
     /**
      * Amount typed by the user, in the format of the language: with the dot for thousands and the comma for decimals

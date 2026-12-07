@@ -96,6 +96,6 @@ class PaymentDialogTest {
         rule.onNodeWithTag("remove").performClick()
         assertEquals(true, rimosso)
         rule.onNodeWithTag("amount").assertTextContains("410")
-        rule.onNodeWithTag("date").assertTextContains("02/04/2025")
+        rule.onNodeWithTag("date").assertTextContains(Format.date(java.time.LocalDate.of(2025, 4, 2)))
     }
 }

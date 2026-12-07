@@ -104,6 +104,31 @@ class FormatTest {
     }
 
     @Test
+    fun datesFollowTheOrderOfTheLanguage() {
+        val day = LocalDate.of(2026, 3, 7)
+        assertEquals("07/03/2026", Format.date(day))
+        assertEquals("07/03/26", Format.shortDate(day))
+
+        Locale.setDefault(Locale.US)
+        assertEquals("03/07/2026", Format.date(day))
+        assertEquals(LocalDate.of(2026, 3, 7), Format.parseDate("3/7/2026"))
+        assertNull(Format.parseDate("31/2/2026"))
+
+        Locale.setDefault(Locale.GERMANY)
+        assertEquals("07.03.2026", Format.date(day))
+        assertEquals(day, Format.parseDate("7.3.2026"))
+    }
+
+    @Test
+    fun whatIsShownCanBeTypedBack() {
+        listOf(Locale.ITALY, Locale.US, Locale.GERMANY, Locale.FRANCE, Locale.JAPAN).forEach { locale ->
+            Locale.setDefault(locale)
+            val day = LocalDate.of(2031, 11, 28)
+            assertEquals(locale.toString(), day, Format.parseDate(Format.date(day)))
+        }
+    }
+
+    @Test
     fun prefilledFieldsAreReadBackUnchanged() {
         assertEquals("410", Format.amountInput(410.0))
         assertEquals("299,71", Format.amountInput(299.708971))
