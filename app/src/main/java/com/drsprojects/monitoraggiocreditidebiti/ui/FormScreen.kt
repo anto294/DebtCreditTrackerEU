@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.Surface
+import com.composables.icons.lucide.BellRing
+import com.composables.icons.lucide.Lucide
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.delay
@@ -170,6 +172,7 @@ internal fun FormContent(
     }
     var notes by rememberSaveable { mutableStateOf(existing?.notes ?: "") }
     var autoPay by rememberSaveable { mutableStateOf(existing?.autoPay ?: false) }
+    var reminderDays by rememberSaveable { mutableStateOf(existing?.reminderDays) }
     var showSchedule by rememberSaveable { mutableStateOf(false) }
     // Prevent a double tap on Save from creating two positions.
     var saving by remember { mutableStateOf(false) }
@@ -214,6 +217,7 @@ internal fun FormContent(
             rateChanges = existing?.rateChanges.orEmpty(),
             prepayments = existing?.prepayments.orEmpty(),
             archived = existing?.archived ?: false,
+            reminderDays = reminderDays,
         )
     } else {
         null
@@ -427,6 +431,18 @@ internal fun FormContent(
                     onCheckedChange = { autoPay = it },
                     tag = "automatico",
                 )
+            }
+
+            FormSection(stringResource(R.string.reminder)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Icon(Lucide.BellRing, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    Text(
+                        stringResource(R.string.loan_reminder_description),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                ReminderChoice(selected = reminderDays, onSelect = { reminderDays = it })
             }
 
             if (missingFields.isNotEmpty()) {

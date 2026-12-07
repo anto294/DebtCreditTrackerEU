@@ -38,6 +38,28 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun migrationFrom2To3AddsTheReminderOfEachPositionWithoutTouchingTheData() {
+        helper.createDatabase(NAME, 2).apply {
+            execSQL(
+                "INSERT INTO positions (id, type, name, counterparty, principal, annualRate, termMonths, " +
+                    "startDate, notes, autoPay, category, upfrontFees, installmentFee, rateChanges, prepayments, archived) " +
+                    "VALUES (1, 'DEBT', 'Car', 'Bank', 1000.0, 3.0, 12, 20000, '', 0, 'CAR', 0, 0, '', '', 0)",
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(NAME, 3, true, MIGRATION_2_3)
+
+        db.query("SELECT name, reminderDays FROM positions").use {
+            assertEquals(1, it.count)
+            it.moveToFirst()
+            assertEquals("Car", it.getString(0))
+            // Existing loans follow the setting of the app.
+            assertEquals(true, it.isNull(1))
+        }
+    }
+
     private companion object {
         const val NAME = "migration-test"
     }

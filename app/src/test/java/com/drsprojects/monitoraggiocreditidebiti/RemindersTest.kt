@@ -75,6 +75,20 @@ class RemindersTest {
     }
 
     @Test
+    fun aLoanCanHaveItsOwnLeadTimeOrNoReminders() {
+        val day = LocalDate.of(2025, 2, 3) // 7 days before the first installment
+        fun keysOf(p: Position) = Reminders.due(listOf(p), emptyList(), day, 3).map { it.key }
+        assertTrue(keysOf(position).isEmpty())
+        assertEquals(listOf("1-1-upcoming"), keysOf(position.copy(reminderDays = 7)))
+        assertTrue(keysOf(position.copy(reminderDays = Position.REMINDER_OFF)).isEmpty())
+        // Off means nothing at all, not even once overdue or for the icon dot.
+        val late = LocalDate.of(2025, 3, 1)
+        val off = position.copy(reminderDays = Position.REMINDER_OFF)
+        assertTrue(Reminders.due(listOf(off), emptyList(), late, 3).isEmpty())
+        assertTrue(Pending.summarize(listOf(off), emptyList(), late).isEmpty)
+    }
+
+    @Test
     fun pendingCountsWhatIsDueOrLate() {
         assertTrue(Pending.summarize(listOf(position), emptyList(), LocalDate.of(2025, 2, 9)).isEmpty)
         val today = Pending.summarize(listOf(position), emptyList(), LocalDate.of(2025, 2, 10))

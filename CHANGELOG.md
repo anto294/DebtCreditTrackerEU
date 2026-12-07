@@ -14,8 +14,16 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 - Overdue installments are now notified again every 1, 3 or 7 days until they are settled, or never.
   Before, they were notified only for the first 3 days.
 
+- Each loan has its own reminder, set when creating or editing it: the app setting, off, or 1, 3
+  or 7 days before. "Off" also keeps that loan out of the icon dot.
+- The same dot, from amber to red, in the page of a loan that is due or late.
+
 ### Changed
-- The reminder settings are grouped with icons: how long before, how often when overdue, icon dot.
+- The reminder settings are grouped with icons and moved to their own "Notifications" screen,
+  reached from Settings.
+- The privacy policy moved from Settings to About. About is redone: what the app promises about
+  privacy, the privacy policy and the website. The link to the source code is gone.
+- Database version 3 (a column for the reminder of each loan); existing data is kept.
 
 ## [1.2.0] - 2026-12-06
 

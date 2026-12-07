@@ -44,6 +44,17 @@ class BackupTest {
     }
 
     @Test
+    fun theReminderOfALoanSurvivesABackup() {
+        listOf(null, Position.REMINDER_OFF, 7).forEach { days ->
+            val restored = Backup.import(Backup.export(listOf(position.copy(reminderDays = days)), emptyList()))
+            assertEquals(days, restored.positions.single().reminderDays)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            Backup.import(Backup.export(listOf(position.copy(reminderDays = -5)), emptyList()))
+        }
+    }
+
+    @Test
     fun rejectsInvalidBackups() {
         assertThrows(IllegalArgumentException::class.java) { Backup.import("ciao") }
         assertThrows(IllegalArgumentException::class.java) { Backup.import("{\"version\":99}") }

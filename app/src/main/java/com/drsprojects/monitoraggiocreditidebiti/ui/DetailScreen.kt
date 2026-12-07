@@ -65,7 +65,11 @@ import com.drsprojects.monitoraggiocreditidebiti.data.PositionType
 import com.drsprojects.monitoraggiocreditidebiti.domain.Amortization
 import com.drsprojects.monitoraggiocreditidebiti.domain.Installment
 import com.drsprojects.monitoraggiocreditidebiti.domain.PositionSummary
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
+import com.drsprojects.monitoraggiocreditidebiti.domain.Pending
 import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -156,7 +160,7 @@ fun DetailScreen(
                         )
                     }
                 }
-                item { ProgressPanel(position, summary) }
+                item { ProgressPanel(position, summary, today) }
                 item { PositionData(position, summary, onShowSchedule = { showSchedule = true }) }
                 item {
                     Card(
@@ -312,7 +316,7 @@ private class Wording(type: PositionType) {
 
 /** Colored panel with progress ring and outstanding balance. */
 @Composable
-private fun ProgressPanel(position: Position, summary: PositionSummary) {
+private fun ProgressPanel(position: Position, summary: PositionSummary, today: LocalDate) {
     val colors = MaterialTheme.colorScheme
     val fraction = if (summary.totalCount == 0) 0f else summary.paidCount.toFloat() / summary.totalCount
     Row(
@@ -342,6 +346,26 @@ private fun ProgressPanel(position: Position, summary: PositionSummary) {
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.onPrimary,
             )
+            // The same dot as on the app icon: amber when due today, redder with every day of delay.
+            val daysLate = summary.nextInstallment?.let { ChronoUnit.DAYS.between(it.dueDate, today).toInt() }
+            if (!position.archived && daysLate != null && daysLate >= 0) {
+                Row(
+                    Modifier.padding(top = 6.dp).testTag("due-dot"),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Box(Modifier.size(14.dp).clip(CircleShape).background(Color(Pending.color(daysLate))))
+                    Text(
+                        if (daysLate == 0) {
+                            stringResource(R.string.pending_due_today)
+                        } else {
+                            pluralStringResource(R.plurals.days_late, daysLate, daysLate)
+                        },
+                        style = MaterialTheme.typography.labelLarge,
+                        color = colors.onPrimary,
+                    )
+                }
+            }
         }
     }
 }

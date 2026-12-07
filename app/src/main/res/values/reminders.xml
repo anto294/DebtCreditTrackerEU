@@ -18,4 +18,14 @@
     <string name="reminder_overdue_never">Never</string>
     <string name="icon_dot">Dot on the app icon</string>
     <string name="icon_dot_description">Stays on while an installment is due or late and turns redder day by day. The color depends on your launcher.</string>
+    <plurals name="days_late">
+        <item quantity="one">%1$d day late</item>
+        <item quantity="other">%1$d days late</item>
+    </plurals>
+    <string name="reminder">Reminder</string>
+    <string name="loan_reminder_description">When to be notified about this installment plan.</string>
+    <string name="reminder_app_setting">App setting</string>
+    <string name="reminder_off">Off</string>
+    <string name="notifications">Notifications</string>
+    <string name="notifications_description">Reminders, repeats for late installments and the icon dot</string>
 </resources>

@@ -15,6 +15,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.composables.icons.lucide.Bell
+import com.composables.icons.lucide.Lucide
 import com.drsprojects.monitoraggiocreditidebiti.data.PositionType
 
 private fun NavBackStackEntry.positionType(): PositionType =
@@ -130,6 +132,11 @@ fun AppNavigation(vm: LedgerViewModel) {
             )
         }
 
+        composable("notifications") { entry ->
+            val reminders by vm.reminders.collectAsStateWithLifecycle()
+            NotificationsScreen(reminders, onChange = vm::setReminders, onBack = { close(entry) })
+        }
+
         composable("settings") { entry ->
             val backupMessage by vm.backupMessage.collectAsStateWithLifecycle()
             SettingsScreen(
@@ -145,8 +152,13 @@ fun AppNavigation(vm: LedgerViewModel) {
                         // The screens format every amount while they are drawn: draw them again.
                         (context as? Activity)?.recreate()
                     }
-                    val reminders by vm.reminders.collectAsStateWithLifecycle()
-                    ReminderSection(reminders, onChange = vm::setReminders)
+                    NavigationRow(
+                        icon = Lucide.Bell,
+                        title = stringResource(R.string.notifications),
+                        description = stringResource(R.string.notifications_description),
+                        onClick = { open("notifications") },
+                        tag = "open-notifications",
+                    )
                     val lockEnabled by vm.lockEnabled.collectAsStateWithLifecycle()
                     LockSection(lockEnabled, onChange = vm::setLockEnabled)
                     val cloudBackup by vm.cloudBackup.collectAsStateWithLifecycle()
@@ -160,7 +172,6 @@ fun AppNavigation(vm: LedgerViewModel) {
                         onPassword = vm::importBackup,
                         onCancelPassword = vm::cancelPasswordRequest,
                     )
-                    PrivacySection()
                 },
             )
         }

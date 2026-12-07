@@ -67,7 +67,16 @@ data class Position(
     @ColumnInfo(defaultValue = "") val prepayments: List<Prepayment> = emptyList(),
     /** Set aside: hidden from the active lists and deletable only from the archive. */
     @ColumnInfo(defaultValue = "0") val archived: Boolean = false,
-)
+    /**
+     * Days before each due date at which this loan is notified; null = the setting of the app,
+     * [REMINDER_OFF] = no reminders for this loan.
+     */
+    val reminderDays: Int? = null,
+) {
+    companion object {
+        const val REMINDER_OFF = -1
+    }
+}
 
 /** Recorded state of an installment: paid (debt) or received (credit), partial or voided. */
 @Entity(

@@ -22,6 +22,7 @@ object Backup {
 
     /** Highest nominal annual rate (in percent) accepted from a file. */
     private const val MAX_RATE = 1000.0
+private const val MAX_REMINDER_DAYS = 365
 
     /** Reads a backup file, refusing the ones bigger than [maxBytes]. @throws IllegalArgumentException if too big. */
     fun read(input: InputStream, maxBytes: Int = MAX_BYTES): String {
@@ -77,6 +78,7 @@ object Backup {
                         .put("rateChanges", converters.rateChangesToText(p.rateChanges))
                         .put("prepayments", converters.prepaymentsToText(p.prepayments))
                         .put("archived", p.archived)
+                        .put("reminderDays", p.reminderDays ?: JSONObject.NULL)
                 },
             ),
         )
@@ -148,6 +150,7 @@ object Backup {
                 rateChanges = converters.textToRateChanges(o.optString("rateChanges", "")),
                 prepayments = converters.textToPrepayments(o.optString("prepayments", "")),
                 archived = o.optBoolean("archived"),
+                reminderDays = if (o.isNull("reminderDays")) null else o.getInt("reminderDays"),
             )
         }
         positions.forEach {
@@ -159,6 +162,7 @@ object Backup {
                 it.annualRate.inRange(0.0, MAX_RATE) &&
                     it.upfrontFees.inRange(0.0, Double.MAX_VALUE) &&
                     it.installmentFee.inRange(0.0, Double.MAX_VALUE) &&
+                    (it.reminderDays == null || it.reminderDays in Position.REMINDER_OFF..MAX_REMINDER_DAYS) &&
                     it.rateChanges.all { change ->
                         change.fromInstallment >= 1 && change.annualRate.inRange(0.0, MAX_RATE)
                     } &&

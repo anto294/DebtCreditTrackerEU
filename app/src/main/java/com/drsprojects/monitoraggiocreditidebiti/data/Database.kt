@@ -28,6 +28,13 @@ val MIGRATION_1_2 = object : Migration(1, 2) {
     }
 }
 
+/** Version 3 adds the reminder setting of each position (null = use the setting of the app). */
+val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL("ALTER TABLE `positions` ADD COLUMN `reminderDays` INTEGER")
+    }
+}
+
 @Dao
 interface LedgerDao {
 
@@ -150,8 +157,8 @@ interface LedgerDao {
 
 @Database(
     entities = [Position::class, Payment::class, Income::class, Attachment::class, Subscription::class],
-    // Released at version 1: every schema change from now on needs a migration (see [MIGRATION_1_2]).
-    version = 2,
+    // Released at version 1: every schema change from now on needs a migration (see [MIGRATION_1_2] and [MIGRATION_2_3]).
+    version = 3,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -169,7 +176,7 @@ abstract class AppDatabase : RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     "ledger.db",
-                ).addMigrations(MIGRATION_1_2).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3).build().also { instance = it }
             }
     }
 }

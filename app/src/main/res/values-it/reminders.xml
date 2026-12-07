@@ -18,4 +18,14 @@
     <string name="reminder_overdue_never">Mai</string>
     <string name="icon_dot">Pallino sull\'icona dell\'app</string>
     <string name="icon_dot_description">Resta acceso finché una rata è in scadenza o in ritardo e diventa più rosso giorno dopo giorno. Il colore dipende dal tuo launcher.</string>
+    <plurals name="days_late">
+        <item quantity="one">%1$d giorno di ritardo</item>
+        <item quantity="other">%1$d giorni di ritardo</item>
+    </plurals>
+    <string name="reminder">Promemoria</string>
+    <string name="loan_reminder_description">Quando avvisarti per le rate di questo finanziamento.</string>
+    <string name="reminder_app_setting">Impostazione dell\'app</string>
+    <string name="reminder_off">Disattivato</string>
+    <string name="notifications">Notifiche</string>
+    <string name="notifications_description">Promemoria, ripetizione delle rate in ritardo e pallino sull\'icona</string>
 </resources>
