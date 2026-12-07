@@ -1,9 +1,5 @@
 # Privacy policy – My Payments
 
-> **Draft to be completed and reviewed** before publishing. This is not legal advice.
-> The same policy ships in the app: `app/src/main/res/values/privacy.xml` (and `values-it`).
-> Keep the texts aligned.
-
 **Contact:** the developer does not collect or receive your data. For privacy questions write to info@drsprojects.app.
 **Last updated:** 6 December 2026
 

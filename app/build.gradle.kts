@@ -24,11 +24,11 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.drsprojects.monitoraggiocreditidebiti"
+        applicationId = "com.drsprojects.myinstalments"
         minSdk = 24
         targetSdk = 37
-        versionCode = 7
-        versionName = "1.3.1"
+        versionCode = 8
+        versionName = "1.3.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
