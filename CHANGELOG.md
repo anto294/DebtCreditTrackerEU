@@ -7,6 +7,10 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 
 ## [Unreleased]
 
+### Fixed
+- The release build of 1.3.0 closed right after opening: the optimizer renamed the loan type used
+  by the navigation routes, which look it up by name.
+
 ## [1.3.0] - 2026-12-07
 
 ### Added

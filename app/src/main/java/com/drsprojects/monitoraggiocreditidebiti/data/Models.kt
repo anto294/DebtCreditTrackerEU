@@ -1,5 +1,6 @@
 package com.drsprojects.monitoraggiocreditidebiti.data
 
+import androidx.annotation.Keep
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
@@ -8,7 +9,13 @@ import androidx.room.PrimaryKey
 import androidx.room.TypeConverter
 import java.time.LocalDate
 
-/** DEBT = money I have to pay back, CREDIT = money owed to me. */
+/**
+ * DEBT = money I have to pay back, CREDIT = money owed to me.
+ *
+ * Kept: it is an argument of the navigation routes, which look the class up by its name,
+ * and R8 renames it in the release build (the app crashed on startup).
+ */
+@Keep
 enum class PositionType { DEBT, CREDIT }
 
 /** Stored by name: new values can be added without a database migration. */
