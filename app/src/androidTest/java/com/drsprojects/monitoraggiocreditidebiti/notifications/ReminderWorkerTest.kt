@@ -77,6 +77,13 @@ class ReminderWorkerTest {
 
     private fun dotPosted() = notifications.activeNotifications.any { it.id == Notifier.PENDING_ID }
 
+    /** Posting and cancelling are handled asynchronously by the system on some API levels. */
+    private fun dotPostedEventually(expected: Boolean): Boolean {
+        val deadline = System.currentTimeMillis() + 3_000
+        while (dotPosted() != expected && System.currentTimeMillis() < deadline) Thread.sleep(50)
+        return dotPosted()
+    }
+
     @Test
     fun theIconDotIsPostedWhileAnInstallmentIsLate() {
         runBlocking { lateDebt(5) }
@@ -84,7 +91,7 @@ class ReminderWorkerTest {
 
         assertEquals(ListenableWorker.Result.success(), run())
 
-        assertTrue(dotPosted())
+        assertTrue(dotPostedEventually(true))
     }
 
     @Test
@@ -113,12 +120,12 @@ class ReminderWorkerTest {
         ReminderPreferences(context).save(ReminderSettings(enabled = false, badge = true))
         val late = runBlocking { lateDebt(5) }
         run()
-        assertTrue(dotPosted())
+        assertTrue(dotPostedEventually(true))
 
         runBlocking { context.container.repository.recordPayment(late.id, 1, 100.0, LocalDate.now()) }
         run()
 
-        assertFalse(dotPosted())
+        assertFalse(dotPostedEventually(false))
     }
 
     @Test
