@@ -11,7 +11,6 @@ import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Density
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.drsprojects.monitoraggiocreditidebiti.data.Position
@@ -75,8 +74,8 @@ class AccessibilityTest {
                 FormContent(type = PositionType.DEBT, existing = null, onSave = {}, onBack = {})
             }
         }
-        // The last button must still be reachable by scrolling.
-        rule.onNodeWithTag("save").performScrollTo().assertIsDisplayed()
+        // The step buttons live in a fixed bar: they must stay reachable with a large font.
+        rule.onNodeWithTag("step-next").assertIsDisplayed()
     }
 
     @Test

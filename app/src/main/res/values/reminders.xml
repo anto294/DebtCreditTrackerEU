@@ -25,7 +25,10 @@
     <string name="reminder">Reminder</string>
     <string name="loan_reminder_description">When to be notified about this installment plan.</string>
     <string name="reminder_app_setting">App setting</string>
-    <string name="reminder_off">Off</string>
+    <string name="reminder_enabled">Remind me about the installments</string>
+    <string name="form_step_options">Options</string>
+    <string name="next">Next</string>
+    <string name="step_of">Step %1$d of %2$d</string>
     <string name="notifications">Notifications</string>
     <string name="notifications_description">Reminders, repeats for late installments and the icon dot</string>
 </resources>

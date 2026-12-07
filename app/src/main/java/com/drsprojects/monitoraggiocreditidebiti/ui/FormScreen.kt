@@ -14,6 +14,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.Surface
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.OutlinedButton
 import com.composables.icons.lucide.BellRing
 import com.composables.icons.lucide.Lucide
 import androidx.compose.runtime.LaunchedEffect
@@ -174,6 +178,7 @@ internal fun FormContent(
     var autoPay by rememberSaveable { mutableStateOf(existing?.autoPay ?: false) }
     var reminderDays by rememberSaveable { mutableStateOf(existing?.reminderDays) }
     var showSchedule by rememberSaveable { mutableStateOf(false) }
+    var step by rememberSaveable { mutableStateOf(0) }
     // Prevent a double tap on Save from creating two positions.
     var saving by remember { mutableStateOf(false) }
     // If the save fails the form stays open: Save must work again.
@@ -224,18 +229,29 @@ internal fun FormContent(
     }
 
     // Enable Save only when all required data is present and valid.
-    val missingFields = buildList {
-        if (name.isBlank()) add(R.string.missing_name)
-        if (principalAmount == null) add(R.string.missing_amount)
-        if (rateValue == null) add(R.string.missing_rate)
-        if (termMonths == null) add(R.string.missing_term)
-        if (upfrontFeesAmount == null || installmentFeeAmount == null) add(R.string.missing_fees)
-        if (!validFirstDueDate) add(R.string.missing_first_installment)
-    }
-    val isValid = missingFields.isEmpty() && draft != null
+    // What is missing in each step, so that Next only unlocks when the step is complete.
+    val missingByStep = listOf(
+        buildList { if (name.isBlank()) add(R.string.missing_name) },
+        buildList {
+            if (principalAmount == null) add(R.string.missing_amount)
+            if (rateValue == null) add(R.string.missing_rate)
+            if (termMonths == null) add(R.string.missing_term)
+            if (upfrontFeesAmount == null || installmentFeeAmount == null) add(R.string.missing_fees)
+        },
+        buildList { if (!validFirstDueDate) add(R.string.missing_first_installment) },
+        emptyList(),
+    )
+    val lastStep = missingByStep.lastIndex
+    val missingFields = missingByStep[step]
+    val isValid = missingByStep.all { it.isEmpty() } && draft != null
+    val stepTitles = listOf(R.string.details, R.string.terms, R.string.dates_and_notes, R.string.form_step_options)
 
     val scrollState = rememberScrollState()
     val reducedMotion = rememberReducedMotion()
+    // Every step starts from the top.
+    LaunchedEffect(step) { scrollState.scrollTo(0) }
+    // Back goes to the previous step before leaving the form.
+    BackHandler(enabled = step > 0) { step-- }
     // Show once that the form scrolls: a short scroll down and back up.
     LaunchedEffect(Unit) {
         if (existing == null && !reducedMotion) {
@@ -268,6 +284,38 @@ internal fun FormContent(
                 },
             )
         },
+        bottomBar = {
+            Surface(tonalElevation = 3.dp) {
+                Row(
+                    Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    if (step > 0) {
+                        OutlinedButton(onClick = { step-- }, modifier = Modifier.weight(1f).testTag("step-back")) {
+                            Text(stringResource(R.string.back))
+                        }
+                    }
+                    if (step < lastStep) {
+                        Button(
+                            onClick = { step++ },
+                            enabled = missingFields.isEmpty(),
+                            modifier = Modifier.weight(1f).testTag("step-next"),
+                        ) { Text(stringResource(R.string.next)) }
+                    } else {
+                        Button(
+                            onClick = {
+                                if (isValid && !saving) {
+                                    saving = true
+                                    onSave(draft!!)
+                                }
+                            },
+                            enabled = isValid && !saving,
+                            modifier = Modifier.weight(1f).testTag("save"),
+                        ) { Text(stringResource(R.string.save)) }
+                    }
+                }
+            }
+        },
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
         Column(
@@ -277,13 +325,25 @@ internal fun FormContent(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text(
-                stringResource(R.string.required_fields),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                LinearProgressIndicator(
+                    progress = { (step + 1f) / (lastStep + 1) },
+                    modifier = Modifier.fillMaxWidth().testTag("step-progress"),
+                )
+                Text(
+                    stringResource(R.string.step_of, step + 1, lastStep + 1) + " · " + stringResource(stepTitles[step]),
+                    style = MaterialTheme.typography.labelLarge,
+                )
+                if (step == 0) {
+                    Text(
+                        stringResource(R.string.required_fields),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
 
-            FormSection(stringResource(R.string.details)) {
+            if (step == 0) FormSection(stringResource(R.string.details)) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
@@ -301,7 +361,7 @@ internal fun FormContent(
                 )
             }
 
-            FormSection(stringResource(R.string.terms)) {
+            if (step == 1) FormSection(stringResource(R.string.terms)) {
                 NumberField(
                     value = principal,
                     onValueChange = { principal = it },
@@ -366,7 +426,7 @@ internal fun FormContent(
                 InstallmentPreview(draft, onInfo = { showSchedule = true })
             }
 
-            FormSection(stringResource(R.string.dates_and_notes)) {
+            if (step == 2) FormSection(stringResource(R.string.dates_and_notes)) {
                 DateField(
                     date = firstDueDate,
                     onDateChange = { firstDueEpochDay = it.toEpochDay() },
@@ -423,7 +483,7 @@ internal fun FormContent(
                 )
             }
 
-            FormSection(stringResource(R.string.automation)) {
+            if (step == 3) FormSection(stringResource(R.string.automation)) {
                 SwitchRow(
                     title = stringResource(R.string.record_automatically),
                     description = stringResource(R.string.record_automatically_description),
@@ -433,7 +493,7 @@ internal fun FormContent(
                 )
             }
 
-            FormSection(stringResource(R.string.reminder)) {
+            if (step == 3) FormSection(stringResource(R.string.reminder)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Icon(Lucide.BellRing, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     Text(
@@ -451,18 +511,6 @@ internal fun FormContent(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.error,
                 )
-            }
-            Button(
-                onClick = {
-                    if (isValid && !saving) {
-                        saving = true
-                        onSave(draft!!)
-                    }
-                },
-                enabled = isValid && !saving,
-                modifier = Modifier.fillMaxWidth().testTag("save"),
-            ) {
-                Text(stringResource(R.string.save))
             }
         }
         val scope = rememberCoroutineScope()

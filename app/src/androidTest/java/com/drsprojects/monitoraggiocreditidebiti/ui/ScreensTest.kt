@@ -1,6 +1,9 @@
 package com.drsprojects.monitoraggiocreditidebiti.ui
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -124,9 +127,15 @@ class ScreensTest {
 
     @Test
     fun formShowsScrollHintUntilTheEndIsReached() {
-        rule.setContent { FormContent(type = PositionType.DEBT, existing = null, onSave = {}, onBack = {}) }
+        rule.setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 2f)) {
+                FormContent(type = PositionType.DEBT, existing = null, onSave = {}, onBack = {})
+            }
+        }
+        rule.onNodeWithTag("name").performTextInput("Loan")
+        rule.onNodeWithTag("step-next").performClick()
         rule.onNodeWithTag("scroll-hint").assertExists()
-        rule.onNodeWithTag("save").performScrollTo()
         // Scroll the last bit (the bottom padding) and let the fade-out finish.
         repeat(3) { rule.onNode(hasScrollAction()).performTouchInput { swipeUp() } }
         rule.waitUntil(timeoutMillis = 5_000) {
@@ -163,13 +172,24 @@ class ScreensTest {
                 onBack = {},
             )
         }
-        rule.onNodeWithTag("save").performScrollTo().assertIsNotEnabled()
+        // Each step unlocks Next only when its required fields are filled.
+        rule.onNodeWithTag("step-next").assertIsNotEnabled()
+        rule.onNodeWithTag("name").performTextInput("Loan")
+        rule.onNodeWithTag("step-next").assertIsEnabled().performClick()
 
-        rule.onNodeWithTag("name").performScrollTo().performTextInput("Loan")
+        rule.onNodeWithTag("step-next").assertIsNotEnabled()
         rule.onNodeWithTag("principal").performScrollTo().performTextInput("1500")
         rule.onNodeWithTag("tan").performScrollTo().performTextInput("3,5")
         rule.onNodeWithTag("term").performScrollTo().performTextInput("2")
-        rule.onNodeWithTag("save").performScrollTo().assertIsEnabled().performClick()
+        rule.onNodeWithTag("step-next").assertIsEnabled().performClick()
+
+        // The dates have a default: the last step is one tap away, and Back returns to the previous one.
+        rule.onNodeWithTag("step-next").assertIsEnabled().performClick()
+        rule.onNodeWithTag("loan-reminder-enabled").assertExists()
+        rule.onNodeWithTag("step-back").performClick()
+        rule.onNodeWithTag("first-installment-date").assertExists()
+        rule.onNodeWithTag("step-next").performClick()
+        rule.onNodeWithTag("save").assertIsEnabled().performClick()
 
         assertEquals(1500.0, salvata!!.principal, 1e-9)
         assertEquals(24, salvata!!.termMonths)

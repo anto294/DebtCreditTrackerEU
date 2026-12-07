@@ -23,6 +23,10 @@ GitHub release, so every release needs an entry here before its tag is pushed.
   reached from Settings.
 - The privacy policy moved from Settings to About. About is redone: what the app promises about
   privacy, the privacy policy and the website. The link to the source code is gone.
+- The reminder of a loan is a checkbox (on by default); when on, pick the app setting or 1, 3 or 7
+  days before. A loan that is fully paid or archived never reminds.
+- Creating or editing a loan is split into four steps (details, terms, dates, options) with Next and
+  Back; Next unlocks when the step is complete.
 - Database version 3 (a column for the reminder of each loan); existing data is kept.
 
 ## [1.2.0] - 2026-12-06
