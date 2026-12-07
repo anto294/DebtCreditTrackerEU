@@ -159,8 +159,13 @@ object Notifier {
         NotificationManagerCompat.from(context).cancel(PENDING_ID)
     }
 
+    /** The channels are created once per process: creating them again changes nothing. */
+    @Volatile
+    private var channelsCreated = false
+
     private fun createChannel(context: Context) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !channelsCreated) {
+            channelsCreated = true
             val manager = context.getSystemService(NotificationManager::class.java)
             manager.createNotificationChannel(
                 NotificationChannel(
