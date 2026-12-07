@@ -7,6 +7,13 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 
 ## [Unreleased]
 
+## [1.3.2] - 2026-12-07
+
+### Changed
+- The application ID is now `com.drsprojects.myinstalments`, the one used on Google Play. This version
+  installs as a separate app: export a backup from the old one, restore it in the new one, then
+  uninstall the old one.
+
 ## [1.3.1] - 2026-12-07
 
 ### Fixed
