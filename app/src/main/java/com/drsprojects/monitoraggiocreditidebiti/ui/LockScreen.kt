@@ -45,6 +45,8 @@ fun LockScreen(onUnlocked: () -> Unit) {
     val context = LocalContext.current
     val title = stringResource(R.string.unlock_data)
     var unavailable by remember { mutableStateOf(false) }
+    // What the system says when it refuses (e.g. too many attempts), until the next try.
+    var refusal by remember { mutableStateOf<String?>(null) }
     val authenticate = {
         val activity = context.findActivity()
         when (Authentication.status(context)) {
@@ -54,7 +56,10 @@ fun LockScreen(onUnlocked: () -> Unit) {
             AppLock.Availability.TEMPORARILY_UNAVAILABLE -> unavailable = true
             AppLock.Availability.READY -> {
                 unavailable = false
-                if (activity != null) Authentication.request(activity, title, onUnlocked)
+                refusal = null
+                if (activity != null) {
+                    Authentication.request(activity, title, onError = { refusal = it.toString() }, onSuccess = onUnlocked)
+                }
             }
         }
     }
@@ -73,6 +78,9 @@ fun LockScreen(onUnlocked: () -> Unit) {
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.error,
             )
+        }
+        refusal?.let {
+            Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
         }
         Button(onClick = authenticate) { Text(stringResource(R.string.unlock)) }
     }

@@ -58,13 +58,30 @@ object Authentication {
 
     fun isAvailable(context: Context): Boolean = status(context) == AppLock.Availability.READY
 
-    fun request(activity: FragmentActivity, title: String, onSuccess: () -> Unit) {
+    /** Errors that only mean the user closed the prompt: nothing to tell. */
+    internal fun isDismissal(errorCode: Int): Boolean = errorCode in setOf(
+        BiometricPrompt.ERROR_USER_CANCELED,
+        BiometricPrompt.ERROR_NEGATIVE_BUTTON,
+        BiometricPrompt.ERROR_CANCELED,
+    )
+
+    /** [onError] gets the message of the system for the failures that matter (e.g. too many attempts). */
+    fun request(
+        activity: FragmentActivity,
+        title: String,
+        onError: (CharSequence) -> Unit = {},
+        onSuccess: () -> Unit,
+    ) {
         val prompt = BiometricPrompt(
             activity,
             ContextCompat.getMainExecutor(activity),
             object : BiometricPrompt.AuthenticationCallback() {
                 override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
                     onSuccess()
+                }
+
+                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+                    if (!isDismissal(errorCode)) onError(errString)
                 }
             },
         )

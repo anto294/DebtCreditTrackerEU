@@ -2,6 +2,8 @@ package com.drsprojects.monitoraggiocreditidebiti
 
 import com.drsprojects.monitoraggiocreditidebiti.security.AppLock
 import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricPrompt
+import com.drsprojects.monitoraggiocreditidebiti.security.Authentication
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -33,6 +35,17 @@ class AppLockTest {
             BiometricManager.BIOMETRIC_ERROR_UNSUPPORTED,
         ).forEach { assertEquals(AppLock.Availability.NOT_SET_UP, AppLock.availability(it)) }
         assertEquals(AppLock.Availability.READY, AppLock.availability(BiometricManager.BIOMETRIC_SUCCESS))
+    }
+
+    @Test
+    fun onlyRealFailuresAreShownOnTheLockScreen() {
+        listOf(
+            BiometricPrompt.ERROR_USER_CANCELED,
+            BiometricPrompt.ERROR_NEGATIVE_BUTTON,
+            BiometricPrompt.ERROR_CANCELED,
+        ).forEach { assertTrue(Authentication.isDismissal(it)) }
+        // Too many attempts: the user has to be told why nothing happens.
+        assertFalse(Authentication.isDismissal(BiometricPrompt.ERROR_LOCKOUT))
     }
 
     @Test
