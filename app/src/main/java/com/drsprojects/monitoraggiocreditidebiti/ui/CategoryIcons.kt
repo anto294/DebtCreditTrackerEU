@@ -2,7 +2,9 @@ package com.drsprojects.monitoraggiocreditidebiti.ui
 
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.composables.icons.lucide.Briefcase
+import com.composables.icons.lucide.Banknote
 import com.composables.icons.lucide.Car
+import com.composables.icons.lucide.CreditCard
 import com.composables.icons.lucide.Ellipsis
 import com.composables.icons.lucide.GraduationCap
 import com.composables.icons.lucide.Hammer
@@ -14,6 +16,7 @@ import com.composables.icons.lucide.Laptop
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Plane
 import com.composables.icons.lucide.ShoppingCart
+import com.composables.icons.lucide.Sofa
 import com.composables.icons.lucide.Wallet
 import com.drsprojects.monitoraggiocreditidebiti.data.Category
 
@@ -22,7 +25,10 @@ fun Category.icon(): ImageVector = when (this) {
     Category.MORTGAGE -> Lucide.House
     Category.CAR -> Lucide.Car
     Category.PERSONAL_LOAN -> Lucide.Wallet
+    Category.SALARY_BACKED_LOAN -> Lucide.Banknote
+    Category.CREDIT_CARD -> Lucide.CreditCard
     Category.INSTALLMENT_PURCHASE -> Lucide.ShoppingCart
+    Category.FURNITURE -> Lucide.Sofa
     Category.ELECTRONICS -> Lucide.Laptop
     Category.TRAVEL -> Lucide.Plane
     Category.FAMILY_LOAN -> Lucide.HandHeart

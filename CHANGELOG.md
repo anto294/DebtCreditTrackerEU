@@ -9,6 +9,7 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 
 ### Added
 - Loan category "Taxes", for instalment plans with the tax authority.
+- Loan categories "Salary-backed loan", "Credit card" and "Furniture and appliances".
 
 ### Fixed
 - The subscription form offered the billing period twice, above and below the number field: the

@@ -55,6 +55,9 @@
     <string name="cat_home_improvement">Home improvement</string>
     <string name="cat_business">Business</string>
     <string name="cat_taxes">Taxes</string>
+    <string name="cat_salary_backed_loan">Salary-backed loan</string>
+    <string name="cat_credit_card">Credit card</string>
+    <string name="cat_furniture">Furniture and appliances</string>
     <string name="cat_other">Other</string>
     <string name="action_in_seconds">%1$s (%2$d)</string>
     <string name="archive_title">Archive “%1$s”?</string>

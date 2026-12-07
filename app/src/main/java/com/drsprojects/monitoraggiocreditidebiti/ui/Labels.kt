@@ -14,7 +14,10 @@ val Category.labelRes: Int
         Category.MORTGAGE -> R.string.cat_mortgage
         Category.CAR -> R.string.cat_car
         Category.PERSONAL_LOAN -> R.string.cat_personal_loan
+        Category.SALARY_BACKED_LOAN -> R.string.cat_salary_backed_loan
+        Category.CREDIT_CARD -> R.string.cat_credit_card
         Category.INSTALLMENT_PURCHASE -> R.string.cat_hire_purchase
+        Category.FURNITURE -> R.string.cat_furniture
         Category.ELECTRONICS -> R.string.cat_electronics
         Category.TRAVEL -> R.string.cat_travel
         Category.FAMILY_LOAN -> R.string.cat_family_loan
