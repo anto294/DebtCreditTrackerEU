@@ -113,7 +113,7 @@ object Notifier {
 
     const val DIGEST_ID = 9001
     const val LOAD_ALERT_ID = 9002
-    private const val PENDING_ID = 9003
+    internal const val PENDING_ID = 9003
 
     /**
      * Quiet notification that keeps the dot on the app icon. Its color goes from amber to deep red as the
