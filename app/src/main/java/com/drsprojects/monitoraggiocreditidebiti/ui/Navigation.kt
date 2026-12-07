@@ -3,24 +3,47 @@ package com.drsprojects.monitoraggiocreditidebiti.ui
 import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import com.drsprojects.monitoraggiocreditidebiti.R
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.compose.runtime.getValue
 import androidx.navigation.NavBackStackEntry
-import androidx.navigation.NavType
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.navArgument
+import androidx.navigation.toRoute
 import com.composables.icons.lucide.Bell
 import com.composables.icons.lucide.Lucide
+import com.drsprojects.monitoraggiocreditidebiti.R
 import com.drsprojects.monitoraggiocreditidebiti.data.PositionType
+import kotlinx.serialization.Serializable
 
-private fun NavBackStackEntry.positionType(): PositionType =
-    // An unknown value must not crash the screen: fall back to the default.
-    PositionType.entries.firstOrNull { it.name == arguments?.getString("type") } ?: PositionType.DEBT
+/** The screens of the app. Their arguments are checked by the compiler and by the navigation library. */
+@Serializable
+data class ListRoute(val type: PositionType = PositionType.DEBT)
+
+@Serializable
+data class DetailRoute(val id: Long)
+
+/** [id] 0 = a new position. */
+@Serializable
+data class FormRoute(val type: PositionType, val id: Long)
+
+@Serializable
+data object OverviewRoute
+
+@Serializable
+data object ArchiveRoute
+
+@Serializable
+data object SubscriptionsRoute
+
+@Serializable
+data object NotificationsRoute
+
+@Serializable
+data object SettingsRoute
 
 @Composable
 fun AppNavigation(vm: LedgerViewModel) {
@@ -35,11 +58,11 @@ fun AppNavigation(vm: LedgerViewModel) {
     val failedMessage = stringResource(R.string.operation_failed)
     LaunchedEffect(vm) {
         vm.events.collect { event ->
-            val route = navController.currentDestination?.route.orEmpty()
+            val destination = navController.currentDestination
             when (event) {
-                LedgerEvent.SAVED -> if (route.startsWith("form/")) navController.popBackStack()
+                LedgerEvent.SAVED -> if (destination?.hasRoute<FormRoute>() == true) navController.popBackStack()
                 LedgerEvent.ARCHIVED, LedgerEvent.DELETED ->
-                    if (route.startsWith("detail/")) navController.popBackStack()
+                    if (destination?.hasRoute<DetailRoute>() == true) navController.popBackStack()
                 LedgerEvent.FAILED -> Toast.makeText(context, failedMessage, Toast.LENGTH_LONG).show()
             }
         }
@@ -51,32 +74,32 @@ fun AppNavigation(vm: LedgerViewModel) {
     }
 
     // A double tap must not open the same screen twice.
-    fun open(route: String) = navController.navigate(route) { launchSingleTop = true }
+    fun <T : Any> open(route: T) = navController.navigate(route) { launchSingleTop = true }
 
-    NavHost(navController = navController, startDestination = "list/${PositionType.DEBT.name}") {
+    NavHost(navController = navController, startDestination = ListRoute()) {
 
-        composable("list/{type}") { entry ->
-            val type = entry.positionType()
+        composable<ListRoute> { entry ->
+            val type = entry.toRoute<ListRoute>().type
             ListScreen(
                 type = type,
                 positions = positions,
                 payments = payments,
                 today = today,
-                onOpen = { id -> open("detail/$id") },
-                onNew = { open("form/${type.name}/0") },
+                onOpen = { id -> open(DetailRoute(id)) },
+                onNew = { open(FormRoute(type, 0)) },
                 onTypeChange = { newType ->
-                    navController.navigate("list/${newType.name}") {
-                        popUpTo("list/{type}") { inclusive = true }
+                    navController.navigate(ListRoute(newType)) {
+                        popUpTo<ListRoute> { inclusive = true }
                     }
                 },
-                onSettings = { open("settings") },
-                onOverview = { open("overview") },
-                onArchive = { open("archive") },
-                onSubscriptions = { open("subscriptions") },
+                onSettings = { open(SettingsRoute) },
+                onOverview = { open(OverviewRoute) },
+                onArchive = { open(ArchiveRoute) },
+                onSubscriptions = { open(SubscriptionsRoute) },
             )
         }
 
-        composable("subscriptions") { entry ->
+        composable<SubscriptionsRoute> { entry ->
             val subscriptions by vm.subscriptions.collectAsStateWithLifecycle()
             SubscriptionsScreen(
                 subscriptions = subscriptions,
@@ -87,26 +110,27 @@ fun AppNavigation(vm: LedgerViewModel) {
             )
         }
 
-        composable("detail/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) { entry ->
+        composable<DetailRoute> { entry ->
             DetailScreen(
-                id = entry.arguments?.getLong("id") ?: 0L,
+                id = entry.toRoute<DetailRoute>().id,
                 vm = vm,
                 payments = payments,
                 onBack = { close(entry) },
-                onEdit = { position -> open("form/${position.type.name}/${position.id}") },
+                onEdit = { position -> open(FormRoute(position.type, position.id)) },
             )
         }
 
-        composable("form/{type}/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) { entry ->
+        composable<FormRoute> { entry ->
+            val route = entry.toRoute<FormRoute>()
             FormScreen(
-                type = entry.positionType(),
-                id = entry.arguments?.getLong("id") ?: 0L,
+                type = route.type,
+                id = route.id,
                 vm = vm,
                 onDone = { close(entry) },
             )
         }
 
-        composable("overview") { entry ->
+        composable<OverviewRoute> { entry ->
             val incomes by vm.incomes.collectAsStateWithLifecycle()
             OverviewScreen(
                 positions = positions,
@@ -115,29 +139,29 @@ fun AppNavigation(vm: LedgerViewModel) {
                 onSaveIncome = vm::saveIncome,
                 onDeleteIncome = vm::deleteIncome,
                 today = today,
-                onOpen = { id -> open("detail/$id") },
+                onOpen = { id -> open(DetailRoute(id)) },
                 onBack = { close(entry) },
             )
         }
 
-        composable("archive") { entry ->
+        composable<ArchiveRoute> { entry ->
             ArchiveScreen(
                 positions = positions,
                 payments = payments,
                 today = today,
-                onOpen = { id -> open("detail/$id") },
+                onOpen = { id -> open(DetailRoute(id)) },
                 onRestore = vm::restore,
                 onDelete = vm::delete,
                 onBack = { close(entry) },
             )
         }
 
-        composable("notifications") { entry ->
+        composable<NotificationsRoute> { entry ->
             val reminders by vm.reminders.collectAsStateWithLifecycle()
             NotificationsScreen(reminders, onChange = vm::setReminders, onBack = { close(entry) })
         }
 
-        composable("settings") { entry ->
+        composable<SettingsRoute> { entry ->
             val backupMessage by vm.backupMessage.collectAsStateWithLifecycle()
             SettingsScreen(
                 theme = theme,
@@ -154,7 +178,7 @@ fun AppNavigation(vm: LedgerViewModel) {
                         icon = Lucide.Bell,
                         title = stringResource(R.string.notifications),
                         description = stringResource(R.string.notifications_description),
-                        onClick = { open("notifications") },
+                        onClick = { open(NotificationsRoute) },
                         tag = "open-notifications",
                     )
                     val lockEnabled by vm.lockEnabled.collectAsStateWithLifecycle()
