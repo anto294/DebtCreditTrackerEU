@@ -335,11 +335,6 @@
     <string name="period_unit_week">Weeks</string>
     <string name="period_unit_month">Months</string>
     <string name="period_unit_year">Years</string>
-    <string name="preset_weekly">Weekly</string>
-    <string name="preset_monthly">Monthly</string>
-    <string name="preset_quarterly">Every 3 months</string>
-    <string name="preset_half_yearly">Every 6 months</string>
-    <string name="preset_yearly">Yearly</string>
     <string name="subscription_reminder_title">Subscription renewal</string>
     <string name="subscription_reminder_text">%1$s: %2$s, %3$s</string>
     <plurals name="subscription_in_days">

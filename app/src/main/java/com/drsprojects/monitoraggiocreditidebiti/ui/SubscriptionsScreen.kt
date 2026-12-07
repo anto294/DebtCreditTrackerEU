@@ -2,8 +2,6 @@ package com.drsprojects.monitoraggiocreditidebiti.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,7 +18,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -223,18 +220,8 @@ private fun SubscriptionCard(subscription: Subscription, today: LocalDate, onCli
     }
 }
 
-private data class Preset(val labelRes: Int, val count: Int, val unit: BillingUnit)
-
-private val Presets = listOf(
-    Preset(R.string.preset_weekly, 1, BillingUnit.WEEK),
-    Preset(R.string.preset_monthly, 1, BillingUnit.MONTH),
-    Preset(R.string.preset_quarterly, 3, BillingUnit.MONTH),
-    Preset(R.string.preset_half_yearly, 6, BillingUnit.MONTH),
-    Preset(R.string.preset_yearly, 1, BillingUnit.YEAR),
-)
-
 /** Form to add a subscription or edit/delete an existing one (the one with id 0 is new). */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SubscriptionDialog(
     initial: Subscription,
@@ -274,23 +261,10 @@ private fun SubscriptionDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.fillMaxWidth().testTag("subscription-amount"),
                 )
-                Text(stringResource(R.string.subscription_every), style = MaterialTheme.typography.labelLarge)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Presets.forEach { preset ->
-                        FilterChip(
-                            selected = count == preset.count && unit == preset.unit,
-                            onClick = {
-                                countText = preset.count.toString()
-                                unit = preset.unit
-                            },
-                            label = { Text(stringResource(preset.labelRes)) },
-                        )
-                    }
-                }
                 OutlinedTextField(
                     value = countText,
                     onValueChange = { countText = it.filter(Char::isDigit).take(3) },
-                    label = { Text(periodLabel(count ?: 1, unit)) },
+                    label = { Text(stringResource(R.string.subscription_every)) },
                     singleLine = true,
                     isError = count == null,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),

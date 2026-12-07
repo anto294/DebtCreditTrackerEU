@@ -7,6 +7,10 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 
 ## [Unreleased]
 
+### Fixed
+- The subscription form offered the billing period twice, above and below the number field: the
+  shortcuts are gone, and the number and its unit remain.
+
 ## [1.3.2] - 2026-12-07
 
 ### Changed

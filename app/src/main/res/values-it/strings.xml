@@ -347,11 +347,6 @@
     <string name="period_unit_week">Settimane</string>
     <string name="period_unit_month">Mesi</string>
     <string name="period_unit_year">Anni</string>
-    <string name="preset_weekly">Settimanale</string>
-    <string name="preset_monthly">Mensile</string>
-    <string name="preset_quarterly">Ogni 3 mesi</string>
-    <string name="preset_half_yearly">Ogni 6 mesi</string>
-    <string name="preset_yearly">Annuale</string>
     <string name="subscription_reminder_title">Rinnovo abbonamento</string>
     <string name="subscription_reminder_text">%1$s: %2$s, %3$s</string>
     <plurals name="subscription_in_days">
