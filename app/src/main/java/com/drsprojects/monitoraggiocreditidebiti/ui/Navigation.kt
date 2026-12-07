@@ -20,7 +20,8 @@ import com.composables.icons.lucide.Lucide
 import com.drsprojects.monitoraggiocreditidebiti.data.PositionType
 
 private fun NavBackStackEntry.positionType(): PositionType =
-    PositionType.valueOf(arguments?.getString("type") ?: PositionType.DEBT.name)
+    // An unknown value must not crash the screen: fall back to the default.
+    PositionType.entries.firstOrNull { it.name == arguments?.getString("type") } ?: PositionType.DEBT
 
 @Composable
 fun AppNavigation(vm: LedgerViewModel) {
