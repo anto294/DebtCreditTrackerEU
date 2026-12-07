@@ -4,6 +4,7 @@ import android.app.Application
 import android.net.Uri
 import android.os.SystemClock
 import androidx.annotation.StringRes
+import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -182,6 +183,11 @@ class LedgerViewModel(
         lockPreferences.enabled = enabled
         _lockEnabled.value = enabled
         _unlocked.value = true
+        if (enabled) {
+            // Notifications already posted show names and amounts: remove them (the dot comes back right away).
+            NotificationManagerCompat.from(getApplication()).cancelAll()
+            ReminderWorker.runNow(getApplication())
+        }
     }
 
     fun unlock() {

@@ -52,6 +52,7 @@ object Notifier {
             else -> context.getString(R.string.overdue_on, number, Format.date(reminder.installment.dueDate))
         }
         val id = notificationId(position.id, number)
+        val locked = LockPreferences(context).enabled
         val open = PendingIntent.getActivity(
             context,
             id,
@@ -69,14 +70,19 @@ object Notifier {
         val action = if (position.type == PositionType.DEBT) R.string.mark_paid else R.string.mark_received
         val builder = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("${position.name}: ${Format.money(reminder.installment.amount)}")
-            .setContentText(text)
+            // With the app lock on, names and amounts stay out of the notification shade too: the
+            // lock screen visibility alone does not hide them once the phone is unlocked.
+            .setContentTitle(
+                if (locked) context.getString(R.string.app_name)
+                else "${position.name}: ${Format.money(reminder.installment.amount)}",
+            )
+            .setContentText(if (locked) context.getString(R.string.notification_locked_text) else text)
             .setContentIntent(open)
             // Names and amounts are hidden on the lock screen.
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setAutoCancel(true)
         // With the app lock on, the data cannot be changed without authenticating: the action would skip it.
-        if (!LockPreferences(context).enabled) builder.addAction(0, context.getString(action), settle)
+        if (!locked) builder.addAction(0, context.getString(action), settle)
         val notification = builder.build()
         NotificationManagerCompat.from(context).notify(id, notification)
     }
@@ -92,10 +98,12 @@ object Notifier {
             Intent(context, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
+        // Summaries carry names and amounts: with the app lock on they say nothing (see [show]).
+        val locked = LockPreferences(context).enabled
         val notification = NotificationCompat.Builder(context, if (monthly) SUMMARIES_CHANNEL else CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(title)
-            .setContentText(text)
+            .setContentTitle(if (locked) context.getString(R.string.app_name) else title)
+            .setContentText(if (locked) context.getString(R.string.notification_locked_text) else text)
             .setContentIntent(open)
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setAutoCancel(true)

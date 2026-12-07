@@ -28,6 +28,7 @@
     <string name="reminder_enabled">Avvisami per le rate</string>
     <string name="form_step_options">Opzioni</string>
     <string name="next">Avanti</string>
+    <string name="notification_locked_text">Apri l\'app per vedere i dettagli.</string>
     <plurals name="days_before">
         <item quantity="one">%1$d giorno prima</item>
         <item quantity="other">%1$d giorni prima</item>

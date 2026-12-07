@@ -30,6 +30,9 @@ GitHub release, so every release needs an entry here before its tag is pushed.
   the installment is paid.
 - Creating or editing a loan is split into four steps (details, terms, dates, options) with Next and
   Back; Next unlocks when the step is complete.
+- With the app lock on, notifications no longer show names and amounts (the lock screen setting
+  alone did not hide them once the phone was unlocked); turning the lock on removes the ones
+  already posted. The cloud backup description now mentions the attached documents.
 - Database version 3 (a column for the reminder of each loan); existing data is kept.
 
 ## [1.2.0] - 2026-12-06

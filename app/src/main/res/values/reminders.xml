@@ -28,6 +28,7 @@
     <string name="reminder_enabled">Remind me about the installments</string>
     <string name="form_step_options">Options</string>
     <string name="next">Next</string>
+    <string name="notification_locked_text">Open the app to see the details.</string>
     <plurals name="days_before">
         <item quantity="one">%1$d day before</item>
         <item quantity="other">%1$d days before</item>
