@@ -21,6 +21,7 @@ import com.composables.icons.lucide.Wallet
 import com.drsprojects.monitoraggiocreditidebiti.data.Category
 
 /** Icon of each position category. */
+@Suppress("CyclomaticComplexMethod") // A lookup table: the exhaustive when catches a missing icon.
 fun Category.icon(): ImageVector = when (this) {
     Category.MORTGAGE -> Lucide.House
     Category.CAR -> Lucide.Car
