@@ -31,7 +31,8 @@ open class ReminderWorker(context: Context, parameters: WorkerParameters) : Coro
     override suspend fun doWork(): Result {
         val preferences = ReminderPreferences(applicationContext)
         val settings = preferences.load()
-        if (!settings.enabled || !Notifier.hasPermission(applicationContext)) return Result.success()
+        // The reminders and the dot on the icon are separate settings; both need the permission.
+        if (!settings.isActive || !Notifier.hasPermission(applicationContext)) return Result.success()
 
         val container = applicationContext.container
         val dao = container.dao
@@ -40,14 +41,16 @@ open class ReminderWorker(context: Context, parameters: WorkerParameters) : Coro
         // One read of each table for the whole run.
         val positions = dao.positionsOnce()
         val payments = dao.paymentsOnce()
-        val reminders = Reminders.due(positions, payments, today, settings.leadDays, settings.overdueEvery)
-        val shown = preferences.shownKeys()
-        reminders.filterNot { it.key in shown }.forEach { Notifier.show(applicationContext, it) }
-        val renewals = Subscriptions.reminders(dao.subscriptionsOnce(), today, settings.leadDays)
-        renewals.filterNot { it.key in shown }.forEach { showRenewal(it) }
-        // Only current keys are kept, so the list does not grow forever.
-        preferences.markShown(reminders.map { it.key }.toSet() + renewals.map { it.key })
-        showMonthlyNotices(preferences, positions, payments, dao.incomesOnce(), today)
+        if (settings.enabled) {
+            val reminders = Reminders.due(positions, payments, today, settings.leadDays, settings.overdueEvery)
+            val shown = preferences.shownKeys()
+            reminders.filterNot { it.key in shown }.forEach { Notifier.show(applicationContext, it) }
+            val renewals = Subscriptions.reminders(dao.subscriptionsOnce(), today, settings.leadDays)
+            renewals.filterNot { it.key in shown }.forEach { showRenewal(it) }
+            // Only current keys are kept, so the list does not grow forever.
+            preferences.markShown(reminders.map { it.key }.toSet() + renewals.map { it.key })
+            showMonthlyNotices(preferences, positions, payments, dao.incomesOnce(), today)
+        }
         // The dot on the app icon follows the notification: it is posted while something is due or late.
         val pending = Pending.summarize(positions, payments, today)
         if (settings.badge && !pending.isEmpty) {
@@ -134,9 +137,10 @@ open class ReminderWorker(context: Context, parameters: WorkerParameters) : Coro
             )
         }
 
-        fun schedule(context: Context, enabled: Boolean) {
+        /** Starts the daily check when [active] (reminders or dot on), stops it and clears the dot otherwise. */
+        fun schedule(context: Context, active: Boolean) {
             val manager = WorkManager.getInstance(context)
-            if (!enabled) {
+            if (!active) {
                 manager.cancelUniqueWork(PERIODIC)
                 manager.cancelUniqueWork(IMMEDIATE)
                 Notifier.clearPending(context)

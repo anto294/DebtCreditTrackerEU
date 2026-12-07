@@ -209,7 +209,7 @@ class LedgerViewModel(
     fun setReminders(settings: ReminderSettings) {
         _reminders.value = settings
         reminderPreferences.save(settings)
-        ReminderWorker.schedule(getApplication(), settings.enabled)
+        ReminderWorker.schedule(getApplication(), settings.isActive)
     }
 
     // Backup

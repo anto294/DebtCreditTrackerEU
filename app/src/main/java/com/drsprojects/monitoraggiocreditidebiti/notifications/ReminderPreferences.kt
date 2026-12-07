@@ -13,6 +13,9 @@ data class ReminderSettings(
     val overdueEvery: Int = 1,
     val badge: Boolean = true,
 ) {
+    /** True when anything has to be posted: the reminders, the dot on the icon, or both. */
+    val isActive get() = enabled || badge
+
     companion object {
         val LEAD_CHOICES = listOf(1, 3, 7)
         val OVERDUE_CHOICES = listOf(0, 1, 3, 7)

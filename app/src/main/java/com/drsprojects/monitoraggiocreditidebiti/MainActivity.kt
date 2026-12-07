@@ -79,8 +79,9 @@ class MainActivity : AppCompatActivity() {
         if (!isChangingConfigurations) vm.onBackgrounded()
         // Data may have changed while the app was open: keep the home screen widget in step.
         NextDueWidget.update(applicationContext)
-        // Same for the dot on the app icon (does nothing if reminders are off).
-        if (ReminderPreferences(applicationContext).load().enabled) ReminderWorker.runNow(applicationContext)
+        // Same for the dot on the app icon; this also starts the daily check if only the dot is on.
+        val reminders = ReminderPreferences(applicationContext).load()
+        if (reminders.isActive) ReminderWorker.schedule(applicationContext, true)
     }
 
     private fun applySystemBars(dark: Boolean) {

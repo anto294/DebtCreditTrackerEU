@@ -20,7 +20,8 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 
 ### Changed
 - The reminder settings are grouped with icons and moved to their own "Notifications" screen,
-  reached from Settings.
+  reached from Settings. The reminders and the dot on the app icon are two separate cards: the dot
+  works without the reminders.
 - The privacy policy moved from Settings to About. About is redone: what the app promises about
   privacy, the privacy policy and the website. The link to the source code is gone.
 - The reminder of a loan is a checkbox (on by default); when on, tick the app setting or any of
