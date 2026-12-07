@@ -254,16 +254,6 @@ internal fun FormContent(
     LaunchedEffect(step) { scrollState.scrollTo(0) }
     // Back goes to the previous step before leaving the form.
     BackHandler(enabled = step > 0) { step-- }
-    // Show once that the form scrolls: a short scroll down and back up.
-    LaunchedEffect(Unit) {
-        if (existing == null && !reducedMotion) {
-            delay(700)
-            if (scrollState.maxValue > 0 && scrollState.value == 0) {
-                scrollState.animateScrollTo(minOf(scrollState.maxValue, 160))
-                scrollState.animateScrollTo(0)
-            }
-        }
-    }
 
     Scaffold(
         topBar = {
