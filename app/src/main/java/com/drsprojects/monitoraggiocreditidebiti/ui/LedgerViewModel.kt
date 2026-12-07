@@ -2,35 +2,22 @@ package com.drsprojects.monitoraggiocreditidebiti.ui
 
 import android.app.Application
 import android.net.Uri
-import android.os.SystemClock
 import androidx.annotation.StringRes
-import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.drsprojects.monitoraggiocreditidebiti.R
 import com.drsprojects.monitoraggiocreditidebiti.container
 import com.drsprojects.monitoraggiocreditidebiti.data.Attachment
 import com.drsprojects.monitoraggiocreditidebiti.data.AttachmentFiles
-import com.drsprojects.monitoraggiocreditidebiti.data.Backup
-import com.drsprojects.monitoraggiocreditidebiti.data.BackupCrypto
-import com.drsprojects.monitoraggiocreditidebiti.data.CloudBackupPreferences
 import com.drsprojects.monitoraggiocreditidebiti.data.Income
 import com.drsprojects.monitoraggiocreditidebiti.data.LedgerRepository
 import com.drsprojects.monitoraggiocreditidebiti.data.Payment
 import com.drsprojects.monitoraggiocreditidebiti.data.Position
 import com.drsprojects.monitoraggiocreditidebiti.data.Subscription
-import com.drsprojects.monitoraggiocreditidebiti.data.WrongPasswordException
 import com.drsprojects.monitoraggiocreditidebiti.data.runCatchingCancellable
 import com.drsprojects.monitoraggiocreditidebiti.domain.Installment
-import com.drsprojects.monitoraggiocreditidebiti.notifications.ReminderPreferences
-import com.drsprojects.monitoraggiocreditidebiti.notifications.ReminderSettings
-import com.drsprojects.monitoraggiocreditidebiti.notifications.ReminderWorker
-import com.drsprojects.monitoraggiocreditidebiti.security.AppLock
-import com.drsprojects.monitoraggiocreditidebiti.security.LockPreferences
-import com.drsprojects.monitoraggiocreditidebiti.widget.NextDueWidget
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -63,6 +50,10 @@ enum class LedgerEvent {
     FAILED,
 }
 
+/**
+ * The ledger: positions, payments, incomes, subscriptions and attachments. Settings are in
+ * [SettingsViewModel] and the backup in [BackupViewModel].
+ */
 class LedgerViewModel(
     application: Application,
     private val repository: LedgerRepository,
@@ -106,6 +97,7 @@ class LedgerViewModel(
     // Current date
 
     private val _today = MutableStateFlow(LocalDate.now())
+
     /** Date used by the screens for due and overdue installments. */
     val today: StateFlow<LocalDate> = _today.asStateFlow()
 
@@ -114,180 +106,6 @@ class LedgerViewModel(
         _today.value = LocalDate.now()
         // Not an action of the user: a failure must not show a message or leave an event for later.
         viewModelScope.launch { runCatchingCancellable { repository.syncDueDates() } }
-    }
-
-    // Theme
-
-    private val themePreferences = ThemePreferences(application)
-    private val _theme = MutableStateFlow(themePreferences.load())
-    val theme: StateFlow<ThemeSettings> = _theme.asStateFlow()
-
-    fun setThemeMode(mode: ThemeMode) = updateTheme(_theme.value.copy(mode = mode))
-
-    fun setPalette(palette: ColorPalette) = updateTheme(_theme.value.copy(palette = palette))
-
-    private fun updateTheme(settings: ThemeSettings) {
-        _theme.value = settings
-        themePreferences.save(settings)
-    }
-
-    // Currency
-
-    private val currencyPreferences = CurrencyPreferences(application)
-    private val _currency = MutableStateFlow(currencyPreferences.code)
-    val currency: StateFlow<String> = _currency.asStateFlow()
-
-    /** Only relabels the amounts: they are not converted. */
-    fun setCurrency(code: String) {
-        if (Currencies.isValid(code)) applyCurrency(code)
-    }
-
-    private fun applyCurrency(code: String) {
-        currencyPreferences.code = code
-        Format.currencyCode = code
-        _currency.value = code
-        NextDueWidget.update(getApplication())
-    }
-
-    // Backup to the Google account
-
-    private val cloudBackupPreferences = CloudBackupPreferences(application)
-    private val _cloudBackup = MutableStateFlow(cloudBackupPreferences.enabled)
-    val cloudBackup: StateFlow<Boolean> = _cloudBackup.asStateFlow()
-
-    fun setCloudBackup(enabled: Boolean) {
-        cloudBackupPreferences.enabled = enabled
-        _cloudBackup.value = enabled
-    }
-
-    // First run notice
-
-    private val noticePreferences = NoticePreferences(application)
-    private val _noticeAccepted = MutableStateFlow(noticePreferences.accepted)
-    val noticeAccepted: StateFlow<Boolean> = _noticeAccepted.asStateFlow()
-
-    fun acceptNotice() {
-        noticePreferences.accepted = true
-        _noticeAccepted.value = true
-    }
-
-    // App lock
-
-    private val lockPreferences = LockPreferences(application)
-    private val _lockEnabled = MutableStateFlow(lockPreferences.enabled)
-    val lockEnabled: StateFlow<Boolean> = _lockEnabled.asStateFlow()
-    private val _unlocked = MutableStateFlow(!lockPreferences.enabled)
-    val unlocked: StateFlow<Boolean> = _unlocked.asStateFlow()
-    private var leftAt: Long? = null
-
-    fun setLockEnabled(enabled: Boolean) {
-        lockPreferences.enabled = enabled
-        _lockEnabled.value = enabled
-        _unlocked.value = true
-        if (enabled) {
-            // Notifications already posted show names and amounts: remove them (the dot comes back right away).
-            NotificationManagerCompat.from(getApplication()).cancelAll()
-            ReminderWorker.runNow(getApplication())
-        }
-    }
-
-    fun unlock() {
-        _unlocked.value = true
-    }
-
-    fun onBackgrounded() {
-        // If already locked there is no need to remember when the app was left.
-        if (_unlocked.value) leftAt = SystemClock.elapsedRealtime()
-    }
-
-    fun onForegrounded() {
-        if (AppLock.shouldLock(_lockEnabled.value, leftAt, SystemClock.elapsedRealtime())) {
-            _unlocked.value = false
-        }
-        leftAt = null
-    }
-
-    // Reminders
-
-    private val reminderPreferences = ReminderPreferences(application)
-    private val _reminders = MutableStateFlow(reminderPreferences.load())
-    val reminders: StateFlow<ReminderSettings> = _reminders.asStateFlow()
-
-    fun setReminders(settings: ReminderSettings) {
-        _reminders.value = settings
-        reminderPreferences.save(settings)
-        ReminderWorker.schedule(getApplication(), settings.isActive)
-    }
-
-    // Backup
-
-    private val _backupMessage = MutableStateFlow<UiMessage?>(null)
-    /** Outcome of the last backup operation. */
-    val backupMessage: StateFlow<UiMessage?> = _backupMessage.asStateFlow()
-
-    /** @param password if not empty the file is encrypted with it; it is wiped when done. */
-    fun exportBackup(destination: Uri, password: CharArray = CharArray(0)) {
-        viewModelScope.launch {
-            _backupMessage.value = runCatchingCancellable {
-                val plain = repository.exportBackup(Format.currencyCode)
-                withContext(Dispatchers.IO) {
-                    val text = if (password.isEmpty()) plain else BackupCrypto.encrypt(plain, password)
-                    val resolver = getApplication<Application>().contentResolver
-                    checkNotNull(resolver.openOutputStream(destination, "wt")).use { it.write(text.toByteArray()) }
-                }
-                UiMessage(R.string.backup_saved)
-            }.also { password.fill('\u0000') }.getOrElse { UiMessage(R.string.backup_failed) }
-        }
-    }
-
-    private val _passwordRequest = MutableStateFlow<Uri?>(null)
-    /** File waiting for the password of an encrypted backup. */
-    val passwordRequest: StateFlow<Uri?> = _passwordRequest.asStateFlow()
-
-    fun cancelPasswordRequest() {
-        _passwordRequest.value = null
-    }
-
-    /**
-     * @param password needed only if the file is encrypted: if missing it is requested through
-     * [passwordRequest]. It is wiped when done.
-     */
-    fun importBackup(source: Uri, password: CharArray? = null) {
-        viewModelScope.launch {
-            val outcome = runCatchingCancellable {
-                val raw = withContext(Dispatchers.IO) {
-                    val resolver = getApplication<Application>().contentResolver
-                    checkNotNull(resolver.openInputStream(source)).use(Backup::read)
-                }
-                val text = if (BackupCrypto.isEncrypted(raw)) {
-                    if (password == null) {
-                        _passwordRequest.value = source
-                        return@launch
-                    }
-                    withContext(Dispatchers.Default) { BackupCrypto.decrypt(raw, password) }
-                } else {
-                    raw
-                }
-                _passwordRequest.value = null
-                val restored = repository.importBackup(text)
-                // The amounts of the file are in its currency (the euro for the backups made before the choice existed).
-                if (restored.currency != Format.currencyCode) applyCurrency(restored.currency)
-                val count = restored.positions.size
-                // Restoring replaces every position: files of the old ones are no longer reachable.
-                withContext(Dispatchers.IO) { attachmentFiles.purgeExcept(emptySet()) }
-                UiMessage(R.string.restore_succeeded, count)
-            }
-            password?.fill('\u0000')
-            _backupMessage.value = outcome.getOrElse {
-                // A wrong password keeps the request open so that the user can try again.
-                if (it is WrongPasswordException) {
-                    UiMessage(R.string.backup_wrong_password)
-                } else {
-                    _passwordRequest.value = null
-                    UiMessage(R.string.restore_failed)
-                }
-            }
-        }
     }
 
     // Positions and payments
@@ -317,6 +135,7 @@ class LedgerViewModel(
     private val attachmentFiles = AttachmentFiles(application)
 
     private val _attachmentError = MutableStateFlow(false)
+
     /** True when the last attempt to attach a file failed. */
     val attachmentError: StateFlow<Boolean> = _attachmentError.asStateFlow()
 

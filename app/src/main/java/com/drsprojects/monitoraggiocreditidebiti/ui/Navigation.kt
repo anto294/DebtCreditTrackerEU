@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
@@ -46,11 +47,12 @@ data object NotificationsRoute
 data object SettingsRoute
 
 @Composable
-fun AppNavigation(vm: LedgerViewModel) {
+fun AppNavigation(vm: LedgerViewModel, settings: SettingsViewModel) {
     val navController = rememberNavController()
+    val backup: BackupViewModel = viewModel(factory = BackupViewModel.Factory)
     val positions by vm.positions.collectAsStateWithLifecycle()
     val payments by vm.payments.collectAsStateWithLifecycle()
-    val theme by vm.theme.collectAsStateWithLifecycle()
+    val theme by settings.theme.collectAsStateWithLifecycle()
     val today by vm.today.collectAsStateWithLifecycle()
 
     // Results of the writes: close the screen that asked for them, or tell that nothing was changed.
@@ -157,23 +159,23 @@ fun AppNavigation(vm: LedgerViewModel) {
         }
 
         composable<NotificationsRoute> { entry ->
-            val reminders by vm.reminders.collectAsStateWithLifecycle()
-            NotificationsScreen(reminders, onChange = vm::setReminders, onBack = { close(entry) })
+            val reminders by settings.reminders.collectAsStateWithLifecycle()
+            NotificationsScreen(reminders, onChange = settings::setReminders, onBack = { close(entry) })
         }
 
         composable<SettingsRoute> { entry ->
-            val backupMessage by vm.backupMessage.collectAsStateWithLifecycle()
+            val backupMessage by backup.backupMessage.collectAsStateWithLifecycle()
             SettingsScreen(
                 theme = theme,
-                onModeChange = { vm.setThemeMode(it) },
-                onPaletteChange = { vm.setPalette(it) },
+                onModeChange = { settings.setThemeMode(it) },
+                onPaletteChange = { settings.setPalette(it) },
                 onBack = { close(entry) },
                 sections = {
                     LanguageSection()
-                    val currency by vm.currency.collectAsStateWithLifecycle()
+                    val currency by settings.currency.collectAsStateWithLifecycle()
                     // The amounts are formatted while the screens are drawn and read the currency from snapshot
                     // state: they are drawn again by themselves.
-                    CurrencySection(currency, onChange = vm::setCurrency)
+                    CurrencySection(currency, onChange = settings::setCurrency)
                     NavigationRow(
                         icon = Lucide.Bell,
                         title = stringResource(R.string.notifications),
@@ -181,18 +183,18 @@ fun AppNavigation(vm: LedgerViewModel) {
                         onClick = { open(NotificationsRoute) },
                         tag = "open-notifications",
                     )
-                    val lockEnabled by vm.lockEnabled.collectAsStateWithLifecycle()
-                    LockSection(lockEnabled, onChange = vm::setLockEnabled)
-                    val cloudBackup by vm.cloudBackup.collectAsStateWithLifecycle()
-                    CloudBackupSection(cloudBackup, onChange = vm::setCloudBackup)
-                    val passwordRequest by vm.passwordRequest.collectAsStateWithLifecycle()
+                    val lockEnabled by settings.lockEnabled.collectAsStateWithLifecycle()
+                    LockSection(lockEnabled, onChange = settings::setLockEnabled)
+                    val cloudBackup by settings.cloudBackup.collectAsStateWithLifecycle()
+                    CloudBackupSection(cloudBackup, onChange = settings::setCloudBackup)
+                    val passwordRequest by backup.passwordRequest.collectAsStateWithLifecycle()
                     BackupSection(
                         message = backupMessage,
-                        onExport = vm::exportBackup,
-                        onImport = { vm.importBackup(it) },
+                        onExport = backup::exportBackup,
+                        onImport = { backup.importBackup(it) },
                         passwordRequest = passwordRequest,
-                        onPassword = vm::importBackup,
-                        onCancelPassword = vm::cancelPasswordRequest,
+                        onPassword = backup::importBackup,
+                        onCancelPassword = backup::cancelPasswordRequest,
                     )
                 },
             )

@@ -4,6 +4,7 @@ import android.content.Context
 import com.drsprojects.monitoraggiocreditidebiti.data.AppDatabase
 import com.drsprojects.monitoraggiocreditidebiti.data.LedgerDao
 import com.drsprojects.monitoraggiocreditidebiti.data.LedgerRepository
+import com.drsprojects.monitoraggiocreditidebiti.ui.AppSettings
 
 /**
  * The objects shared by the whole process, created once and by hand: the screens, the reminder worker, the
@@ -20,6 +21,7 @@ class AppContainer(context: Context) {
     val database: AppDatabase by lazy { AppDatabase.get(appContext) }
     val dao: LedgerDao by lazy { database.dao() }
     val repository: LedgerRepository by lazy { LedgerRepository.create(database) }
+    val settings: AppSettings by lazy { AppSettings(appContext) }
 }
 
 /** The [AppContainer] of the running application. */

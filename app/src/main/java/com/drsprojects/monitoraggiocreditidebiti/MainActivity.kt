@@ -28,6 +28,7 @@ import com.drsprojects.monitoraggiocreditidebiti.ui.FirstRunNotice
 import com.drsprojects.monitoraggiocreditidebiti.ui.LedgerTheme
 import com.drsprojects.monitoraggiocreditidebiti.ui.LedgerViewModel
 import com.drsprojects.monitoraggiocreditidebiti.ui.LockScreen
+import com.drsprojects.monitoraggiocreditidebiti.ui.SettingsViewModel
 import com.drsprojects.monitoraggiocreditidebiti.ui.ThemeSettings
 import com.drsprojects.monitoraggiocreditidebiti.widget.NextDueWidget
 
@@ -38,6 +39,7 @@ import com.drsprojects.monitoraggiocreditidebiti.widget.NextDueWidget
 class MainActivity : AppCompatActivity() {
 
     private val vm: LedgerViewModel by viewModels { LedgerViewModel.Factory }
+    private val settings: SettingsViewModel by viewModels { SettingsViewModel.Factory }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -45,11 +47,11 @@ class MainActivity : AppCompatActivity() {
         if (LockPreferences(this).enabled) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         enableEdgeToEdge()
         setContent {
-            val themeSettings by vm.theme.collectAsStateWithLifecycle()
+            val themeSettings by settings.theme.collectAsStateWithLifecycle()
             val dark = themeSettings.mode.dark(isSystemInDarkTheme())
             // System bar icons follow app theme instead of phone theme.
             LaunchedEffect(dark) { applySystemBars(dark) }
-            val lockActive by vm.lockEnabled.collectAsStateWithLifecycle()
+            val lockActive by settings.lockEnabled.collectAsStateWithLifecycle()
             // With lock active, content is hidden in screenshots and recent apps.
             LaunchedEffect(lockActive) {
                 if (lockActive) {
@@ -58,13 +60,13 @@ class MainActivity : AppCompatActivity() {
                     window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
                 }
             }
-            AppRoot(vm, themeSettings)
+            AppRoot(vm, settings, themeSettings)
         }
     }
 
     override fun onStart() {
         super.onStart()
-        vm.onForegrounded()
+        settings.onForegrounded()
     }
 
     override fun onResume() {
@@ -75,12 +77,12 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStop() {
         super.onStop()
-        if (!isChangingConfigurations) vm.onBackgrounded()
+        if (!isChangingConfigurations) settings.onBackgrounded()
         // Data may have changed while the app was open: keep the home screen widget in step.
         NextDueWidget.update(applicationContext)
         // Same for the dot on the app icon. The daily check itself is scheduled when the settings change
         // and when the process starts, not at every exit.
-        if (vm.reminders.value.isActive) ReminderWorker.runNow(applicationContext)
+        if (settings.reminders.value.isActive) ReminderWorker.runNow(applicationContext)
     }
 
     private fun applySystemBars(dark: Boolean) {
@@ -97,9 +99,9 @@ class MainActivity : AppCompatActivity() {
 private val MAX_CONTENT_WIDTH = 640.dp
 
 @Composable
-private fun AppRoot(vm: LedgerViewModel, themeSettings: ThemeSettings) {
-    val unlocked by vm.unlocked.collectAsStateWithLifecycle()
-    val noticeAccepted by vm.noticeAccepted.collectAsStateWithLifecycle()
+private fun AppRoot(vm: LedgerViewModel, settings: SettingsViewModel, themeSettings: ThemeSettings) {
+    val unlocked by settings.unlocked.collectAsStateWithLifecycle()
+    val noticeAccepted by settings.noticeAccepted.collectAsStateWithLifecycle()
     // Preserve navigation state while lock screen is displayed.
     val state = rememberSaveableStateHolder()
     LedgerTheme(themeSettings) {
@@ -108,10 +110,10 @@ private fun AppRoot(vm: LedgerViewModel, themeSettings: ThemeSettings) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
                 Box(Modifier.widthIn(max = MAX_CONTENT_WIDTH).fillMaxSize()) {
                     if (unlocked) {
-                        state.SaveableStateProvider("app") { AppNavigation(vm) }
-                        if (!noticeAccepted) FirstRunNotice(onAccept = vm::acceptNotice)
+                        state.SaveableStateProvider("app") { AppNavigation(vm, settings) }
+                        if (!noticeAccepted) FirstRunNotice(onAccept = settings::acceptNotice)
                     } else {
-                        LockScreen(onUnlocked = vm::unlock)
+                        LockScreen(onUnlocked = settings::unlock)
                     }
                 }
             }
