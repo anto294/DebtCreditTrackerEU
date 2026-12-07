@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.OpenableColumns
+import android.webkit.MimeTypeMap
 import androidx.core.content.FileProvider
 import java.io.File
 import java.io.IOException
@@ -26,7 +27,11 @@ class AttachmentFiles(context: Context) {
         val name = resolver.query(source, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
             if (it.moveToFirst()) it.getString(0) else null
         } ?: "attachment"
-        val mime = resolver.getType(source) ?: "application/octet-stream"
+        // The type declared by the provider is not trusted: the extension wins, as the file is later opened
+        // by whatever app the user picks for that type.
+        val byExtension = MimeTypeMap.getSingleton()
+            .getMimeTypeFromExtension(name.substringAfterLast('.', "").lowercase())
+        val mime = byExtension ?: resolver.getType(source) ?: "application/octet-stream"
         folder.mkdirs()
         // The stored name is random, so a user-chosen name can never point outside the folder.
         val fileName = UUID.randomUUID().toString()
