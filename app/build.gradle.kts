@@ -99,6 +99,8 @@ dependencies {
     // Type-safe navigation routes are @Serializable classes.
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.androidx.work.runtime)
+    // Installs the baseline profile also when the app does not come from the Play Store (e.g. a GitHub APK).
+    implementation(libs.androidx.profileinstaller)
     implementation(libs.androidx.biometric)
     implementation(libs.androidx.fragment)
     implementation(libs.androidx.lifecycle.viewmodel.compose)

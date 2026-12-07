@@ -35,6 +35,8 @@ GitHub release, so every release needs an entry here before its tag is pushed.
   already posted. The cloud backup description now mentions the attached documents.
 - Dates follow the order and the separators of the language (e.g. 03/07/2026 in English, 07/03/2026
   in Italian), always with a four digit year.
+- A baseline profile ships with the app, so that the code of the app is compiled ahead of time at
+  install.
 - Database version 3 (a column for the reminder of each loan); existing data is kept.
 
 ## [1.2.0] - 2026-12-06

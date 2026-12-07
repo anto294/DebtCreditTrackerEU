@@ -1,5 +1,6 @@
-# Baseline profile: tells ART which code to compile ahead of time, so the first start and the first
-# scrolls do not run interpreted. The whole app is small enough to be listed with wildcards (H = hot,
-# S = used at startup, P = used after startup); regenerate it with a Macrobenchmark if the app grows.
+# Baseline profile: the code of the app is compiled ahead of time at install, so the first start and the first
+# scrolls do not run through the interpreter. Hand written with wildcards (H = hot, S = startup, P = post startup):
+# the app is small and nearly all of it runs on the way to the list, the detail and the form.
+# The libraries (Compose, Room, WorkManager...) ship their own profiles.
 HSPLcom/drsprojects/monitoraggiocreditidebiti/**;->**(**)**
 Lcom/drsprojects/monitoraggiocreditidebiti/**;
