@@ -16,7 +16,7 @@ import com.composables.icons.lucide.Landmark
 import com.composables.icons.lucide.Laptop
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Plane
-import com.composables.icons.lucide.Receipt
+import com.composables.icons.lucide.ReceiptText
 import com.composables.icons.lucide.ShoppingCart
 import com.composables.icons.lucide.Sofa
 import com.composables.icons.lucide.Tag
@@ -45,6 +45,6 @@ fun Category.icon(): ImageVector = when (this) {
     Category.FRIEND_LOAN -> Lucide.Users
     Category.INSTALLMENT_SALE -> Lucide.Tag
     Category.RENT -> Lucide.KeyRound
-    Category.ADVANCED_EXPENSES -> Lucide.Receipt
+    Category.ADVANCED_EXPENSES -> Lucide.ReceiptText
     Category.OTHER -> Lucide.Ellipsis
 }

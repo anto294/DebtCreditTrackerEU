@@ -11,6 +11,8 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 - Credits have their own categories: loan to family, loan to friends, business, sale in
   installments, rent, expenses paid for others and other. Debts keep theirs. A credit saved with a
   debt category keeps it.
+- The name of a new credit suggests "Loan to Marco" instead of "Home mortgage"; in Italian the
+  family loan is "Prestito in famiglia", which reads right for both debts and credits.
 
 ### Fixed
 - With large text or on a narrow screen: the second pill of the summary panel no longer stretches

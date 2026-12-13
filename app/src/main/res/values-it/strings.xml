@@ -50,7 +50,7 @@
     <string name="cat_mortgage">Mutuo</string>
     <string name="cat_personal_loan">Prestito personale</string>
     <string name="cat_hire_purchase">Acquisto a rate</string>
-    <string name="cat_family_loan">Prestito a familiari</string>
+    <string name="cat_family_loan">Prestito in famiglia</string>
     <string name="cat_car">Auto o veicolo</string>
     <string name="cat_electronics">Elettronica</string>
     <string name="cat_travel">Viaggi</string>
@@ -108,6 +108,7 @@
     <string name="required_fields">* campi obbligatori</string>
     <string name="details">Dettagli</string>
     <string name="field_name">Nome (es. Mutuo casa) *</string>
+    <string name="field_name_credit">Nome (es. Prestito a Marco) *</string>
     <string name="counterparty_debt">Banca, finanziaria o persona</string>
     <string name="counterparty_credit">Debitore (persona o azienda)</string>
     <string name="terms">Condizioni economiche</string>

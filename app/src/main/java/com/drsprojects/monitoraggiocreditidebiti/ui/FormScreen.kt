@@ -346,7 +346,7 @@ internal fun FormContent(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text(stringResource(R.string.field_name)) },
+                    label = { Text(stringResource(if (isDebt) R.string.field_name else R.string.field_name_credit)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("name"),
                 )
