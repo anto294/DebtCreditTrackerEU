@@ -135,7 +135,10 @@ class ScreensTest {
         }
         rule.onNodeWithTag("name").performTextInput("Loan")
         rule.onNodeWithTag("step-next").performClick()
-        rule.onNodeWithTag("scroll-hint").assertExists()
+        // The hint stays hidden while the keyboard opened by the name is still visible.
+        rule.waitUntil(timeoutMillis = 5_000) {
+            rule.onAllNodesWithTag("scroll-hint").fetchSemanticsNodes().isNotEmpty()
+        }
         // Scroll the last bit (the bottom padding) and let the fade-out finish.
         repeat(3) { rule.onNode(hasScrollAction()).performTouchInput { swipeUp() } }
         rule.waitUntil(timeoutMillis = 5_000) {

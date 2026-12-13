@@ -15,6 +15,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.Surface
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedButton
@@ -125,7 +130,7 @@ fun FormScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 internal fun FormContent(
     type: PositionType,
@@ -309,7 +314,9 @@ internal fun FormContent(
             }
         },
     ) { padding ->
-        Box(Modifier.padding(padding).fillMaxSize()) {
+        // Edge to edge the window no longer shrinks for the keyboard: without imePadding the focused
+        // field could stay behind it.
+        Box(Modifier.padding(padding).consumeWindowInsets(padding).imePadding().fillMaxSize()) {
         Column(
             Modifier
                 .fillMaxSize()
@@ -507,7 +514,8 @@ internal fun FormContent(
         }
         val scope = rememberCoroutineScope()
         AnimatedVisibility(
-            visible = scrollState.canScrollForward,
+            // Not while typing: just above the keyboard it covered the field being written in.
+            visible = scrollState.canScrollForward && !WindowInsets.isImeVisible,
             enter = fadeIn(),
             exit = fadeOut(),
             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 12.dp),

@@ -14,6 +14,8 @@ GitHub release, so every release needs an entry here before its tag is pushed.
   when they do not fit side by side. The progress ring grows with the percentage, big amounts get
   smaller instead of breaking, long loan names stop at two lines in the top bar, the chart legend
   and the color swatches wrap, and the segments of a selector keep one height when a label wraps.
+- The search field and the fields of the loan form stayed behind the keyboard while typing; now
+  the page scrolls them above it. The "Scroll for more" hint hides while the keyboard is open.
 
 ## [1.4.0] - 2026-12-07
 
