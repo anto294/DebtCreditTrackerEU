@@ -21,6 +21,7 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 - The summary panel showed a warning sign next to the number of open loans even when nothing was
   late, and "0 open" with an empty list. The sign is now only for late installments, and with
   nothing open the panel shows just the total.
+- "Colour" in the English settings is now "Color", like the rest of the American English texts.
 
 ## [1.4.0] - 2026-12-07
 
