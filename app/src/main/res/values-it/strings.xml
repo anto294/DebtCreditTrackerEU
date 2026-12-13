@@ -166,12 +166,12 @@
     <string name="outstanding">Residuo</string>
     <string name="installments_of">%1$d di %2$d rate · %3$s</string>
     <string name="data">Dati</string>
-    <string name="data_summary">Rata %1$s · TAN %2$s %%</string>
+    <string name="data_summary">Rata %1$s · TAN %2$s%%</string>
     <string name="show_data">Mostra i dati</string>
     <string name="hide_data">Chiudi i dati</string>
     <string name="principal">Capitale</string>
     <string name="nominal_rate">TAN</string>
-    <string name="percentage">%1$s %%</string>
+    <string name="percentage">%1$s%%</string>
     <string name="term">Durata</string>
     <string name="months_count">%1$d mesi</string>
     <string name="disbursement_date">Data erogazione</string>
@@ -203,7 +203,7 @@
     <string name="schedule_changes">Modifiche al piano</string>
     <string name="change_rate">Cambia tasso</string>
     <string name="extra_payment">Versamento extra</string>
-    <string name="rate_change_entry">Dalla rata %1$d: TAN %2$s %%</string>
+    <string name="rate_change_entry">Dalla rata %1$d: TAN %2$s%%</string>
     <string name="extra_payment_entry">%1$s · %2$s · %3$s</string>
     <string name="delete_change">Elimina modifica</string>
     <string name="income_title">Entrate e rate</string>

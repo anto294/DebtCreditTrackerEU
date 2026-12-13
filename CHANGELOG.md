@@ -22,6 +22,8 @@ GitHub release, so every release needs an entry here before its tag is pushed.
   late, and "0 open" with an empty list. The sign is now only for late installments, and with
   nothing open the panel shows just the total.
 - "Colour" in the English settings is now "Color", like the rest of the American English texts.
+- Percentages are written without a space before the sign (34.41%, 3,1%), as English and Italian
+  write them.
 
 ## [1.4.0] - 2026-12-07
 

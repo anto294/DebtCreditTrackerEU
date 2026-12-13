@@ -150,6 +150,6 @@ object Format {
     /** Amount without currency symbol, for tables: "1.234,50". */
     fun figure(value: Double): String = formats().figure.format(value)
 
-    /** "5,12 %" */
-    fun percent(value: Double): String = "${figure(value)} %"
+    /** "5,12%": no space before the sign, as both English and Italian (CLDR) write it. */
+    fun percent(value: Double): String = "${figure(value)}%"
 }

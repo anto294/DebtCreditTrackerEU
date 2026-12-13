@@ -160,12 +160,12 @@
     <string name="outstanding">Outstanding</string>
     <string name="installments_of">%1$d of %2$d installments · %3$s</string>
     <string name="data">Data</string>
-    <string name="data_summary">Installment %1$s · Rate %2$s %%</string>
+    <string name="data_summary">Installment %1$s · Rate %2$s%%</string>
     <string name="show_data">Show data</string>
     <string name="hide_data">Hide data</string>
     <string name="principal">Principal</string>
     <string name="nominal_rate">Nominal rate</string>
-    <string name="percentage">%1$s %%</string>
+    <string name="percentage">%1$s%%</string>
     <string name="term">Term</string>
     <string name="months_count">%1$d months</string>
     <string name="disbursement_date">Disbursement date</string>
@@ -196,7 +196,7 @@
     <string name="schedule_changes">Schedule changes</string>
     <string name="change_rate">Change rate</string>
     <string name="extra_payment">Extra payment</string>
-    <string name="rate_change_entry">From installment %1$d: rate %2$s %%</string>
+    <string name="rate_change_entry">From installment %1$d: rate %2$s%%</string>
     <string name="extra_payment_entry">%1$s · %2$s · %3$s</string>
     <string name="delete_change">Delete change</string>
     <string name="income_title">Income and installments</string>
