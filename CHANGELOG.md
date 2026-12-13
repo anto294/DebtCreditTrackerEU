@@ -24,6 +24,7 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 - "Colour" in the English settings is now "Color", like the rest of the American English texts.
 - Percentages are written without a space before the sign (34.41%, 3,1%), as English and Italian
   write them.
+- The months under the chart of the next 12 months are capital initials in Italian too.
 
 ## [1.4.0] - 2026-12-07
 

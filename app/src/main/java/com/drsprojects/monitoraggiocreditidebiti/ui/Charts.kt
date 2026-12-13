@@ -68,7 +68,8 @@ fun MonthlyFlowChart(flow: List<MonthFlow>, modifier: Modifier = Modifier) {
         Row(Modifier.fillMaxWidth()) {
             flow.forEach {
                 Text(
-                    it.month.month.getDisplayName(TextStyle.NARROW, locale),
+                    // Capitalized: Italian gives lowercase initials ("g f m"), which look like typos on an axis.
+                    it.month.month.getDisplayName(TextStyle.NARROW, locale).uppercase(locale),
                     style = MaterialTheme.typography.labelSmall,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.weight(1f),
