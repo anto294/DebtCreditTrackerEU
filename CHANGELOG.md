@@ -7,6 +7,8 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-13
+
 ### Changed
 - Credits have their own categories: loan to family, loan to friends, business, sale in
   installments, rent, expenses paid for others and other. Debts keep theirs. A credit saved with a
@@ -160,6 +162,7 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 
 First public release.
 
+[1.5.0]: https://github.com/anto294/DebtCreditTrackerEU/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/anto294/DebtCreditTrackerEU/compare/v1.3.2...v1.4.0
 [1.3.2]: https://github.com/anto294/DebtCreditTrackerEU/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/anto294/DebtCreditTrackerEU/compare/v1.3.0...v1.3.1
