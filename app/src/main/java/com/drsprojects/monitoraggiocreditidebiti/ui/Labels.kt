@@ -26,6 +26,10 @@ val Category.labelRes: Int
         Category.HOME_IMPROVEMENT -> R.string.cat_home_improvement
         Category.BUSINESS -> R.string.cat_business
         Category.TAXES -> R.string.cat_taxes
+        Category.FRIEND_LOAN -> R.string.cat_friend_loan
+        Category.INSTALLMENT_SALE -> R.string.cat_installment_sale
+        Category.RENT -> R.string.cat_rent
+        Category.ADVANCED_EXPENSES -> R.string.cat_advanced_expenses
         Category.OTHER -> R.string.cat_other
     }
 

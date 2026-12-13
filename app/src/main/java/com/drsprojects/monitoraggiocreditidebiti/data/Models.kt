@@ -35,7 +35,29 @@ enum class Category {
     HOME_IMPROVEMENT,
     BUSINESS,
     TAXES,
+    FRIEND_LOAN,
+    INSTALLMENT_SALE,
+    RENT,
+    ADVANCED_EXPENSES,
     OTHER,
+    ;
+
+    companion object {
+        /** What one usually owes: loans and purchases in installments. */
+        private val forDebts = listOf(
+            MORTGAGE, CAR, PERSONAL_LOAN, SALARY_BACKED_LOAN, CREDIT_CARD, INSTALLMENT_PURCHASE, FURNITURE,
+            ELECTRONICS, TRAVEL, FAMILY_LOAN, EDUCATION, HEALTH, HOME_IMPROVEMENT, BUSINESS, TAXES, OTHER,
+        )
+
+        /** What one is owed: few cases, and rarely the ones of debts (nobody lends a mortgage). */
+        private val forCredits = listOf(
+            FAMILY_LOAN, FRIEND_LOAN, BUSINESS, INSTALLMENT_SALE, RENT, ADVANCED_EXPENSES, OTHER,
+        )
+
+        /** Categories offered for a loan of this type, in the order of the picker. */
+        fun offeredFor(type: PositionType): List<Category> =
+            if (type == PositionType.DEBT) forDebts else forCredits
+    }
 }
 
 /** What happens to the schedule after an extra repayment. */

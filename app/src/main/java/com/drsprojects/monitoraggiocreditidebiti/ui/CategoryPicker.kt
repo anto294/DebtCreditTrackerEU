@@ -34,11 +34,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.drsprojects.monitoraggiocreditidebiti.R
 import com.drsprojects.monitoraggiocreditidebiti.data.Category
+import com.drsprojects.monitoraggiocreditidebiti.data.PositionType
 
-/** Shows the chosen category; tapping it opens a dialog to pick another one. */
+/**
+ * Shows the chosen category; tapping it opens a dialog to pick another one among those of [type].
+ * A category of the other list chosen by an older version stays offered, so it is not lost silently.
+ */
 @Composable
-fun CategoryPicker(category: Category, onPick: (Category) -> Unit) {
+fun CategoryPicker(category: Category, type: PositionType, onPick: (Category) -> Unit) {
     var open by rememberSaveable { mutableStateOf(false) }
+    val offered = Category.offeredFor(type).let { if (category in it) it else listOf(category) + it }
 
     Card(onClick = { open = true }, modifier = Modifier.fillMaxWidth().testTag("category")) {
         Row(
@@ -63,7 +68,7 @@ fun CategoryPicker(category: Category, onPick: (Category) -> Unit) {
             title = { Text(stringResource(R.string.choose_category)) },
             text = {
                 LazyColumn(Modifier.selectableGroup()) {
-                    items(Category.entries) { option ->
+                    items(offered) { option ->
                         ListItem(
                             leadingContent = { Icon(option.icon(), contentDescription = null) },
                             trailingContent = {

@@ -7,6 +7,11 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 
 ## [Unreleased]
 
+### Changed
+- Credits have their own categories: loan to family, loan to friends, business, sale in
+  installments, rent, expenses paid for others and other. Debts keep theirs. A credit saved with a
+  debt category keeps it.
+
 ### Fixed
 - With large text or on a narrow screen: the second pill of the summary panel no longer stretches
   the panel off the screen, loan names and amounts no longer shrink to one letter per line, and

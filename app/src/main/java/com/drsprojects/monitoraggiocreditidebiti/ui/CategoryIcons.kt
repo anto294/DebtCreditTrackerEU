@@ -11,12 +11,16 @@ import com.composables.icons.lucide.Hammer
 import com.composables.icons.lucide.HandHeart
 import com.composables.icons.lucide.HeartPulse
 import com.composables.icons.lucide.House
+import com.composables.icons.lucide.KeyRound
 import com.composables.icons.lucide.Landmark
 import com.composables.icons.lucide.Laptop
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Plane
+import com.composables.icons.lucide.Receipt
 import com.composables.icons.lucide.ShoppingCart
 import com.composables.icons.lucide.Sofa
+import com.composables.icons.lucide.Tag
+import com.composables.icons.lucide.Users
 import com.composables.icons.lucide.Wallet
 import com.drsprojects.monitoraggiocreditidebiti.data.Category
 
@@ -38,5 +42,9 @@ fun Category.icon(): ImageVector = when (this) {
     Category.HOME_IMPROVEMENT -> Lucide.Hammer
     Category.BUSINESS -> Lucide.Briefcase
     Category.TAXES -> Lucide.Landmark
+    Category.FRIEND_LOAN -> Lucide.Users
+    Category.INSTALLMENT_SALE -> Lucide.Tag
+    Category.RENT -> Lucide.KeyRound
+    Category.ADVANCED_EXPENSES -> Lucide.Receipt
     Category.OTHER -> Lucide.Ellipsis
 }

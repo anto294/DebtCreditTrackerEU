@@ -350,7 +350,7 @@ internal fun FormContent(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("name"),
                 )
-                CategoryPicker(category = category, onPick = { category = it })
+                CategoryPicker(category = category, type = type, onPick = { category = it })
                 CounterpartyField(
                     value = counterparty,
                     onValueChange = { counterparty = it },

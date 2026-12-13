@@ -58,6 +58,10 @@
     <string name="cat_salary_backed_loan">Salary-backed loan</string>
     <string name="cat_credit_card">Credit card</string>
     <string name="cat_furniture">Furniture and appliances</string>
+    <string name="cat_friend_loan">Loan to friends</string>
+    <string name="cat_installment_sale">Sale in installments</string>
+    <string name="cat_rent">Rent</string>
+    <string name="cat_advanced_expenses">Expenses paid for others</string>
     <string name="cat_other">Other</string>
     <string name="action_in_seconds">%1$s (%2$d)</string>
     <string name="archive_title">Archive “%1$s”?</string>

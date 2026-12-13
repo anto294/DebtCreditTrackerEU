@@ -62,6 +62,10 @@
     <string name="cat_salary_backed_loan">Cessione del quinto</string>
     <string name="cat_credit_card">Carta di credito</string>
     <string name="cat_furniture">Arredo ed elettrodomestici</string>
+    <string name="cat_friend_loan">Prestito ad amici</string>
+    <string name="cat_installment_sale">Vendita a rate</string>
+    <string name="cat_rent">Affitto</string>
+    <string name="cat_advanced_expenses">Spese anticipate</string>
     <string name="cat_other">Altro</string>
     <string name="action_in_seconds">%1$s (%2$d)</string>
     <string name="archive_title">Archiviare “%1$s”?</string>
