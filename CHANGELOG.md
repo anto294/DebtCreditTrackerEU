@@ -18,6 +18,9 @@ GitHub release, so every release needs an entry here before its tag is pushed.
   the page scrolls them above it. The "Scroll for more" hint hides while the keyboard is open.
 - On the card of the next or of a late installment the Pay button had the color of the card and
   did not look like a button; it is now a filled button.
+- The summary panel showed a warning sign next to the number of open loans even when nothing was
+  late, and "0 open" with an empty list. The sign is now only for late installments, and with
+  nothing open the panel shows just the total.
 
 ## [1.4.0] - 2026-12-07
 

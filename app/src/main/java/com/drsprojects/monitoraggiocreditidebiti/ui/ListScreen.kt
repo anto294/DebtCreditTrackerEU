@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.DateRange
@@ -286,15 +287,21 @@ private fun SummaryPanel(
             }
             // Wraps: with large text or a narrow screen the second pill goes to the next line instead of
             // being squeezed to a sliver (which stretched the whole panel off the screen).
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Pill(Icons.Default.DateRange, stringResource(R.string.per_month, Format.money(monthly)))
-                Pill(
-                    Icons.Default.Warning,
-                    if (overdue > 0) overdueLabel(overdue) else pluralStringResource(R.plurals.open, openCount, openCount),
-                )
+            // Nothing open: "0.00 per month" and "0 open" tell nothing, so no pills at all.
+            if (openCount > 0 || overdue > 0) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Pill(Icons.Default.DateRange, stringResource(R.string.per_month, Format.money(monthly)))
+                    // The warning sign only for late installments: next to the open count it raised a
+                    // false alarm.
+                    if (overdue > 0) {
+                        Pill(Icons.Default.Warning, overdueLabel(overdue))
+                    } else {
+                        Pill(Icons.AutoMirrored.Filled.List, pluralStringResource(R.plurals.open, openCount, openCount))
+                    }
+                }
             }
         }
     }
