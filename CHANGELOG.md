@@ -16,6 +16,8 @@ GitHub release, so every release needs an entry here before its tag is pushed.
   and the color swatches wrap, and the segments of a selector keep one height when a label wraps.
 - The search field and the fields of the loan form stayed behind the keyboard while typing; now
   the page scrolls them above it. The "Scroll for more" hint hides while the keyboard is open.
+- On the card of the next or of a late installment the Pay button had the color of the card and
+  did not look like a button; it is now a filled button.
 
 ## [1.4.0] - 2026-12-07
 

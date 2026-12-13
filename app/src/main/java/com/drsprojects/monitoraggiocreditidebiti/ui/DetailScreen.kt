@@ -28,6 +28,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -581,8 +582,13 @@ private fun OpenRow(
             },
             end = {
                 if (onSettle != null) {
-                    FilledTonalButton(onClick = onSettle, modifier = Modifier.testTag("settle-${installment.number}")) {
-                        Text(stringResource(wording.action))
+                    val tag = Modifier.testTag("settle-${installment.number}")
+                    // On the colored card of the next or a late installment a tonal button has the color of
+                    // the card itself and no longer looks like a button.
+                    if (overdue || isNext) {
+                        Button(onClick = onSettle, modifier = tag) { Text(stringResource(wording.action)) }
+                    } else {
+                        FilledTonalButton(onClick = onSettle, modifier = tag) { Text(stringResource(wording.action)) }
                     }
                 }
             },
