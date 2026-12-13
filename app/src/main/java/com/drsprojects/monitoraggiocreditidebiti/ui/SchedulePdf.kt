@@ -105,7 +105,7 @@ object SchedulePdf {
                         y += 14f
                     }
                 }
-                canvas.drawText(context.getString(R.string.schedule_note), MARGIN, PAGE_HEIGHT - MARGIN, small)
+                canvas.drawText(context.getString(R.string.schedule_note, Format.currencyCode), MARGIN, PAGE_HEIGHT - MARGIN, small)
                 canvas.drawText("$pageNumber", right - 6f, PAGE_HEIGHT - MARGIN + 12f, small)
                 document.finishPage(page)
             } while (index < schedule.size)

@@ -139,11 +139,11 @@
     <string name="missing_fees">Fees</string>
     <string name="missing_first_installment">First installment date</string>
     <string name="estimated_installment">Estimated monthly installment: %1$s</string>
-    <string name="schedule_info">Estimated amortisation schedule</string>
+    <string name="schedule_info">Estimated amortization schedule</string>
     <string name="total_installments">Total installments: %1$s</string>
     <string name="aprc_value">Estimated APRC: %1$s</string>
     <string name="fill_form_for_estimate">Enter amount, rate and term to see the installment.</string>
-    <string name="calculation_note">Annuity amortisation (constant installment). The APRC includes only the fees entered.</string>
+    <string name="calculation_note">Annuity amortization (constant installment). The APRC includes only the fees entered.</string>
 
     <string name="detail">Details</string>
     <string name="delete">Delete</string>
@@ -301,7 +301,7 @@
     <string name="chart_to_receive">To receive</string>
     <string name="chart_monthly_description">Chart of installments over the next %1$d months: %2$s to pay and %3$s to receive in total.</string>
     <string name="chart_balance_description">Chart of the balance: starts at %1$s, %3$d of %2$d installments paid, %4$s remaining.</string>
-    <string name="schedule_note">Amounts in euro. Annuity amortisation; installments include per-installment fees.</string>
+    <string name="schedule_note">Amounts in %1$s. Annuity amortization; installments include per-installment fees.</string>
     <string name="column_number">#</string>
     <string name="column_due">Due</string>
     <string name="column_installment">Payment</string>

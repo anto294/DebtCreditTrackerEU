@@ -125,7 +125,8 @@ fun ScheduleDialog(position: Position, onClose: () -> Unit) {
         ) { padding ->
             Column(Modifier.padding(padding).padding(horizontal = 8.dp)) {
                 Text(
-                    stringResource(R.string.schedule_note),
+                    // The table shows bare figures: say which currency (it is not always the euro).
+                    stringResource(R.string.schedule_note, Format.currencyCode),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),

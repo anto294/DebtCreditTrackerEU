@@ -27,6 +27,8 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 - The months under the chart of the next 12 months are capital initials in Italian too.
 - The amortization schedule cut the last digits of the amounts with large text: each column is now
   as wide as its widest amount, and the table scrolls sideways when it does not fit.
+- The note of the amortization schedule (on screen and in the PDF) said "Amounts in euro" whatever
+  the chosen currency; it now names the currency in use. "Amortisation" is spelled the American way.
 
 ## [1.4.0] - 2026-12-07
 
