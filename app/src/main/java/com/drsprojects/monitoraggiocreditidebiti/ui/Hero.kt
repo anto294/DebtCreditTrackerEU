@@ -1,12 +1,17 @@
 package com.drsprojects.monitoraggiocreditidebiti.ui
 
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.sp
 
 /** Background of the big colored panels, which show text in `onPrimary`. */
 object Hero {
@@ -33,3 +38,18 @@ object Hero {
 
 @Composable
 fun heroBrush(): Brush = Hero.brush(MaterialTheme.colorScheme)
+
+/**
+ * The big amount of a panel, on one line: with large text, a narrow screen or a long amount it gets
+ * smaller instead of breaking in the middle of the number.
+ */
+@Composable
+fun AmountText(text: String, style: TextStyle, color: Color, modifier: Modifier = Modifier) {
+    BasicText(
+        text,
+        modifier,
+        style = style.copy(color = color),
+        maxLines = 1,
+        autoSize = TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = style.fontSize),
+    )
+}

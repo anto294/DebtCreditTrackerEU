@@ -66,16 +66,19 @@ fun IncomeCard(
         colors = CardDefaults.cardColors(containerColor = colors.surfaceContainer),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    stringResource(R.string.income_title),
-                    style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.weight(1f),
-                )
-                TextButton(onClick = { editing = true }, modifier = Modifier.testTag("manage-income")) {
-                    Text(stringResource(if (incomes.isEmpty()) R.string.income_add else R.string.income_manage))
-                }
-            }
+            SideBySide(
+                Modifier.fillMaxWidth(),
+                minStartFraction = 0.4f,
+                start = { Text(stringResource(R.string.income_title), style = MaterialTheme.typography.titleSmall) },
+                end = {
+                    // In a Box: once stacked the button stays at its own size, at the start.
+                    Box {
+                        TextButton(onClick = { editing = true }, modifier = Modifier.testTag("manage-income")) {
+                            Text(stringResource(if (incomes.isEmpty()) R.string.income_add else R.string.income_manage))
+                        }
+                    }
+                },
+            )
             val percent = load.percent
             if (percent == null) {
                 Text(
@@ -122,14 +125,19 @@ fun IncomeCard(
                 LabeledAmount(stringResource(R.string.income_installments), load.monthlyInstallments)
                 load.debts.forEach { (position, installment) ->
                     val share = load.percentOf(installment) ?: 0.0
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(position.name, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
-                        Text(
-                            "${Format.money(installment)} · ${Format.percent(share)}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = colors.onSurfaceVariant,
-                        )
-                    }
+                    SideBySide(
+                        Modifier.fillMaxWidth(),
+                        minStartFraction = 0.4f,
+                        verticalAlignment = Alignment.Top,
+                        start = { Text(position.name, style = MaterialTheme.typography.bodySmall) },
+                        end = {
+                            Text(
+                                "${Format.money(installment)} · ${Format.percent(share)}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colors.onSurfaceVariant,
+                            )
+                        },
+                    )
                 }
                 Text(
                     stringResource(R.string.income_note),
@@ -157,10 +165,15 @@ fun IncomeCard(
 
 @Composable
 private fun LabeledAmount(label: String, amount: Double) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(Format.money(amount), style = MaterialTheme.typography.bodyMedium)
-    }
+    SideBySide(
+        Modifier.fillMaxWidth(),
+        minStartFraction = 0.4f,
+        verticalAlignment = Alignment.Top,
+        start = {
+            Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        },
+        end = { Text(Format.money(amount), style = MaterialTheme.typography.bodyMedium) },
+    )
 }
 
 /** Lists the incomes with a delete button and a form to add a new one. */

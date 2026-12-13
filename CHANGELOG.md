@@ -7,6 +7,14 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 
 ## [Unreleased]
 
+### Fixed
+- With large text or on a narrow screen: the second pill of the summary panel no longer stretches
+  the panel off the screen, loan names and amounts no longer shrink to one letter per line, and
+  labels and values (loan data, income, bars, due dates, subscriptions) go one under the other
+  when they do not fit side by side. The progress ring grows with the percentage, big amounts get
+  smaller instead of breaking, long loan names stop at two lines in the top bar, the chart legend
+  and the color swatches wrap, and the segments of a selector keep one height when a label wraps.
+
 ## [1.4.0] - 2026-12-07
 
 ### Added

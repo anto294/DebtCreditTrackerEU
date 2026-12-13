@@ -3,6 +3,8 @@ package com.drsprojects.monitoraggiocreditidebiti.ui
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -34,6 +36,7 @@ import java.util.Locale
  * Grouped bars of the installments to pay and to receive, month by month.
  * The chart is drawn on a canvas, so the summary for screen readers is given as description.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MonthlyFlowChart(flow: List<MonthFlow>, modifier: Modifier = Modifier) {
     val payColor = MaterialTheme.colorScheme.error
@@ -72,7 +75,8 @@ fun MonthlyFlowChart(flow: List<MonthFlow>, modifier: Modifier = Modifier) {
                 )
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        // Wraps: with large text the second entry goes to the next line instead of being squeezed.
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Legend(payColor, stringResource(R.string.chart_to_pay))
             Legend(receiveColor, stringResource(R.string.chart_to_receive))
         }

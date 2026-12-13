@@ -3,7 +3,6 @@ package com.drsprojects.monitoraggiocreditidebiti.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -192,31 +191,37 @@ private fun SubscriptionCard(subscription: Subscription, today: LocalDate, onCli
         modifier = Modifier.fillMaxWidth().testTag("subscription-${subscription.id}"),
         colors = CardDefaults.cardColors(containerColor = colors.surfaceContainer),
     ) {
-        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(subscription.name, style = MaterialTheme.typography.titleMedium)
-                Text(
-                    periodLabel(subscription.periodCount, subscription.periodUnit),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.onSurfaceVariant,
-                )
-                Text(
-                    stringResource(R.string.subscription_renews, Format.date(next), daysLabel(days)),
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
-            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(Format.money(subscription.amount), style = MaterialTheme.typography.titleMedium)
-                // The monthly equivalent only helps when the period is not already a month.
-                if (subscription.periodUnit != BillingUnit.MONTH || subscription.periodCount != 1) {
+        SideBySide(
+            Modifier.fillMaxWidth().padding(16.dp),
+            verticalAlignment = Alignment.Top,
+            start = {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(subscription.name, style = MaterialTheme.typography.titleMedium)
                     Text(
-                        stringResource(R.string.subscription_equivalent, Format.money(Subscriptions.monthlyCost(subscription))),
+                        periodLabel(subscription.periodCount, subscription.periodUnit),
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.onSurfaceVariant,
                     )
+                    Text(
+                        stringResource(R.string.subscription_renews, Format.date(next), daysLabel(days)),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
                 }
-            }
-        }
+            },
+            end = {
+                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(Format.money(subscription.amount), style = MaterialTheme.typography.titleMedium)
+                    // The monthly equivalent only helps when the period is not already a month.
+                    if (subscription.periodUnit != BillingUnit.MONTH || subscription.periodCount != 1) {
+                        Text(
+                            stringResource(R.string.subscription_equivalent, Format.money(Subscriptions.monthlyCost(subscription))),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.onSurfaceVariant,
+                        )
+                    }
+                }
+            },
+        )
     }
 }
 
@@ -270,13 +275,13 @@ private fun SubscriptionDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth().testTag("subscription-count"),
                 )
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().segmentRow()) {
                     BillingUnit.entries.forEachIndexed { index, option ->
                         SegmentedButton(
                             selected = unit == option,
                             onClick = { unit = option },
                             shape = SegmentedButtonDefaults.itemShape(index, BillingUnit.entries.size),
-                            modifier = Modifier.testTag("subscription-unit-${option.name}"),
+                            modifier = Modifier.segment().testTag("subscription-unit-${option.name}"),
                         ) {
                             Text(
                                 stringResource(

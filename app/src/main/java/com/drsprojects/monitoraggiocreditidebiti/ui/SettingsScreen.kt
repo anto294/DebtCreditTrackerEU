@@ -8,7 +8,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -40,7 +41,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.drsprojects.monitoraggiocreditidebiti.R
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(
     theme: ThemeSettings,
@@ -66,20 +67,25 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(stringResource(R.string.mode), style = MaterialTheme.typography.titleMedium)
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().segmentRow()) {
                 ThemeMode.entries.forEachIndexed { index, mode ->
                     SegmentedButton(
                         selected = theme.mode == mode,
                         onClick = { onModeChange(mode) },
                         shape = SegmentedButtonDefaults.itemShape(index, ThemeMode.entries.size),
                         label = { Text(stringResource(mode.labelRes)) },
-                        modifier = Modifier.testTag("mode-${mode.name}"),
+                        modifier = Modifier.segment().testTag("mode-${mode.name}"),
                     )
                 }
             }
 
             Text(stringResource(R.string.color), style = MaterialTheme.typography.titleMedium)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+            // Wraps, with a gap: in a plain row the names touched each other with large text.
+            FlowRow(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
                 ColorPalette.entries
                     .filter { !it.isDynamic || Build.VERSION.SDK_INT >= Build.VERSION_CODES.S }
                     .forEach { palette ->
@@ -123,6 +129,6 @@ private fun PaletteSwatch(palette: ColorPalette, selected: Boolean, onClick: () 
                 Icon(Icons.Default.Check, contentDescription = stringResource(R.string.selected), tint = Color.White)
             }
         }
-        Text(stringResource(palette.labelRes), style = MaterialTheme.typography.bodySmall)
+        Text(stringResource(palette.labelRes), style = MaterialTheme.typography.bodySmall, maxLines = 1)
     }
 }

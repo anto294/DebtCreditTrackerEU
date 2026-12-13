@@ -251,12 +251,13 @@ private fun PrepaymentDialog(
                         color = MaterialTheme.colorScheme.error,
                     )
                 }
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().segmentRow()) {
                     PrepaymentEffect.entries.forEachIndexed { index, option ->
                         SegmentedButton(
                             selected = effect == option,
                             onClick = { effect = option },
                             shape = SegmentedButtonDefaults.itemShape(index, PrepaymentEffect.entries.size),
+                            modifier = Modifier.segment(),
                             label = { Text(stringResource(option.labelRes)) },
                         )
                     }

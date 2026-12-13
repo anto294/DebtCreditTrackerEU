@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -226,18 +228,20 @@ private fun MainMenu(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TypeSelector(type: PositionType, onTypeChange: (PositionType) -> Unit) {
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().segmentRow()) {
         PositionType.entries.forEachIndexed { index, option ->
             SegmentedButton(
                 selected = option == type,
                 onClick = { onTypeChange(option) },
                 shape = SegmentedButtonDefaults.itemShape(index, PositionType.entries.size),
+                modifier = Modifier.segment(),
                 label = { Text(stringResource(if (option == PositionType.DEBT) R.string.debts else R.string.credits)) },
             )
         }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SummaryPanel(
     type: PositionType,
@@ -262,7 +266,7 @@ private fun SummaryPanel(
                 style = MaterialTheme.typography.labelLarge,
                 color = colors.onPrimary.copy(alpha = 0.85f),
             )
-            Text(Format.money(balance), style = MaterialTheme.typography.displaySmall, color = colors.onPrimary)
+            AmountText(Format.money(balance), MaterialTheme.typography.displaySmall, colors.onPrimary)
             if (freeOn != null) {
                 // The goal of the whole ledger: the day it is over, right under the amount that is left.
                 val whenText = Format.monthYear(freeOn)
@@ -276,7 +280,12 @@ private fun SummaryPanel(
                     modifier = Modifier.testTag("free-on"),
                 )
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Wraps: with large text or a narrow screen the second pill goes to the next line instead of
+            // being squeezed to a sliver (which stretched the whole panel off the screen).
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 Pill(Icons.Default.DateRange, stringResource(R.string.per_month, Format.money(monthly)))
                 Pill(
                     Icons.Default.Warning,
@@ -319,44 +328,57 @@ private fun PositionCard(position: Position, summary: PositionSummary, onClick: 
                     // The category is written right next to it: TalkBack must not read it twice.
                     Icon(position.category.icon(), contentDescription = null, tint = colors.onPrimaryContainer)
                 }
-                Column(Modifier.weight(1f)) {
-                    Text(position.name, style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        "${stringResource(position.category.labelRes)} · ${position.counterparty}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.onSurfaceVariant,
-                    )
-                }
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(Format.money(summary.balance), style = MaterialTheme.typography.titleMedium, color = colors.primary)
-                    Text(
-                        stringResource(R.string.installment_amount, Format.money(summary.currentInstallment)),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = colors.onSurfaceVariant,
-                    )
-                }
+                SideBySide(
+                    Modifier.weight(1f),
+                    start = {
+                        Column {
+                            Text(position.name, style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                "${stringResource(position.category.labelRes)} · ${position.counterparty}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colors.onSurfaceVariant,
+                            )
+                        }
+                    },
+                    end = {
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text(Format.money(summary.balance), style = MaterialTheme.typography.titleMedium, color = colors.primary)
+                            Text(
+                                stringResource(R.string.installment_amount, Format.money(summary.currentInstallment)),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colors.onSurfaceVariant,
+                            )
+                        }
+                    },
+                )
             }
             LinearProgressIndicator(
                 progress = { if (summary.totalCount == 0) 0f else summary.paidCount.toFloat() / summary.totalCount },
                 modifier = Modifier.fillMaxWidth(),
             )
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(
-                    stringResource(R.string.installments_paid, summary.paidCount, summary.totalCount),
-                    style = MaterialTheme.typography.bodySmall,
-                )
-                if (summary.overdueCount > 0) {
-                    Text(overdueLabel(summary.overdueCount), style = MaterialTheme.typography.bodySmall, color = colors.error)
-                } else {
-                    summary.nextInstallment?.let {
-                        Text(
-                            stringResource(R.string.next_due_on, Format.date(it.dueDate)),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = colors.onSurfaceVariant,
-                        )
+            SideBySide(
+                Modifier.fillMaxWidth(),
+                minStartFraction = 0.4f,
+                start = {
+                    Text(
+                        stringResource(R.string.installments_paid, summary.paidCount, summary.totalCount),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                },
+                end = {
+                    if (summary.overdueCount > 0) {
+                        Text(overdueLabel(summary.overdueCount), style = MaterialTheme.typography.bodySmall, color = colors.error)
+                    } else {
+                        summary.nextInstallment?.let {
+                            Text(
+                                stringResource(R.string.next_due_on, Format.date(it.dueDate)),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colors.onSurfaceVariant,
+                            )
+                        }
                     }
-                }
-            }
+                },
+            )
         }
     }
 }

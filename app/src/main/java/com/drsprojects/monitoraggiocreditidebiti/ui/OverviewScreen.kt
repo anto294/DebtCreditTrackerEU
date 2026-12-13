@@ -3,6 +3,7 @@ package com.drsprojects.monitoraggiocreditidebiti.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -29,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -81,12 +83,7 @@ fun OverviewScreen(
             item { NetBalance(overview) }
             item { Comparison(overview) }
             item { IncomeCard(load, incomes, onSaveIncome, onDeleteIncome) }
-            item {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Tile(stringResource(R.string.due_this_month), overview.toPayThisMonth, Modifier.weight(1f))
-                    Tile(stringResource(R.string.collect_this_month), overview.toReceiveThisMonth, Modifier.weight(1f))
-                }
-            }
+            item { MonthTiles(overview) }
             if (flow.any { it.toPay > 0 || it.toReceive > 0 }) {
                 item {
                     Card(
@@ -122,7 +119,7 @@ private fun NetBalance(overview: Overview) {
             .padding(20.dp),
     ) {
         Text(stringResource(R.string.net_balance), style = MaterialTheme.typography.labelLarge, color = colors.onPrimary)
-        Text(Format.money(overview.netBalance), style = MaterialTheme.typography.displaySmall, color = colors.onPrimary)
+        AmountText(Format.money(overview.netBalance), MaterialTheme.typography.displaySmall, colors.onPrimary)
     }
 }
 
@@ -154,21 +151,46 @@ private fun Comparison(overview: Overview) {
 @Composable
 private fun Bar(label: String, value: Double, fraction: Float, color: Color) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(label, style = MaterialTheme.typography.bodyMedium)
-            Text(Format.money(value), style = MaterialTheme.typography.titleSmall)
-        }
+        SideBySide(
+            Modifier.fillMaxWidth(),
+            minStartFraction = 0.3f,
+            start = { Text(label, style = MaterialTheme.typography.bodyMedium) },
+            end = { Text(Format.money(value), style = MaterialTheme.typography.titleSmall) },
+        )
         Box(Modifier.fillMaxWidth().height(10.dp).clip(CircleShape).background(MaterialTheme.colorScheme.outlineVariant)) {
             Box(Modifier.fillMaxWidth(fraction).height(10.dp).clip(CircleShape).background(color))
         }
     }
 }
 
+/**
+ * The two amounts of the month, side by side; one under the other when half the width cannot hold
+ * an amount at the chosen text size (an amount must never break in the middle).
+ */
 @Composable
-private fun Tile(title: String, value: Double, modifier: Modifier) {
+private fun MonthTiles(overview: Overview) {
+    BoxWithConstraints {
+        val pay = stringResource(R.string.due_this_month)
+        val receive = stringResource(R.string.collect_this_month)
+        if (maxWidth / LocalDensity.current.fontScale >= 300.dp) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Tile(pay, overview.toPayThisMonth, Modifier.weight(1f))
+                Tile(receive, overview.toReceiveThisMonth, Modifier.weight(1f))
+            }
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Tile(pay, overview.toPayThisMonth, Modifier.fillMaxWidth(), minTitleLines = 1)
+                Tile(receive, overview.toReceiveThisMonth, Modifier.fillMaxWidth(), minTitleLines = 1)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Tile(title: String, value: Double, modifier: Modifier, minTitleLines: Int = 2) {
     Card(modifier, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(title, style = MaterialTheme.typography.bodySmall, minLines = 2)
+            Text(title, style = MaterialTheme.typography.bodySmall, minLines = minTitleLines)
             Text(Format.money(value), style = MaterialTheme.typography.titleLarge)
         }
     }
@@ -190,14 +212,22 @@ private fun DueRow(item: DueItem, today: LocalDate, onClick: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Icon(item.position.category.icon(), contentDescription = null)
-            Column(Modifier.weight(1f)) {
-                Text(item.position.name, style = MaterialTheme.typography.titleSmall)
-                Text(
-                    stringResource(if (debt) R.string.to_pay_on else R.string.to_receive_on, Format.date(item.installment.dueDate)),
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
-            Text(Format.money(item.installment.amount), style = MaterialTheme.typography.titleMedium)
+            SideBySide(
+                Modifier.weight(1f),
+                start = {
+                    Column {
+                        Text(item.position.name, style = MaterialTheme.typography.titleSmall)
+                        Text(
+                            stringResource(
+                                if (debt) R.string.to_pay_on else R.string.to_receive_on,
+                                Format.date(item.installment.dueDate),
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                },
+                end = { Text(Format.money(item.installment.amount), style = MaterialTheme.typography.titleMedium) },
+            )
         }
     }
 }

@@ -57,6 +57,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import com.drsprojects.monitoraggiocreditidebiti.R
 import com.drsprojects.monitoraggiocreditidebiti.data.Payment
@@ -99,7 +102,10 @@ fun DetailScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(position?.name ?: stringResource(R.string.detail)) },
+                // A long name with large text would fill half the screen; TalkBack still reads all of it.
+                title = {
+                    Text(position?.name ?: stringResource(R.string.detail), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
@@ -200,19 +206,19 @@ fun DetailScreen(
                     }
                 }
                 item {
-                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(top = 8.dp).segmentRow()) {
                         SegmentedButton(
                             selected = !showPaid,
                             onClick = { showPaid = false },
                             shape = SegmentedButtonDefaults.itemShape(0, 2),
-                            modifier = Modifier.testTag("view-open"),
+                            modifier = Modifier.segment().testTag("view-open"),
                             label = { Text(stringResource(wording.openCount, open.size)) },
                         )
                         SegmentedButton(
                             selected = showPaid,
                             onClick = { showPaid = true },
                             shape = SegmentedButtonDefaults.itemShape(1, 2),
-                            modifier = Modifier.testTag("view-paid"),
+                            modifier = Modifier.segment().testTag("view-paid"),
                             label = { Text(stringResource(wording.paidCount, paid.size)) },
                         )
                     }
@@ -317,54 +323,75 @@ private class Wording(type: PositionType) {
 /** Colored panel with progress ring and outstanding balance. */
 @Composable
 private fun ProgressPanel(position: Position, summary: PositionSummary, today: LocalDate) {
-    val colors = MaterialTheme.colorScheme
     val fraction = if (summary.totalCount == 0) 0f else summary.paidCount.toFloat() / summary.totalCount
-    Row(
+    // With large text the amount no longer fits next to the ring: it goes under it.
+    SideBySide(
         Modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.large)
             .background(heroBrush())
             .padding(20.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(20.dp),
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            CircularProgressIndicator(
-                progress = { fraction },
-                modifier = Modifier.size(88.dp),
-                color = colors.onPrimary,
-                trackColor = colors.onPrimary.copy(alpha = 0.25f),
-                strokeWidth = 8.dp,
-            )
-            Text("${(fraction * 100).toInt()}%", style = MaterialTheme.typography.titleLarge, color = colors.onPrimary)
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(stringResource(R.string.outstanding), style = MaterialTheme.typography.labelLarge, color = colors.onPrimary)
-            Text(Format.money(summary.balance), style = MaterialTheme.typography.headlineMedium, color = colors.onPrimary)
-            Text(
-                stringResource(R.string.installments_of, summary.paidCount, summary.totalCount, position.counterparty),
-                style = MaterialTheme.typography.bodyMedium,
-                color = colors.onPrimary,
-            )
-            // The same dot as on the app icon: amber when due today, redder with every day of delay.
-            val daysLate = summary.nextInstallment?.let { ChronoUnit.DAYS.between(it.dueDate, today).toInt() }
-            if (!position.archived && daysLate != null && daysLate >= 0) {
-                Row(
-                    Modifier.padding(top = 6.dp).testTag("due-dot"),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Box(Modifier.size(14.dp).clip(CircleShape).background(Color(Pending.color(daysLate))))
-                    Text(
-                        if (daysLate == 0) {
-                            stringResource(R.string.pending_due_today)
-                        } else {
-                            pluralStringResource(R.plurals.days_late, daysLate, daysLate)
-                        },
-                        style = MaterialTheme.typography.labelLarge,
-                        color = colors.onPrimary,
-                    )
-                }
+        spacing = 20.dp,
+        stackedSpacing = 16.dp,
+        minStartFraction = 0f,
+        wrapEnd = true,
+        start = { ProgressRing(fraction) },
+        end = { ProgressText(position, summary, today) },
+    )
+}
+
+@Composable
+private fun ProgressRing(fraction: Float) {
+    val colors = MaterialTheme.colorScheme
+    val style = MaterialTheme.typography.titleLarge
+    // 88 dp, or larger when the widest percentage needs it (large text): it must stay inside the ring.
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val side = remember(style, density) {
+        val widest = measurer.measure("100%", style).size
+        with(density) { maxOf(88.dp, maxOf(widest.width, widest.height).toDp() + 32.dp) }
+    }
+    Box(Modifier.size(side), contentAlignment = Alignment.Center) {
+        CircularProgressIndicator(
+            progress = { fraction },
+            modifier = Modifier.matchParentSize(),
+            color = colors.onPrimary,
+            trackColor = colors.onPrimary.copy(alpha = 0.25f),
+            strokeWidth = 8.dp,
+        )
+        Text("${(fraction * 100).toInt()}%", style = style, color = colors.onPrimary)
+    }
+}
+
+@Composable
+private fun ProgressText(position: Position, summary: PositionSummary, today: LocalDate) {
+    val colors = MaterialTheme.colorScheme
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(stringResource(R.string.outstanding), style = MaterialTheme.typography.labelLarge, color = colors.onPrimary)
+        AmountText(Format.money(summary.balance), MaterialTheme.typography.headlineMedium, colors.onPrimary)
+        Text(
+            stringResource(R.string.installments_of, summary.paidCount, summary.totalCount, position.counterparty),
+            style = MaterialTheme.typography.bodyMedium,
+            color = colors.onPrimary,
+        )
+        // The same dot as on the app icon: amber when due today, redder with every day of delay.
+        val daysLate = summary.nextInstallment?.let { ChronoUnit.DAYS.between(it.dueDate, today).toInt() }
+        if (!position.archived && daysLate != null && daysLate >= 0) {
+            Row(
+                Modifier.padding(top = 6.dp).testTag("due-dot"),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Box(Modifier.size(14.dp).clip(CircleShape).background(Color(Pending.color(daysLate))))
+                Text(
+                    if (daysLate == 0) {
+                        stringResource(R.string.pending_due_today)
+                    } else {
+                        pluralStringResource(R.plurals.days_late, daysLate, daysLate)
+                    },
+                    style = MaterialTheme.typography.labelLarge,
+                    color = colors.onPrimary,
+                )
             }
         }
     }
@@ -442,10 +469,15 @@ private fun PositionData(position: Position, summary: PositionSummary, onShowSch
 
 @Composable
 private fun DataRow(label: String, value: String) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(value, style = MaterialTheme.typography.bodyMedium)
-    }
+    SideBySide(
+        Modifier.fillMaxWidth(),
+        minStartFraction = 0.4f,
+        verticalAlignment = Alignment.Top,
+        start = {
+            Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        },
+        end = { Text(value, style = MaterialTheme.typography.bodyMedium) },
+    )
 }
 
 /** Compact row of a settled installment: tap to edit or remove the payment. */
@@ -465,18 +497,25 @@ private fun PaidRow(installment: Installment, payment: Payment, wording: Wording
             Box(Modifier.size(36.dp).clip(CircleShape).background(colors.primary), contentAlignment = Alignment.Center) {
                 Icon(Icons.Default.Check, contentDescription = null, tint = colors.onPrimary)
             }
-            Column(Modifier.weight(1f)) {
-                Text(
-                    stringResource(R.string.installment_number, installment.number),
-                    style = MaterialTheme.typography.titleSmall,
-                )
-                Text(
-                    stringResource(wording.settledOn, Format.date(payment.paidOn)),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.onSurfaceVariant,
-                )
-            }
-            Text(Format.money(payment.amount), style = MaterialTheme.typography.titleMedium, color = colors.primary)
+            SideBySide(
+                Modifier.weight(1f),
+                start = {
+                    Column {
+                        Text(
+                            stringResource(R.string.installment_number, installment.number),
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                        Text(
+                            stringResource(wording.settledOn, Format.date(payment.paidOn)),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.onSurfaceVariant,
+                        )
+                    }
+                },
+                end = {
+                    Text(Format.money(payment.amount), style = MaterialTheme.typography.titleMedium, color = colors.primary)
+                },
+            )
         }
     }
 }
@@ -508,44 +547,46 @@ private fun OpenRow(
         modifier = Modifier.fillMaxWidth().testTag("installment-${installment.number}"),
         colors = CardDefaults.cardColors(containerColor = background, contentColor = content),
     ) {
-        Row(
-            Modifier.padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                val title = when {
-                    overdue -> R.string.installment_overdue
-                    isNext -> R.string.installment_next
-                    else -> R.string.installment_number
-                }
-                Text(stringResource(title, installment.number), style = MaterialTheme.typography.labelLarge)
-                Text(Format.money(installment.amount), style = MaterialTheme.typography.titleLarge)
-                Text(
-                    stringResource(R.string.due_on, Format.date(installment.dueDate)),
-                    style = MaterialTheme.typography.bodySmall,
-                )
-                Text(
-                    stringResource(
-                        R.string.principal_and_interest,
-                        Format.money(installment.principalPart),
-                        Format.money(installment.interestPart),
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                )
-                if (partial != null) {
+        SideBySide(
+            Modifier.fillMaxWidth().padding(14.dp),
+            stackedSpacing = 8.dp,
+            start = {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    val title = when {
+                        overdue -> R.string.installment_overdue
+                        isNext -> R.string.installment_next
+                        else -> R.string.installment_number
+                    }
+                    Text(stringResource(title, installment.number), style = MaterialTheme.typography.labelLarge)
+                    Text(Format.money(installment.amount), style = MaterialTheme.typography.titleLarge)
                     Text(
-                        stringResource(R.string.partial_payment, Format.money(partial.amount), Format.date(partial.paidOn)),
+                        stringResource(R.string.due_on, Format.date(installment.dueDate)),
                         style = MaterialTheme.typography.bodySmall,
                     )
+                    Text(
+                        stringResource(
+                            R.string.principal_and_interest,
+                            Format.money(installment.principalPart),
+                            Format.money(installment.interestPart),
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    if (partial != null) {
+                        Text(
+                            stringResource(R.string.partial_payment, Format.money(partial.amount), Format.date(partial.paidOn)),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
                 }
-            }
-            if (onSettle != null) {
-                FilledTonalButton(onClick = onSettle, modifier = Modifier.testTag("settle-${installment.number}")) {
-                    Text(stringResource(wording.action))
+            },
+            end = {
+                if (onSettle != null) {
+                    FilledTonalButton(onClick = onSettle, modifier = Modifier.testTag("settle-${installment.number}")) {
+                        Text(stringResource(wording.action))
+                    }
                 }
-            }
-        }
+            },
+        )
     }
 }
 

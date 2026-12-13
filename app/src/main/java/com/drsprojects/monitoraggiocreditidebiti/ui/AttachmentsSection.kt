@@ -8,6 +8,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -64,19 +65,22 @@ fun AttachmentsCard(position: Position, vm: LedgerViewModel) {
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    stringResource(R.string.attachments_title),
-                    style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.weight(1f),
-                )
-                if (!position.archived) {
-                    TextButton(onClick = { picker.launch(arrayOf("*/*")) }, modifier = Modifier.testTag("add-attachment")) {
-                        Icon(Icons.Default.Add, contentDescription = null)
-                        Text(stringResource(R.string.attachment_add))
+            SideBySide(
+                Modifier.fillMaxWidth(),
+                minStartFraction = 0.4f,
+                start = { Text(stringResource(R.string.attachments_title), style = MaterialTheme.typography.titleSmall) },
+                end = {
+                    // In a Box: once stacked the button stays at its own size, at the start.
+                    Box {
+                        if (!position.archived) {
+                            TextButton(onClick = { picker.launch(arrayOf("*/*")) }, modifier = Modifier.testTag("add-attachment")) {
+                                Icon(Icons.Default.Add, contentDescription = null)
+                                Text(stringResource(R.string.attachment_add))
+                            }
+                        }
                     }
-                }
-            }
+                },
+            )
             if (attachments.isEmpty()) {
                 Text(
                     stringResource(R.string.attachments_empty),

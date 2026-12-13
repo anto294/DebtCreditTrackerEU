@@ -389,13 +389,13 @@ internal fun FormContent(
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.weight(1f).testTag("term"),
                     )
-                    SingleChoiceSegmentedButtonRow(Modifier.weight(1f)) {
+                    SingleChoiceSegmentedButtonRow(Modifier.weight(1f).segmentRow()) {
                         TermUnit.entries.forEachIndexed { index, option ->
                             SegmentedButton(
                                 selected = unit == option,
                                 onClick = { unit = option },
                                 shape = SegmentedButtonDefaults.itemShape(index, TermUnit.entries.size),
-                                modifier = Modifier.testTag(if (option == TermUnit.YEARS) "unit-years" else "unit-months"),
+                                modifier = Modifier.segment().testTag(if (option == TermUnit.YEARS) "unit-years" else "unit-months"),
                                 label = { Text(stringResource(option.labelRes)) },
                             )
                         }

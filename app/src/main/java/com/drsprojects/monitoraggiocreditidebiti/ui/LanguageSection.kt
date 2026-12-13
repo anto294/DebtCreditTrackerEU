@@ -42,7 +42,7 @@ fun LanguageSection() {
     val selected = currentLanguage()
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text(stringResource(R.string.language), style = MaterialTheme.typography.titleMedium)
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().segmentRow()) {
             AppLanguage.entries.forEachIndexed { index, language ->
                 SegmentedButton(
                     selected = selected == language,
@@ -58,7 +58,7 @@ fun LanguageSection() {
                             },
                         )
                     },
-                    modifier = Modifier.testTag("language-${language.name}"),
+                    modifier = Modifier.segment().testTag("language-${language.name}"),
                 )
             }
         }
