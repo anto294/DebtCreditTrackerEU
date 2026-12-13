@@ -7,9 +7,9 @@
     <string name="ok">OK</string>
     <string name="close">Close</string>
 
-    <string name="notice_title">App under active development</string>
-    <string name="notice_development">This app is still being developed: it may contain errors, change or lose data. Back up anything you need.</string>
-    <string name="notice_liability">Calculations, installments, due dates and APRC are indicative only. In any case we accept no liability for the use of the app, to the extent permitted by law. Contracts and official documents prevail.</string>
+    <string name="notice_title">Before you start</string>
+    <string name="notice_liability">Calculations, installments, due dates and APRC are indicative only: contracts and official documents always prevail. The app is provided as is, without any warranty, and we accept no liability for its use or for decisions based on it, to the extent permitted by law.</string>
+    <string name="notice_data">Your data stays only on this device and you are responsible for it: keep a backup with Settings › Data backup.</string>
     <string name="notice_confirm">I understand</string>
 
     <string name="list_title">Overview of loans</string>

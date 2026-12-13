@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -37,7 +37,7 @@ class NoticePreferences(context: Context) {
 
     private companion object {
         /** Bump the version to show the notice again when its text changes. */
-        const val KEY = "accepted_v1"
+        const val KEY = "accepted_v2"
     }
 }
 
@@ -48,12 +48,12 @@ fun FirstRunNotice(onAccept: () -> Unit) {
     AlertDialog(
         onDismissRequest = {},
         properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
-        icon = { Icon(Icons.Default.Warning, contentDescription = null) },
+        icon = { Icon(Icons.Default.Info, contentDescription = null) },
         title = { Text(stringResource(R.string.notice_title)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.notice_development))
                 Text(stringResource(R.string.notice_liability))
+                Text(stringResource(R.string.notice_data))
                 TextButton(onClick = { showPrivacy = true }, modifier = Modifier.testTag("notice-privacy")) {
                     Text(stringResource(R.string.privacy_title))
                 }

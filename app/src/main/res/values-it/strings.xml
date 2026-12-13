@@ -9,9 +9,9 @@
     <string name="close">Chiudi</string>
 
     <!-- Avviso al primo avvio -->
-    <string name="notice_title">App in pieno sviluppo</string>
-    <string name="notice_development">Questa app è ancora in sviluppo: può contenere errori, cambiare o perdere dati. Fai un backup di ciò che ti serve.</string>
-    <string name="notice_liability">Calcoli, rate, scadenze e TAEG sono solo indicativi. In ogni caso non ci assumiamo alcuna responsabilità per l’uso dell’app, nei limiti consentiti dalla legge. Fanno fede i contratti e i documenti ufficiali.</string>
+    <string name="notice_title">Prima di iniziare</string>
+    <string name="notice_liability">Calcoli, rate, scadenze e TAEG sono solo indicativi: fanno sempre fede i contratti e i documenti ufficiali. L’app è fornita così com’è, senza alcuna garanzia, e non ci assumiamo alcuna responsabilità per il suo uso o per le decisioni prese in base ad essa, nei limiti consentiti dalla legge.</string>
+    <string name="notice_data">I tuoi dati restano solo su questo dispositivo e ne sei responsabile: conserva un backup da Impostazioni › Backup dei dati.</string>
     <string name="notice_confirm">Ho capito</string>
 
     <!-- Lista -->

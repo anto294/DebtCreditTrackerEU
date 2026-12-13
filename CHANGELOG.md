@@ -13,6 +13,10 @@ GitHub release, so every release needs an entry here before its tag is pushed.
   debt category keeps it.
 - The name of a new credit suggests "Loan to Marco" instead of "Home mortgage"; in Italian the
   family loan is "Prestito in famiglia", which reads right for both debts and credits.
+- The first run notice no longer says that the app is in development and may lose data. It states
+  that the app is provided as is, without warranty and without liability for its use, and that
+  the data stays on the device, so keeping a backup is up to the user. It is shown once more to
+  those who accepted the previous text.
 
 ### Fixed
 - With large text or on a narrow screen: the second pill of the summary panel no longer stretches
