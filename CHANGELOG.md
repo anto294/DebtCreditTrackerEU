@@ -25,6 +25,8 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 - Percentages are written without a space before the sign (34.41%, 3,1%), as English and Italian
   write them.
 - The months under the chart of the next 12 months are capital initials in Italian too.
+- The amortization schedule cut the last digits of the amounts with large text: each column is now
+  as wide as its widest amount, and the table scrolls sideways when it does not fit.
 
 ## [1.4.0] - 2026-12-07
 

@@ -3,11 +3,16 @@ package com.drsprojects.monitoraggiocreditidebiti.ui
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
@@ -26,10 +31,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -45,8 +53,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.OutputStream
 
-/** Relative column widths: number, due date, payment, principal, interest, balance. */
-private val ColumnWeights = listOf(0.6f, 1.35f, 1.1f, 1.1f, 1.05f, 1.45f)
+/** Space between two columns, part of the width of each column. */
+private val CellGap = 8.dp
+
+/** Padding at both ends of a row. */
+private val RowPadding = 4.dp
 
 /** Full-screen table with the estimated amortization schedule. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -119,37 +130,27 @@ fun ScheduleDialog(position: Position, onClose: () -> Unit) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
                 )
-                TableRow(
-                    cells = listOf(
-                        stringResource(R.string.column_number),
-                        stringResource(R.string.column_due),
-                        stringResource(R.string.column_installment),
-                        stringResource(R.string.column_principal),
-                        stringResource(R.string.column_interest),
-                        stringResource(R.string.column_balance),
-                    ),
-                    modifier = Modifier.background(MaterialTheme.colorScheme.primaryContainer),
-                    bold = true,
+                val header = listOf(
+                    stringResource(R.string.column_number),
+                    stringResource(R.string.column_due),
+                    stringResource(R.string.column_installment),
+                    stringResource(R.string.column_principal),
+                    stringResource(R.string.column_interest),
+                    stringResource(R.string.column_balance),
                 )
-                LazyColumn(Modifier.weight(1f)) {
-                    itemsIndexed(schedule, key = { _, it -> it.number }) { index, installment ->
-                        TableRow(
-                            cells = listOf(
-                                installment.number.toString(),
-                                Format.shortDate(installment.dueDate),
-                                Format.figure(installment.amount),
-                                Format.figure(installment.principalPart),
-                                Format.figure(installment.interestPart),
-                                Format.figure(installment.balanceAfter),
-                            ),
-                            modifier = if (index % 2 == 1) {
-                                Modifier.background(MaterialTheme.colorScheme.surfaceContainer)
-                            } else {
-                                Modifier
-                            },
+                val rows = remember(schedule) {
+                    schedule.map { installment ->
+                        listOf(
+                            installment.number.toString(),
+                            Format.shortDate(installment.dueDate),
+                            Format.figure(installment.amount),
+                            Format.figure(installment.principalPart),
+                            Format.figure(installment.interestPart),
+                            Format.figure(installment.balanceAfter),
                         )
                     }
                 }
+                ScheduleTable(header, rows, Modifier.weight(1f))
                 HorizontalDivider()
                 Column(Modifier.fillMaxWidth().padding(12.dp)) {
                     Text(
@@ -182,9 +183,48 @@ fun ScheduleDialog(position: Position, onClose: () -> Unit) {
     }
 }
 
+/**
+ * Header and rows of the schedule. Each column is as wide as its widest text, so no amount is ever cut
+ * (with fixed shares of the width, large text clipped the last digits): when the columns fit they share
+ * the spare width in proportion, otherwise the table scrolls sideways.
+ */
 @Composable
-private fun TableRow(cells: List<String>, modifier: Modifier = Modifier, bold: Boolean = false) {
-    Row(modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp)) {
+private fun ScheduleTable(header: List<String>, rows: List<List<String>>, modifier: Modifier = Modifier) {
+    val style = MaterialTheme.typography.labelSmall
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val natural = remember(header, rows, style, density) {
+        header.indices.map { column ->
+            // Digits have the same width: the longest texts are the widest, no need to measure them all.
+            val cell = rows.map { it[column] }.sortedByDescending { it.length }.take(3)
+                .maxOfOrNull { measurer.measure(it, style).size.width } ?: 0
+            val title = measurer.measure(header[column], style.copy(fontWeight = FontWeight.Bold)).size.width
+            with(density) { maxOf(cell, title).toDp() } + CellGap
+        }
+    }
+    BoxWithConstraints(modifier) {
+        val available = maxWidth - RowPadding * 2
+        val total = natural.fold(0.dp) { sum, width -> sum + width }
+        val widths = if (total < available) natural.map { it * (available / total) } else natural
+        val tableWidth = widths.fold(0.dp) { sum, width -> sum + width } + RowPadding * 2
+        Column(Modifier.fillMaxHeight().horizontalScroll(rememberScrollState()).width(tableWidth)) {
+            TableRow(header, widths, Modifier.background(MaterialTheme.colorScheme.primaryContainer), bold = true)
+            LazyColumn(Modifier.weight(1f)) {
+                itemsIndexed(rows, key = { _, cells -> cells.first() }) { index, cells ->
+                    TableRow(
+                        cells,
+                        widths,
+                        if (index % 2 == 1) Modifier.background(MaterialTheme.colorScheme.surfaceContainer) else Modifier,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TableRow(cells: List<String>, widths: List<Dp>, modifier: Modifier = Modifier, bold: Boolean = false) {
+    Row(modifier.fillMaxWidth().padding(horizontal = RowPadding, vertical = 6.dp)) {
         cells.forEachIndexed { index, text ->
             Text(
                 text,
@@ -192,7 +232,7 @@ private fun TableRow(cells: List<String>, modifier: Modifier = Modifier, bold: B
                 fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal,
                 textAlign = if (index >= 2) TextAlign.End else TextAlign.Start,
                 maxLines = 1,
-                modifier = Modifier.weight(ColumnWeights[index]),
+                modifier = Modifier.width(widths[index]),
             )
         }
     }
