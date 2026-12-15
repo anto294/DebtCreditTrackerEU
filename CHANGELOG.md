@@ -36,7 +36,6 @@ GitHub release, so every release needs an entry here before its tag is pushed.
   those who accepted the previous text.
 
 ### Fixed
-- The labels of the amount fields show the chosen currency instead of always "€".
 - With large text or on a narrow screen: the second pill of the summary panel no longer stretches
   the panel off the screen, loan names and amounts no longer shrink to one letter per line, and
   labels and values (loan data, income, bars, due dates, subscriptions) go one under the other
@@ -66,7 +65,6 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 - Loan categories "Salary-backed loan", "Credit card" and "Furniture and appliances".
 
 ### Fixed
-- The labels of the amount fields show the chosen currency instead of always "€".
 - The subscription form offered the billing period twice, above and below the number field: the
   shortcuts are gone, and the number and its unit remain.
 
@@ -80,7 +78,6 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 ## [1.3.1] - 2026-12-07
 
 ### Fixed
-- The labels of the amount fields show the chosen currency instead of always "€".
 - The release build of 1.3.0 closed right after opening: the optimizer renamed the loan type used
   by the navigation routes, which look it up by name.
 
@@ -130,13 +127,11 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 - The search field says just "Search", so the text is no longer cut off.
 
 ### Fixed
-- The labels of the amount fields show the chosen currency instead of always "€".
 - The first installment can now be due on the disbursement date. Only an earlier date is rejected.
 
 ## [1.1.1] - 2026-12-06
 
 ### Fixed
-- The labels of the amount fields show the chosen currency instead of always "€".
 - Choosing a category on a phone: after the category sheet was dragged to its larger size, taps on
   the options did nothing. The picker is now a dialog with a scrolling list, for both debts and
   credits.
@@ -159,7 +154,6 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 - Smaller release build with resource shrinking and a baseline profile.
 
 ### Fixed
-- The labels of the amount fields show the chosen currency instead of always "€".
 - The debt-free month is never in the past while installments are overdue.
 - An unknown stored currency code no longer crashes the settings screen.
 - The launcher icon ring stays inside the safe zone.
