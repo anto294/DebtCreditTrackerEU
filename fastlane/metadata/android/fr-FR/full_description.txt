@@ -1,0 +1,41 @@
+Mes échéances suit ce que vous devez et ce qu’on vous doit : crédit immobilier, crédit auto, achats en plusieurs fois, argent prêté à des amis ou à la famille, abonnements. Tout reste sur votre téléphone : pas d’accès à Internet, pas de compte, pas de publicité.
+
+DETTES ET CRÉANCES
+• Chaque entrée avec catégorie, contrepartie, notes et documents joints.
+• Amortissement à échéances constantes : échéance, part d’intérêts et de capital, capital restant dû et TAEG.
+• Taux variables, remboursements anticipés partiels ou totaux, avec les intérêts économisés.
+• Tableau d’amortissement complet, exportable en PDF ou CSV.
+
+PAIEMENTS
+• Les échéances passées sont enregistrées automatiquement.
+• Paiements manuels et partiels, que vous pouvez annuler.
+• Une pastille sur l’icône signale une échéance du jour ou en retard.
+
+VUE D’ENSEMBLE
+• Solde net entre ce que vous devez et ce qu’on vous doit.
+• Part de vos revenus consacrée aux échéances, avec une alerte au-delà du seuil choisi.
+• Graphiques du capital restant dû et des 12 prochains mois, recherche, filtres et tri.
+
+ABONNEMENTS
+• Streaming, salle de sport, assurances : chaque semaine, mois, N mois ou année.
+• Prochain renouvellement, coût mensuel et annuel, rappel avant chaque renouvellement.
+
+RAPPELS ET WIDGET
+• Notifications 1, 3 ou 7 jours avant l’échéance, avec le bouton « Marquer comme payée ».
+• Widget pour l’écran d’accueil avec les prochaines échéances.
+
+CONFIDENTIALITÉ ET SÉCURITÉ
+• Aucune autorisation d’accès à Internet : vos données ne quittent pas l’appareil.
+• Verrouillage par biométrie ou par le verrouillage de l’écran ; contenu masqué dans les applications récentes.
+• Sauvegarde dans un fichier, chiffrable avec un mot de passe (AES-256).
+• La copie sur votre compte Google reste désactivée tant que vous ne l’activez pas.
+
+PERSONNALISATION
+• Thème clair, sombre ou du système, palettes de couleurs et Material You.
+• Français, anglais (américain et britannique), italien, allemand, espagnol et portugais du Brésil.
+• Euro, franc suisse et autres devises européennes (sans conversion).
+• Compatible avec TalkBack.
+
+Logiciel libre (licence MIT).
+
+Les calculs sont indicatifs : le contrat et les documents officiels font foi.

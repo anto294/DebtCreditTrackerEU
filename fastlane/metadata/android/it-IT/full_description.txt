@@ -1,0 +1,41 @@
+Le mie rate tiene il conto di quello che devi e di quello che ti devono: mutuo, finanziamento dell'auto, acquisti a rate, soldi prestati ad amici e familiari, abbonamenti. Tutto resta sul tuo telefono: niente accesso a Internet, niente account, niente pubblicità.
+
+DEBITI E CREDITI
+• Ogni voce con categoria, controparte, note e documenti allegati.
+• Ammortamento alla francese: rata, quota interessi e quota capitale, debito residuo e TAEG.
+• Tassi variabili, estinzioni parziali e totali, con gli interessi risparmiati.
+• Piano di ammortamento completo, esportabile in PDF o CSV.
+
+PAGAMENTI
+• Le rate passate vengono registrate in automatico.
+• Pagamenti manuali e parziali, che puoi annullare.
+• Un pallino sull'icona segnala la rata in scadenza oggi o in ritardo.
+
+PANORAMICA
+• Saldo netto tra quello che devi e quello che ti devono.
+• Quota del reddito impegnata nelle rate, con un avviso oltre la soglia che scegli.
+• Grafici del debito residuo e dei prossimi 12 mesi, ricerca, filtri e ordinamento.
+
+ABBONAMENTI
+• Streaming, palestra, assicurazioni: ogni settimana, mese, N mesi o anno.
+• Prossimo rinnovo, costo mensile e annuale, promemoria prima di ogni rinnovo.
+
+PROMEMORIA E WIDGET
+• Notifiche 1, 3 o 7 giorni prima della scadenza, con il pulsante "Segna pagata".
+• Widget per la schermata Home con le prossime rate.
+
+PRIVACY E SICUREZZA
+• Nessun permesso di accesso a Internet: i tuoi dati non lasciano il dispositivo.
+• Blocco con biometria o con il blocco schermo; contenuto nascosto nelle app recenti.
+• Backup in un file, cifrabile con una password (AES-256).
+• La copia sul tuo account Google resta disattivata finché non la attivi tu.
+
+PERSONALIZZAZIONE
+• Tema chiaro, scuro o di sistema, palette di colori e Material You.
+• Italiano, inglese (USA e Regno Unito), francese, tedesco, spagnolo e portoghese brasiliano.
+• Euro e altre valute europee (senza conversione).
+• Supporto a TalkBack.
+
+Open source (licenza MIT).
+
+I calcoli sono indicativi: fanno fede il contratto e i documenti ufficiali.

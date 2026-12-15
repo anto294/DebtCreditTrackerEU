@@ -1,0 +1,41 @@
+My Payments keeps track of what you owe and what you are owed: mortgage, car finance, instalment purchases, money lent to friends and family, subscriptions. Everything stays on your phone: no internet access, no account, no ads.
+
+DEBTS AND CREDITS
+• Each entry with category, counterparty, notes and attached documents.
+• Repayment amortisation: instalment, interest and capital, outstanding balance and APR.
+• Variable rates, partial and full overpayments, with the interest you save.
+• Full amortisation schedule, exportable as PDF or CSV.
+
+PAYMENTS
+• Past instalments are recorded automatically.
+• Manual and partial payments, which you can undo.
+• A dot on the icon flags an instalment due today or overdue.
+
+OVERVIEW
+• Net balance between what you owe and what you are owed.
+• Share of your income going on instalments, with a warning above the limit you set.
+• Charts of the outstanding balance and of the next 12 months, search, filters and sorting.
+
+SUBSCRIPTIONS
+• Streaming, gym, insurance: weekly, monthly, every N months or yearly.
+• Next renewal, monthly and yearly cost, reminder before each renewal.
+
+REMINDERS AND WIDGET
+• Notifications 1, 3 or 7 days before the due date, with a "Mark as paid" button.
+• Home screen widget with the upcoming instalments.
+
+PRIVACY AND SECURITY
+• No internet permission: your data never leaves the device.
+• Lock with biometrics or your screen lock; content hidden in recent apps.
+• Backup to a file, optionally encrypted with a password (AES-256).
+• The copy to your Google account stays off until you turn it on.
+
+PERSONALISATION
+• Light, dark or system theme, colour palettes and Material You.
+• English (UK and US), Italian, French, German, Spanish and Brazilian Portuguese.
+• Pound sterling, euro and other European currencies (no conversion).
+• TalkBack support.
+
+Open source (MIT licence).
+
+Calculations are indicative: your agreement and official documents prevail.

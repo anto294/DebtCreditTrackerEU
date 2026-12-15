@@ -1,0 +1,41 @@
+Minhas parcelas acompanha o que você deve e o que devem a você: financiamento imobiliário, financiamento do carro, compras parceladas, dinheiro emprestado a amigos e familiares e assinaturas. Tudo fica no seu celular: sem acesso à internet, sem conta e sem anúncios.
+
+DÍVIDAS E CRÉDITOS
+• Cada registro com categoria, contraparte, observações e documentos anexados.
+• Tabela Price: parcela, juros e amortização, saldo devedor e CET.
+• Taxas variáveis, amortizações extraordinárias e quitação antecipada, com os juros economizados.
+• Tabela de amortização completa, exportável em PDF ou CSV.
+
+PAGAMENTOS
+• As parcelas passadas são registradas automaticamente.
+• Pagamentos manuais e parciais, que você pode desfazer.
+• Um ponto no ícone avisa de uma parcela que vence hoje ou está atrasada.
+
+VISÃO GERAL
+• Saldo líquido entre o que você deve e o que devem a você.
+• Quanto da sua renda está comprometido com parcelas, com um alerta acima do limite que você definir.
+• Gráficos do saldo devedor e dos próximos 12 meses, busca, filtros e ordenação.
+
+ASSINATURAS
+• Streaming, academia, seguros: semanal, mensal, a cada N meses ou anual.
+• Próxima renovação, custo mensal e anual, lembrete antes de cada renovação.
+
+LEMBRETES E WIDGET
+• Notificações 1, 3 ou 7 dias antes do vencimento, com o botão "Marcar como paga".
+• Widget para a tela inicial com as próximas parcelas.
+
+PRIVACIDADE E SEGURANÇA
+• Sem permissão de acesso à internet: seus dados não saem do aparelho.
+• Bloqueio por biometria ou pelo bloqueio de tela; conteúdo oculto nos apps recentes.
+• Backup em arquivo, com criptografia opcional por senha (AES-256).
+• A cópia na sua conta do Google fica desativada até você ativá-la.
+
+PERSONALIZAÇÃO
+• Tema claro, escuro ou do sistema, paletas de cores e Material You.
+• Português do Brasil, inglês (EUA e Reino Unido), italiano, francês, alemão e espanhol.
+• Euro e outras moedas europeias, sem conversão (o real ainda não está disponível).
+• Compatível com o TalkBack.
+
+Código aberto (licença MIT).
+
+Os cálculos são indicativos: valem o contrato e os documentos oficiais.

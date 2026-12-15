@@ -1,0 +1,41 @@
+Meine Raten behält im Blick, was du schuldest und was man dir schuldet: Baufinanzierung, Autokredit, Ratenkäufe, Geld, das du Freunden oder der Familie geliehen hast, und Abos. Alles bleibt auf deinem Handy: kein Internetzugriff, kein Konto, keine Werbung.
+
+SCHULDEN UND FORDERUNGEN
+• Jeder Eintrag mit Kategorie, Gegenpartei, Notizen und angehängten Dokumenten.
+• Annuitätentilgung: Rate, Zins- und Tilgungsanteil, Restschuld und Effektivzins.
+• Variable Zinsen, Sondertilgungen und vorzeitige Ablösung, mit den eingesparten Zinsen.
+• Vollständiger Tilgungsplan, als PDF oder CSV exportierbar.
+
+ZAHLUNGEN
+• Vergangene Raten werden automatisch erfasst.
+• Manuelle Zahlungen und Teilzahlungen, die du rückgängig machen kannst.
+• Ein Punkt auf dem Symbol zeigt eine heute fällige oder überfällige Rate.
+
+ÜBERBLICK
+• Nettosaldo zwischen dem, was du schuldest, und dem, was man dir schuldet.
+• Anteil deines Einkommens, der in Raten fließt, mit Warnung über der von dir gewählten Grenze.
+• Diagramme der Restschuld und der nächsten 12 Monate, Suche, Filter und Sortierung.
+
+ABOS
+• Streaming, Fitnessstudio, Versicherungen: wöchentlich, monatlich, alle N Monate oder jährlich.
+• Nächste Verlängerung, Kosten pro Monat und Jahr, Erinnerung vor jeder Verlängerung.
+
+ERINNERUNGEN UND WIDGET
+• Benachrichtigungen 1, 3 oder 7 Tage vor Fälligkeit, mit der Schaltfläche „Als bezahlt markieren“.
+• Startbildschirm-Widget mit den nächsten Raten.
+
+DATENSCHUTZ UND SICHERHEIT
+• Keine Internetberechtigung: Deine Daten verlassen das Gerät nicht.
+• App-Sperre per Biometrie oder Displaysperre; Inhalt in der Übersicht der letzten Apps verborgen.
+• Sicherung in eine Datei, optional mit Passwort verschlüsselt (AES-256).
+• Die Kopie in deinem Google-Konto bleibt aus, bis du sie einschaltest.
+
+ANPASSUNG
+• Helles, dunkles oder System-Design, Farbpaletten und Material You.
+• Deutsch, Englisch (USA und UK), Italienisch, Französisch, Spanisch und brasilianisches Portugiesisch.
+• Euro, Schweizer Franken und weitere europäische Währungen (ohne Umrechnung).
+• TalkBack-Unterstützung.
+
+Open Source (MIT-Lizenz).
+
+Alle Berechnungen sind unverbindlich: Maßgeblich sind dein Vertrag und die offiziellen Unterlagen.

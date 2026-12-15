@@ -1,0 +1,41 @@
+Mis cuotas lleva la cuenta de lo que debes y de lo que te deben: hipoteca, préstamo del coche, compras a plazos, dinero prestado a amigos o familiares y suscripciones. Todo se queda en tu móvil: sin acceso a internet, sin cuenta y sin anuncios.
+
+DEUDAS Y CRÉDITOS
+• Cada entrada con categoría, contraparte, notas y documentos adjuntos.
+• Amortización por el sistema francés: cuota, intereses y capital, capital pendiente y TAE.
+• Tipos variables, amortizaciones parciales y totales, con los intereses que te ahorras.
+• Cuadro de amortización completo, exportable en PDF o CSV.
+
+PAGOS
+• Las cuotas pasadas se registran automáticamente.
+• Pagos manuales y parciales, que puedes anular.
+• Un punto en el icono avisa de una cuota que vence hoy o que está atrasada.
+
+RESUMEN
+• Saldo neto entre lo que debes y lo que te deben.
+• Parte de tus ingresos destinada a cuotas, con un aviso por encima del límite que elijas.
+• Gráficos del capital pendiente y de los próximos 12 meses, búsqueda, filtros y orden.
+
+SUSCRIPCIONES
+• Streaming, gimnasio, seguros: cada semana, mes, N meses o año.
+• Próxima renovación, coste mensual y anual, recordatorio antes de cada renovación.
+
+RECORDATORIOS Y WIDGET
+• Notificaciones 1, 3 o 7 días antes del vencimiento, con el botón «Marcar como pagada».
+• Widget para la pantalla de inicio con las próximas cuotas.
+
+PRIVACIDAD Y SEGURIDAD
+• Sin permiso de acceso a internet: tus datos no salen del dispositivo.
+• Bloqueo con biometría o con el bloqueo de pantalla; contenido oculto en las apps recientes.
+• Copia de seguridad en un archivo, cifrable con contraseña (AES-256).
+• La copia en tu cuenta de Google está desactivada hasta que la actives.
+
+PERSONALIZACIÓN
+• Tema claro, oscuro o del sistema, paletas de colores y Material You.
+• Español, inglés (EE. UU. y Reino Unido), italiano, francés, alemán y portugués de Brasil.
+• Euro y otras monedas europeas (sin conversión).
+• Compatible con TalkBack.
+
+Código abierto (licencia MIT).
+
+Los cálculos son orientativos: prevalecen el contrato y los documentos oficiales.
