@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about">Información</string>
+    <string name="about">Acerca de</string>
     <string name="about_version">Versión %1$s</string>
     <string name="about_tagline">Controla tus deudas y créditos: cuotas, vencimientos y lo que queda por pagar.</string>
     <string name="about_private_title">Tus datos se quedan en tu teléfono</string>

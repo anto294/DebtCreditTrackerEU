@@ -9,7 +9,7 @@
 
     <string name="notice_title">Before you start</string>
     <string name="notice_liability">Calculations, installments, due dates and APRC are indicative only: contracts and official documents always prevail. The app is provided as is, without any warranty, and we accept no liability for its use or for decisions based on it, to the extent permitted by law.</string>
-    <string name="notice_data">Your data stays only on this device and you are responsible for it: keep a backup with Settings › Data backup.</string>
+    <string name="notice_data">Your data stays only on this device and you are responsible for it: keep a backup via Settings › Data backup.</string>
     <string name="notice_confirm">I understand</string>
 
     <string name="list_title">Overview of loans</string>
@@ -32,7 +32,7 @@
     </plurals>
     <string name="installment_amount">installment %1$s</string>
     <string name="installments_paid">%1$d of %2$d installments paid</string>
-    <string name="next_due_on">next %1$s</string>
+    <string name="next_due_on">next due %1$s</string>
     <string name="no_debts">No debts yet</string>
     <string name="no_credits">No credits yet</string>
     <string name="tap_plus">Tap + to add one.</string>
@@ -55,11 +55,11 @@
     <string name="cat_home_improvement">Home improvement</string>
     <string name="cat_business">Business</string>
     <string name="cat_taxes">Taxes</string>
-    <string name="cat_salary_backed_loan">Salary-backed loan</string>
+    <string name="cat_salary_backed_loan">Payroll deduction loan</string>
     <string name="cat_credit_card">Credit card</string>
     <string name="cat_furniture">Furniture and appliances</string>
     <string name="cat_friend_loan">Loan to friends</string>
-    <string name="cat_installment_sale">Sale in installments</string>
+    <string name="cat_installment_sale">Installment sale</string>
     <string name="cat_rent">Rent</string>
     <string name="cat_advanced_expenses">Expenses paid for others</string>
     <string name="cat_other">Other</string>
@@ -84,14 +84,14 @@
     <string name="reminder_message">Hi %1$s, a friendly reminder: the installment of %2$s for \"%4$s\" is due on %3$s. Thanks!</string>
     <string name="digest_title">This month</string>
     <string name="digest_text">To pay: %1$s. To receive: %2$s.</string>
-    <string name="load_alert_title">Installments are heavy</string>
-    <string name="load_alert_text">Installments take %1$s of your income, above your threshold of %2$s.</string>
+    <string name="load_alert_title">Installments are too high</string>
+    <string name="load_alert_text">Installments take up %1$s of your income, above your %2$s threshold.</string>
     <string name="simulation_interest_saved">Interest saved: %1$s</string>
     <string name="simulation_new_installment">New installment: %1$s</string>
     <string name="simulation_new_end">Last installment: %1$s</string>
     <plurals name="simulation_installments_saved">
-        <item quantity="one">%1$d installment less</item>
-        <item quantity="other">%1$d installments less</item>
+        <item quantity="one">%1$d fewer installment</item>
+        <item quantity="other">%1$d fewer installments</item>
     </plurals>
     <string name="income_above_threshold">Above your warning threshold of %1$s</string>
     <string name="income_threshold">Warning threshold (%)</string>
@@ -120,7 +120,7 @@
     <string name="dates_and_notes">Dates and notes</string>
     <string name="field_disbursement_date">Disbursement date</string>
     <string name="set_disbursement_date">Set the disbursement date</string>
-    <string name="set_disbursement_date_description">Used for the APRC. Otherwise it is taken as one month before the first installment.</string>
+    <string name="set_disbursement_date_description">Used for the APRC. If not set, one month before the first installment is used.</string>
     <string name="field_first_installment">First installment date *</string>
     <string name="first_installment_error">The first installment cannot be before disbursement.</string>
     <plurals name="past_installments_paid">
@@ -188,13 +188,13 @@
     <string name="installment_next">Installment %1$d · next</string>
     <string name="due_on">Due %1$s</string>
     <string name="principal_and_interest">Principal %1$s · Interest %2$s</string>
-    <string name="partial_payment">Partial %1$s on %2$s</string>
+    <string name="partial_payment">Partial payment of %1$s on %2$s</string>
     <string name="none_recorded">No installments recorded yet.</string>
     <string name="all_settled">All settled.</string>
     <string name="payment_title">Installment %1$d · due %2$s</string>
     <string name="amount_paid">Amount paid (%1$s)</string>
     <string name="partial_payment_notice">Partial payment: the installment stays open.</string>
-    <string name="excess_notice">The excess does not recalculate the schedule.</string>
+    <string name="excess_notice">Overpaying does not recalculate the schedule.</string>
     <string name="payment_date">Payment date</string>
     <string name="remove_payment">Remove payment</string>
 
@@ -207,7 +207,7 @@
     <string name="income_title">Income and installments</string>
     <string name="income_add">Add income</string>
     <string name="income_manage">Manage</string>
-    <string name="income_empty">Add your income (salary, pension…) to see how much your installments weigh on it.</string>
+    <string name="income_empty">Add your income (salary, pension…) to see how much of it goes to installments.</string>
     <string name="income_share">%1$s of your income goes to installments</string>
     <string name="income_monthly">Monthly income</string>
     <string name="income_installments">Monthly installments</string>
@@ -219,7 +219,7 @@
     <string name="new_rate">New rate</string>
     <string name="from_installment">From installment number</string>
     <string name="annual_nominal_rate">Nominal annual rate (%)</string>
-    <string name="recalculation_note">The installment is recalculated on the outstanding amount.</string>
+    <string name="recalculation_note">The installment is recalculated based on the outstanding balance.</string>
     <string name="principal_repaid">Principal repaid (%1$s)</string>
     <string name="outstanding_value">Outstanding: %1$s</string>
     <string name="payoff">Repay in full</string>
@@ -227,7 +227,7 @@
     <string name="extra_payment_date_error">The date must be between disbursement and today.</string>
     <string name="shorter_term">Shorter term</string>
     <string name="lower_payment">Lower payment</string>
-    <string name="prepayment_penalties">Early repayment charges are not calculated.</string>
+    <string name="prepayment_penalties">Prepayment penalties are not calculated.</string>
 
     <string name="net_balance">Net balance (credits − debts)</string>
     <string name="due_this_month">To pay by month end</string>
@@ -288,12 +288,12 @@
     <string name="app_lock">App lock</string>
     <string name="app_lock_description">Requires the phone’s fingerprint, face or PIN.</string>
     <string name="app_lock_unavailable">Set up a screen lock on your phone first.</string>
-    <string name="confirm_identity">Confirm it is you</string>
+    <string name="confirm_identity">Confirm it’s you</string>
 
     <string name="estimated_schedule">Estimated schedule</string>
     <string name="csv">CSV</string>
     <string name="pdf">PDF</string>
-    <string name="pick_date">Choose the date</string>
+    <string name="pick_date">Choose date</string>
     <string name="open_file">Open the document</string>
     <string name="widget_title">Next due dates</string>
     <string name="widget_description">The next installments to pay or receive.</string>
@@ -313,7 +313,7 @@
     <string name="column_principal">Principal</string>
     <string name="column_interest">Interest</string>
     <string name="column_balance">Balance</string>
-    <string name="fees_on_installments">Fees on installments %1$s</string>
+    <string name="fees_on_installments">Fees on installments: %1$s</string>
 
     <string name="due_dates_channel">Installment due dates</string>
     <string name="due_today">Installment %1$d is due today.</string>
@@ -334,11 +334,11 @@
     <string name="subscription_amount">Amount per renewal (%1$s)</string>
     <string name="subscription_every">Repeats every</string>
     <string name="subscription_renewal_date">Renewal date</string>
-    <string name="subscription_renewal_help">Any date it renews on, past or future: the next ones follow from it.</string>
-    <string name="subscription_total_title">Cost of subscriptions</string>
+    <string name="subscription_renewal_help">Any renewal date, past or future: the following ones are calculated from it.</string>
+    <string name="subscription_total_title">Subscription costs</string>
     <string name="subscription_total_month">%s per month</string>
     <string name="subscription_total_year">%s per year</string>
-    <string name="subscription_renews">Renews %1$s · %2$s</string>
+    <string name="subscription_renews">Renews on %1$s · %2$s</string>
     <string name="subscription_today">today</string>
     <string name="subscription_equivalent">≈ %s per month</string>
     <string name="period_unit_week">Weeks</string>

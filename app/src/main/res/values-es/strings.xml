@@ -8,8 +8,8 @@
     <string name="close">Cerrar</string>
 
     <string name="notice_title">Antes de empezar</string>
-    <string name="notice_liability">Los cálculos, cuotas, vencimientos y TAE son solo orientativos: siempre prevalecen los contratos y los documentos oficiales. La app se ofrece tal cual, sin ninguna garantía, y no asumimos ninguna responsabilidad por su uso ni por las decisiones tomadas a partir de ella, en la medida en que lo permita la ley.</string>
-    <string name="notice_data">Tus datos se quedan solo en este dispositivo y eres responsable de ellos: guarda una copia de seguridad desde Ajustes › Copia de seguridad.</string>
+    <string name="notice_liability">Los cálculos, cuotas, vencimientos y TAE son solo orientativos: siempre prevalecen los contratos y los documentos oficiales. La app se ofrece tal cual, sin ninguna garantía, y no asumimos ninguna responsabilidad por su uso ni por las decisiones tomadas a partir de sus resultados, en la medida en que lo permita la ley.</string>
+    <string name="notice_data">Tus datos se guardan solo en este dispositivo y tú eres responsable de ellos: guarda una copia de seguridad desde Ajustes › Copia de seguridad.</string>
     <string name="notice_confirm">Entendido</string>
 
     <string name="list_title">Seguimiento</string>
@@ -24,20 +24,20 @@
     <string name="per_month">%1$s al mes</string>
     <plurals name="overdue">
         <item quantity="one">%1$d vencida</item>
-        <item quantity="many">%1$d de vencidas</item>
+        <item quantity="many">%1$d vencidas</item>
         <item quantity="other">%1$d vencidas</item>
     </plurals>
     <plurals name="open">
         <item quantity="one">%1$d abierta</item>
-        <item quantity="many">%1$d de abiertas</item>
+        <item quantity="many">%1$d abiertas</item>
         <item quantity="other">%1$d abiertas</item>
     </plurals>
     <string name="installment_amount">cuota %1$s</string>
     <string name="installments_paid">%1$d de %2$d cuotas pagadas</string>
-    <string name="next_due_on">próxima %1$s</string>
+    <string name="next_due_on">próxima el %1$s</string>
     <string name="no_debts">Aún no hay deudas</string>
     <string name="no_credits">Aún no hay créditos</string>
-    <string name="tap_plus">Toca + para añadir una.</string>
+    <string name="tap_plus">Toca + para añadir una entrada.</string>
     <string name="search">Buscar</string>
     <string name="closed">Cerradas (%1$d)</string>
     <string name="no_results">No hay resultados con estos filtros.</string>
@@ -57,13 +57,13 @@
     <string name="cat_home_improvement">Reformas</string>
     <string name="cat_business">Negocio</string>
     <string name="cat_taxes">Impuestos y tasas</string>
-    <string name="cat_salary_backed_loan">Préstamo con cargo a la nómina</string>
+    <string name="cat_salary_backed_loan">Préstamo con descuento en nómina</string>
     <string name="cat_credit_card">Tarjeta de crédito</string>
     <string name="cat_furniture">Muebles y electrodomésticos</string>
     <string name="cat_friend_loan">Préstamo a amigos</string>
     <string name="cat_installment_sale">Venta a plazos</string>
     <string name="cat_rent">Alquiler</string>
-    <string name="cat_advanced_expenses">Gastos adelantados por otros</string>
+    <string name="cat_advanced_expenses">Gastos adelantados para otros</string>
     <string name="cat_other">Otros</string>
     <string name="action_in_seconds">%1$s (%2$d)</string>
     <string name="archive_title">¿Archivar «%1$s»?</string>
@@ -93,7 +93,7 @@
     <string name="simulation_new_end">Última cuota: %1$s</string>
     <plurals name="simulation_installments_saved">
         <item quantity="one">%1$d cuota menos</item>
-        <item quantity="many">%1$d de cuotas menos</item>
+        <item quantity="many">%1$d cuotas menos</item>
         <item quantity="other">%1$d cuotas menos</item>
     </plurals>
     <string name="income_above_threshold">Por encima de tu umbral de aviso del %1$s</string>
@@ -105,7 +105,7 @@
     <string name="new_credit">Nuevo crédito</string>
     <string name="required_fields">* campos obligatorios</string>
     <string name="details">Detalles</string>
-    <string name="field_name">Nombre (p. ej. Hipoteca de casa) *</string>
+    <string name="field_name">Nombre (p. ej. Hipoteca del piso) *</string>
     <string name="field_name_credit">Nombre (p. ej. Préstamo a Marcos) *</string>
     <string name="counterparty_debt">Banco, prestamista o persona</string>
     <string name="counterparty_credit">Prestatario (persona o empresa)</string>
@@ -123,17 +123,17 @@
     <string name="dates_and_notes">Fechas y notas</string>
     <string name="field_disbursement_date">Fecha de desembolso</string>
     <string name="set_disbursement_date">Indicar la fecha de desembolso</string>
-    <string name="set_disbursement_date_description">Se usa para la TAE. Si no, se toma un mes antes de la primera cuota.</string>
+    <string name="set_disbursement_date_description">Se usa para la TAE. Si no se indica, se usa un mes antes de la primera cuota.</string>
     <string name="field_first_installment">Fecha de la primera cuota *</string>
     <string name="first_installment_error">La primera cuota no puede ser anterior al desembolso.</string>
     <plurals name="past_installments_paid">
         <item quantity="one">%1$d cuota pasada se marcará como pagada.</item>
-        <item quantity="many">%1$d de cuotas pasadas se marcarán como pagadas.</item>
+        <item quantity="many">%1$d cuotas pasadas se marcarán como pagadas.</item>
         <item quantity="other">%1$d cuotas pasadas se marcarán como pagadas.</item>
     </plurals>
     <plurals name="past_installments_received">
         <item quantity="one">%1$d cuota pasada se marcará como cobrada.</item>
-        <item quantity="many">%1$d de cuotas pasadas se marcarán como cobradas.</item>
+        <item quantity="many">%1$d cuotas pasadas se marcarán como cobradas.</item>
         <item quantity="other">%1$d cuotas pasadas se marcarán como cobradas.</item>
     </plurals>
     <string name="notes">Notas</string>
@@ -193,17 +193,17 @@
     <string name="installment_next">Cuota %1$d · próxima</string>
     <string name="due_on">Vence el %1$s</string>
     <string name="principal_and_interest">Capital %1$s · Intereses %2$s</string>
-    <string name="partial_payment">Parcial %1$s el %2$s</string>
+    <string name="partial_payment">Pago parcial de %1$s el %2$s</string>
     <string name="none_recorded">Aún no hay cuotas registradas.</string>
     <string name="all_settled">Todo saldado.</string>
     <string name="payment_title">Cuota %1$d · vence el %2$s</string>
     <string name="amount_paid">Importe pagado (%1$s)</string>
     <string name="partial_payment_notice">Pago parcial: la cuota sigue abierta.</string>
-    <string name="excess_notice">El exceso no recalcula el cuadro de amortización.</string>
+    <string name="excess_notice">El importe sobrante no recalcula el cuadro de amortización.</string>
     <string name="payment_date">Fecha del pago</string>
     <string name="remove_payment">Quitar el pago</string>
 
-    <string name="schedule_changes">Cambios en el plan</string>
+    <string name="schedule_changes">Cambios en el plan de pagos</string>
     <string name="change_rate">Cambiar el tipo</string>
     <string name="extra_payment">Amortización anticipada</string>
     <string name="rate_change_entry">Desde la cuota %1$d: tipo %2$s %%</string>
@@ -212,7 +212,7 @@
     <string name="income_title">Ingresos y cuotas</string>
     <string name="income_add">Añadir ingreso</string>
     <string name="income_manage">Gestionar</string>
-    <string name="income_empty">Añade tus ingresos (nómina, pensión…) para ver cuánto pesan en ellos tus cuotas.</string>
+    <string name="income_empty">Añade tus ingresos (nómina, pensión…) para ver qué parte se llevan tus cuotas.</string>
     <string name="income_share">El %1$s de tus ingresos se va en cuotas</string>
     <string name="income_monthly">Ingresos mensuales</string>
     <string name="income_installments">Cuotas mensuales</string>
@@ -227,7 +227,7 @@
     <string name="recalculation_note">La cuota se recalcula sobre el capital pendiente.</string>
     <string name="principal_repaid">Capital amortizado (%1$s)</string>
     <string name="outstanding_value">Pendiente: %1$s</string>
-    <string name="payoff">Cancelar todo</string>
+    <string name="payoff">Amortizar todo</string>
     <string name="extra_payment_date">Fecha del pago</string>
     <string name="extra_payment_date_error">La fecha debe estar entre el desembolso y hoy.</string>
     <string name="shorter_term">Reducir plazo</string>
@@ -264,7 +264,7 @@
     <string name="reminders_description">Una notificación antes del vencimiento, el mismo día y cuando una cuota va con retraso.</string>
     <plurals name="days">
         <item quantity="one">%1$d día</item>
-        <item quantity="many">%1$d de días</item>
+        <item quantity="many">%1$d días</item>
         <item quantity="other">%1$d días</item>
     </plurals>
     <string name="permission_denied">Permiso denegado: activa las notificaciones en los ajustes de Android.</string>
@@ -299,7 +299,7 @@
     <string name="estimated_schedule">Cuadro de amortización estimado</string>
     <string name="csv">CSV</string>
     <string name="pdf">PDF</string>
-    <string name="pick_date">Elige la fecha</string>
+    <string name="pick_date">Elegir fecha</string>
     <string name="open_file">Abrir el documento</string>
     <string name="widget_title">Próximos vencimientos</string>
     <string name="widget_description">Las próximas cuotas por pagar o por cobrar.</string>
@@ -319,13 +319,13 @@
     <string name="column_principal">Capital</string>
     <string name="column_interest">Intereses</string>
     <string name="column_balance">Pendiente</string>
-    <string name="fees_on_installments">Comisiones en las cuotas %1$s</string>
+    <string name="fees_on_installments">Comisiones en las cuotas: %1$s</string>
 
     <string name="due_dates_channel">Vencimientos de las cuotas</string>
     <string name="due_today">La cuota %1$d vence hoy.</string>
     <plurals name="due_in">
         <item quantity="one">La cuota %2$d vence mañana.</item>
-        <item quantity="many">La cuota %2$d vence dentro de %1$d de días.</item>
+        <item quantity="many">La cuota %2$d vence dentro de %1$d días.</item>
         <item quantity="other">La cuota %2$d vence dentro de %1$d días.</item>
     </plurals>
     <string name="overdue_on">La cuota %1$d venció el %2$s.</string>
@@ -345,7 +345,7 @@
     <string name="subscription_total_title">Coste de las suscripciones</string>
     <string name="subscription_total_month">%s al mes</string>
     <string name="subscription_total_year">%s al año</string>
-    <string name="subscription_renews">Se renueva %1$s · %2$s</string>
+    <string name="subscription_renews">Se renueva el %1$s · %2$s</string>
     <string name="subscription_today">hoy</string>
     <string name="subscription_equivalent">≈ %s al mes</string>
     <string name="period_unit_week">Semanas</string>
@@ -355,22 +355,22 @@
     <string name="subscription_reminder_text">%1$s: %2$s, %3$s</string>
     <plurals name="subscription_in_days">
         <item quantity="one">dentro de %d día</item>
-        <item quantity="many">dentro de %d de días</item>
+        <item quantity="many">dentro de %d días</item>
         <item quantity="other">dentro de %d días</item>
     </plurals>
     <plurals name="period_every_weeks">
         <item quantity="one">Cada semana</item>
-        <item quantity="many">Cada %d de semanas</item>
+        <item quantity="many">Cada %d semanas</item>
         <item quantity="other">Cada %d semanas</item>
     </plurals>
     <plurals name="period_every_months">
         <item quantity="one">Cada mes</item>
-        <item quantity="many">Cada %d de meses</item>
+        <item quantity="many">Cada %d meses</item>
         <item quantity="other">Cada %d meses</item>
     </plurals>
     <plurals name="period_every_years">
         <item quantity="one">Cada año</item>
-        <item quantity="many">Cada %d de años</item>
+        <item quantity="many">Cada %d años</item>
         <item quantity="other">Cada %d años</item>
     </plurals>
 </resources>

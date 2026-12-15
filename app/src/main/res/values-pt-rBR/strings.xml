@@ -24,7 +24,7 @@
     <string name="per_month">%1$s por mês</string>
     <plurals name="overdue">
         <item quantity="one">%1$d vencida</item>
-        <item quantity="many">%1$d de vencidas</item>
+        <item quantity="many">%1$d vencidas</item>
         <item quantity="other">%1$d vencidas</item>
     </plurals>
     <plurals name="open">
@@ -34,7 +34,7 @@
     </plurals>
     <string name="installment_amount">parcela %1$s</string>
     <string name="installments_paid">%1$d de %2$d parcelas pagas</string>
-    <string name="next_due_on">próxima %1$s</string>
+    <string name="next_due_on">próxima em %1$s</string>
     <string name="no_debts">Nenhuma dívida ainda</string>
     <string name="no_credits">Nenhum crédito ainda</string>
     <string name="tap_plus">Toque em + para adicionar.</string>
@@ -63,7 +63,7 @@
     <string name="cat_friend_loan">Empréstimo a amigos</string>
     <string name="cat_installment_sale">Venda parcelada</string>
     <string name="cat_rent">Aluguel</string>
-    <string name="cat_advanced_expenses">Despesas pagas por outros</string>
+    <string name="cat_advanced_expenses">Despesas adiantadas para outros</string>
     <string name="cat_other">Outros</string>
     <string name="action_in_seconds">%1$s (%2$d)</string>
     <string name="archive_title">Arquivar “%1$s”?</string>
@@ -83,17 +83,17 @@
     <string name="attachment_remove">Remover documento</string>
     <string name="attachment_remove_text">Remover “%1$s” do app? O arquivo original não é alterado.</string>
     <string name="send_reminder">Enviar uma mensagem de lembrete</string>
-    <string name="reminder_message">Oi %1$s, um lembrete amigável: a parcela de %2$s de “%4$s” vence em %3$s. Obrigado!</string>
+    <string name="reminder_message">Oi, %1$s! Só passando para lembrar: a parcela de %2$s de “%4$s” vence em %3$s. Abraço!</string>
     <string name="digest_title">Este mês</string>
     <string name="digest_text">A pagar: %1$s. A receber: %2$s.</string>
-    <string name="load_alert_title">As parcelas estão pesadas</string>
+    <string name="load_alert_title">Renda muito comprometida</string>
     <string name="load_alert_text">As parcelas comprometem %1$s da sua renda, acima do seu limite de %2$s.</string>
     <string name="simulation_interest_saved">Juros economizados: %1$s</string>
     <string name="simulation_new_installment">Nova parcela: %1$s</string>
     <string name="simulation_new_end">Última parcela: %1$s</string>
     <plurals name="simulation_installments_saved">
         <item quantity="one">%1$d parcela a menos</item>
-        <item quantity="many">%1$d de parcelas a menos</item>
+        <item quantity="many">%1$d parcelas a menos</item>
         <item quantity="other">%1$d parcelas a menos</item>
     </plurals>
     <string name="income_above_threshold">Acima do seu limite de alerta de %1$s</string>
@@ -128,12 +128,12 @@
     <string name="first_installment_error">A primeira parcela não pode ser anterior à liberação.</string>
     <plurals name="past_installments_paid">
         <item quantity="one">%1$d parcela passada será marcada como paga.</item>
-        <item quantity="many">%1$d de parcelas passadas serão marcadas como pagas.</item>
+        <item quantity="many">%1$d parcelas passadas serão marcadas como pagas.</item>
         <item quantity="other">%1$d parcelas passadas serão marcadas como pagas.</item>
     </plurals>
     <plurals name="past_installments_received">
         <item quantity="one">%1$d parcela passada será marcada como recebida.</item>
-        <item quantity="many">%1$d de parcelas passadas serão marcadas como recebidas.</item>
+        <item quantity="many">%1$d parcelas passadas serão marcadas como recebidas.</item>
         <item quantity="other">%1$d parcelas passadas serão marcadas como recebidas.</item>
     </plurals>
     <string name="notes">Anotações</string>
@@ -193,7 +193,7 @@
     <string name="installment_next">Parcela %1$d · próxima</string>
     <string name="due_on">Vence em %1$s</string>
     <string name="principal_and_interest">Amortização %1$s · Juros %2$s</string>
-    <string name="partial_payment">Parcial %1$s em %2$s</string>
+    <string name="partial_payment">Pagamento parcial de %1$s em %2$s</string>
     <string name="none_recorded">Nenhuma parcela registrada ainda.</string>
     <string name="all_settled">Tudo quitado.</string>
     <string name="payment_title">Parcela %1$d · vence em %2$s</string>
@@ -203,7 +203,7 @@
     <string name="payment_date">Data do pagamento</string>
     <string name="remove_payment">Remover pagamento</string>
 
-    <string name="schedule_changes">Alterações no plano</string>
+    <string name="schedule_changes">Alterações no financiamento</string>
     <string name="change_rate">Alterar taxa</string>
     <string name="extra_payment">Amortização extra</string>
     <string name="rate_change_entry">A partir da parcela %1$d: taxa %2$s%%</string>
@@ -212,8 +212,8 @@
     <string name="income_title">Renda e parcelas</string>
     <string name="income_add">Adicionar renda</string>
     <string name="income_manage">Gerenciar</string>
-    <string name="income_empty">Adicione sua renda (salário, aposentadoria…) para ver quanto as parcelas pesam nela.</string>
-    <string name="income_share">%1$s da sua renda vai para parcelas</string>
+    <string name="income_empty">Adicione sua renda (salário, aposentadoria…) para ver quanto dela vai para as parcelas.</string>
+    <string name="income_share">%1$s da sua renda está comprometida com parcelas</string>
     <string name="income_monthly">Renda mensal</string>
     <string name="income_installments">Parcelas mensais</string>
     <string name="income_note">Só contam as dívidas em aberto. Ficar abaixo de cerca de um terço da renda costuma ser considerado sustentável.</string>
@@ -264,7 +264,7 @@
     <string name="reminders_description">Uma notificação antes do vencimento, no próprio dia e quando uma parcela está atrasada.</string>
     <plurals name="days">
         <item quantity="one">%1$d dia</item>
-        <item quantity="many">%1$d de dias</item>
+        <item quantity="many">%1$d dias</item>
         <item quantity="other">%1$d dias</item>
     </plurals>
     <string name="permission_denied">Permissão negada: ative as notificações nas configurações do Android.</string>
@@ -296,10 +296,10 @@
     <string name="app_lock_unavailable">Primeiro configure um bloqueio de tela no celular.</string>
     <string name="confirm_identity">Confirme que é você</string>
 
-    <string name="estimated_schedule">Tabela estimada</string>
+    <string name="estimated_schedule">Tabela de amortização estimada</string>
     <string name="csv">CSV</string>
     <string name="pdf">PDF</string>
-    <string name="pick_date">Escolha a data</string>
+    <string name="pick_date">Escolher data</string>
     <string name="open_file">Abrir o documento</string>
     <string name="widget_title">Próximos vencimentos</string>
     <string name="widget_description">As próximas parcelas a pagar ou a receber.</string>
@@ -319,13 +319,13 @@
     <string name="column_principal">Amortização</string>
     <string name="column_interest">Juros</string>
     <string name="column_balance">Saldo</string>
-    <string name="fees_on_installments">Tarifas nas parcelas %1$s</string>
+    <string name="fees_on_installments">Tarifas nas parcelas: %1$s</string>
 
     <string name="due_dates_channel">Vencimentos das parcelas</string>
     <string name="due_today">A parcela %1$d vence hoje.</string>
     <plurals name="due_in">
         <item quantity="one">A parcela %2$d vence amanhã.</item>
-        <item quantity="many">A parcela %2$d vence em %1$d de dias.</item>
+        <item quantity="many">A parcela %2$d vence em %1$d dias.</item>
         <item quantity="other">A parcela %2$d vence em %1$d dias.</item>
     </plurals>
     <string name="overdue_on">A parcela %1$d venceu em %2$s.</string>
@@ -341,7 +341,7 @@
     <string name="subscription_amount">Valor por renovação (%1$s)</string>
     <string name="subscription_every">Repete a cada</string>
     <string name="subscription_renewal_date">Data de renovação</string>
-    <string name="subscription_renewal_help">Qualquer data em que ela renova, passada ou futura: as próximas são calculadas a partir dela.</string>
+    <string name="subscription_renewal_help">Qualquer data de renovação, passada ou futura: as próximas são calculadas a partir dela.</string>
     <string name="subscription_total_title">Custo das assinaturas</string>
     <string name="subscription_total_month">%s por mês</string>
     <string name="subscription_total_year">%s por ano</string>
@@ -355,23 +355,23 @@
     <string name="subscription_reminder_text">%1$s: %2$s, %3$s</string>
     <plurals name="subscription_in_days">
         <item quantity="one">em %d dia</item>
-        <item quantity="many">em %d de dias</item>
+        <item quantity="many">em %d dias</item>
         <item quantity="other">em %d dias</item>
     </plurals>
     <!-- The period is at least 1, so "one" is only ever used for 1. -->
     <plurals name="period_every_weeks" tools:ignore="ImpliedQuantity">
         <item quantity="one">Toda semana</item>
-        <item quantity="many">A cada %d de semanas</item>
+        <item quantity="many">A cada %d semanas</item>
         <item quantity="other">A cada %d semanas</item>
     </plurals>
     <plurals name="period_every_months" tools:ignore="ImpliedQuantity">
         <item quantity="one">Todo mês</item>
-        <item quantity="many">A cada %d de meses</item>
+        <item quantity="many">A cada %d meses</item>
         <item quantity="other">A cada %d meses</item>
     </plurals>
     <plurals name="period_every_years" tools:ignore="ImpliedQuantity">
         <item quantity="one">Todo ano</item>
-        <item quantity="many">A cada %d de anos</item>
+        <item quantity="many">A cada %d anos</item>
         <item quantity="other">A cada %d anos</item>
     </plurals>
 </resources>

@@ -13,7 +13,7 @@
     <string name="privacy_storage_text">Sie bleiben auf deinem Gerät, im privaten Speicher der App. Die App hat keine Berechtigung für den Internetzugriff, keine Konten, keine Werbung und keine Analyse und sendet keine Daten an den Entwickler.</string>
 
     <string name="privacy_off_device">Wann Daten das Gerät verlassen können</string>
-    <string name="privacy_off_device_text">App-Daten werden nur dann in dein Google-Konto kopiert, wenn du in den Einstellungen der App „In meinem Google-Konto sichern“ aktivierst und bestätigst; standardmäßig ist es aus, und eine bereits gespeicherte Kopie bleibt dort, bis Google sie ersetzt oder löscht. Wenn du zu einem neuen Telefon wechselst, kann Android die App-Daten übertragen; das wird in den Android-Einstellungen verwaltet. Wenn du eine Sicherung oder einen Tilgungsplan exportierst, landet die Datei dort, wo du es wählst. Eine Sicherung kann mit einem von dir festgelegten Passwort verschlüsselt werden; sonst, und bei Tilgungsplänen, ist der Inhalt nicht verschlüsselt.</string>
+    <string name="privacy_off_device_text">App-Daten werden nur dann in dein Google-Konto kopiert, wenn du in den Einstellungen der App „In meinem Google-Konto sichern“ aktivierst und bestätigst; standardmäßig ist es aus, und eine bereits gespeicherte Kopie bleibt dort, bis Google sie ersetzt oder löscht. Wenn du zu einem neuen Telefon wechselst, kann Android die App-Daten übertragen; das wird in den Android-Einstellungen verwaltet. Wenn du eine Sicherung oder einen Tilgungsplan exportierst, landet die Datei an dem Ort, den du wählst. Eine Sicherung kann mit einem von dir festgelegten Passwort verschlüsselt werden; sonst, und bei Tilgungsplänen, ist der Inhalt nicht verschlüsselt.</string>
 
     <string name="privacy_third_parties">Personen, deren Namen du eingibst</string>
     <string name="privacy_third_parties_text">Wenn du Darlehen mit anderen Personen erfasst, gib nur die nötigen Daten ein und behandle sie gemäß dem geltenden Recht.</string>
@@ -25,7 +25,7 @@
     <string name="privacy_retention_text">Die Daten werden aufbewahrt, bis du sie löschst. Du kannst einzelne Einträge löschen, die App-Daten in den Android-Einstellungen löschen oder die App deinstallieren. Kopien in der Android-Sicherung und exportierte Dateien müssen separat gelöscht werden.</string>
 
     <string name="privacy_rights">Deine Rechte (DSGVO)</string>
-    <string name="privacy_rights_text">Da der Entwickler deine Daten nicht erhält, kannst du sie direkt in der App einsehen, berichtigen, exportieren und löschen. Bei Fragen schreibe an info@drsprojects.app. Du kannst dich bei deiner Datenschutzaufsichtsbehörde beschweren.</string>
+    <string name="privacy_rights_text">Da der Entwickler deine Daten nicht erhält, kannst du sie direkt in der App einsehen, berichtigen, exportieren und löschen. Bei Fragen schreibe an info@drsprojects.app. Du kannst dich bei der zuständigen Datenschutz-Aufsichtsbehörde beschweren.</string>
 
     <string name="privacy_calculations">Zu den Berechnungen</string>
     <string name="privacy_calculations_text">Raten, Tilgungspläne und Effektivzins sind unverbindliche Schätzungen und ersetzen nicht die Vertragsunterlagen.</string>

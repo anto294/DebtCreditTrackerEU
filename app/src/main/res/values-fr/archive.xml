@@ -1,10 +1,10 @@
 <resources>
     <string name="archive">Archives</string>
     <string name="archive_action">Archiver</string>
-    <string name="restore_to_active">Remettre dans les actives</string>
+    <string name="restore_to_active">Désarchiver</string>
     <string name="restore">Restaurer</string>
     <string name="archive_empty">Les archives sont vides. Vous pouvez archiver une dette ou une créance depuis son écran de détail.</string>
-    <string name="archived_notice">Archivée : lecture seule. Remettez-la dans les actives pour la modifier.</string>
+    <string name="archived_notice">Archivée : lecture seule. Désarchivez-la pour la modifier.</string>
     <string name="debt">Dette</string>
     <string name="credit">Créance</string>
 </resources>

@@ -8,7 +8,7 @@
     <string name="close">Fermer</string>
 
     <string name="notice_title">Avant de commencer</string>
-    <string name="notice_liability">Les calculs, échéances, dates et TAEG sont purement indicatifs : les contrats et les documents officiels font toujours foi. L’application est fournie telle quelle, sans aucune garantie, et nous déclinons toute responsabilité quant à son utilisation ou aux décisions prises sur sa base, dans les limites permises par la loi.</string>
+    <string name="notice_liability">Les calculs, échéances, dates et TAEG sont purement indicatifs : les contrats et les documents officiels font toujours foi. L’application est fournie telle quelle, sans aucune garantie, et nous déclinons toute responsabilité quant à son utilisation ou aux décisions prises sur la base de ses résultats, dans les limites permises par la loi.</string>
     <string name="notice_data">Vos données restent uniquement sur cet appareil et vous en êtes responsable : gardez une sauvegarde via Paramètres › Sauvegarde des données.</string>
     <string name="notice_confirm">J’ai compris</string>
 
@@ -34,7 +34,7 @@
     </plurals>
     <string name="installment_amount">échéance %1$s</string>
     <string name="installments_paid">%1$d échéances payées sur %2$d</string>
-    <string name="next_due_on">prochaine %1$s</string>
+    <string name="next_due_on">prochaine le %1$s</string>
     <string name="no_debts">Aucune dette pour l’instant</string>
     <string name="no_credits">Aucune créance pour l’instant</string>
     <string name="tap_plus">Touchez + pour en ajouter une.</string>
@@ -57,7 +57,7 @@
     <string name="cat_home_improvement">Travaux</string>
     <string name="cat_business">Activité professionnelle</string>
     <string name="cat_taxes">Impôts et taxes</string>
-    <string name="cat_salary_backed_loan">Prêt adossé au salaire</string>
+    <string name="cat_salary_backed_loan">Prêt sur salaire</string>
     <string name="cat_credit_card">Carte de crédit</string>
     <string name="cat_furniture">Meubles et électroménager</string>
     <string name="cat_friend_loan">Prêt à des amis</string>
@@ -83,7 +83,7 @@
     <string name="attachment_remove">Retirer le document</string>
     <string name="attachment_remove_text">Retirer « %1$s » de l’application ? Le fichier d’origine n’est pas modifié.</string>
     <string name="send_reminder">Envoyer un message de rappel</string>
-    <string name="reminder_message">Bonjour %1$s, petit rappel : l’échéance de %2$s pour « %4$s » arrive le %3$s. Merci !</string>
+    <string name="reminder_message">Bonjour %1$s, petit rappel : l’échéance de %2$s pour « %4$s » est prévue le %3$s. Merci !</string>
     <string name="digest_title">Ce mois-ci</string>
     <string name="digest_text">À payer : %1$s. À recevoir : %2$s.</string>
     <string name="load_alert_title">Échéances trop lourdes</string>
@@ -93,7 +93,7 @@
     <string name="simulation_new_end">Dernière échéance : %1$s</string>
     <plurals name="simulation_installments_saved">
         <item quantity="one">%1$d échéance en moins</item>
-        <item quantity="many">%1$d d’échéances en moins</item>
+        <item quantity="many">%1$d échéances en moins</item>
         <item quantity="other">%1$d échéances en moins</item>
     </plurals>
     <string name="income_above_threshold">Au-delà de votre seuil d’alerte de %1$s</string>
@@ -121,19 +121,19 @@
     <string name="field_upfront_fees">Frais initiaux (%1$s)</string>
     <string name="field_installment_fee">Frais par échéance (%1$s)</string>
     <string name="dates_and_notes">Dates et notes</string>
-    <string name="field_disbursement_date">Date de versement des fonds</string>
-    <string name="set_disbursement_date">Indiquer la date de versement des fonds</string>
+    <string name="field_disbursement_date">Date de déblocage des fonds</string>
+    <string name="set_disbursement_date">Indiquer la date de déblocage des fonds</string>
     <string name="set_disbursement_date_description">Utilisée pour le TAEG. Sinon, elle est fixée un mois avant la première échéance.</string>
     <string name="field_first_installment">Date de la première échéance *</string>
-    <string name="first_installment_error">La première échéance ne peut pas précéder le versement des fonds.</string>
+    <string name="first_installment_error">La première échéance ne peut pas précéder le déblocage des fonds.</string>
     <plurals name="past_installments_paid">
         <item quantity="one">%1$d échéance passée sera marquée comme payée.</item>
-        <item quantity="many">%1$d d’échéances passées seront marquées comme payées.</item>
+        <item quantity="many">%1$d échéances passées seront marquées comme payées.</item>
         <item quantity="other">%1$d échéances passées seront marquées comme payées.</item>
     </plurals>
     <plurals name="past_installments_received">
         <item quantity="one">%1$d échéance passée sera marquée comme reçue.</item>
-        <item quantity="many">%1$d d’échéances passées seront marquées comme reçues.</item>
+        <item quantity="many">%1$d échéances passées seront marquées comme reçues.</item>
         <item quantity="other">%1$d échéances passées seront marquées comme reçues.</item>
     </plurals>
     <string name="notes">Notes</string>
@@ -178,7 +178,7 @@
     <string name="percentage">%1$s %%</string>
     <string name="term">Durée</string>
     <string name="months_count">%1$d mois</string>
-    <string name="disbursement_date">Date de versement des fonds</string>
+    <string name="disbursement_date">Date de déblocage des fonds</string>
     <string name="monthly_installment">Mensualité</string>
     <string name="total_interest">Total des intérêts</string>
     <string name="first_installment">Première échéance</string>
@@ -193,7 +193,7 @@
     <string name="installment_next">Échéance %1$d · prochaine</string>
     <string name="due_on">Échéance le %1$s</string>
     <string name="principal_and_interest">Capital %1$s · Intérêts %2$s</string>
-    <string name="partial_payment">Partiel %1$s le %2$s</string>
+    <string name="partial_payment">Acompte de %1$s le %2$s</string>
     <string name="none_recorded">Aucune échéance enregistrée pour l’instant.</string>
     <string name="all_settled">Tout est réglé.</string>
     <string name="payment_title">Échéance %1$d · due le %2$s</string>
@@ -203,7 +203,7 @@
     <string name="payment_date">Date du paiement</string>
     <string name="remove_payment">Supprimer le paiement</string>
 
-    <string name="schedule_changes">Modifications du plan</string>
+    <string name="schedule_changes">Modifications de l’échéancier</string>
     <string name="change_rate">Changer le taux</string>
     <string name="extra_payment">Remboursement anticipé</string>
     <string name="rate_change_entry">À partir de l’échéance %1$d : taux %2$s %%</string>
@@ -213,7 +213,7 @@
     <string name="income_add">Ajouter un revenu</string>
     <string name="income_manage">Gérer</string>
     <string name="income_empty">Ajoutez vos revenus (salaire, pension…) pour voir quelle part vos échéances en représentent.</string>
-    <string name="income_share">%1$s de vos revenus va aux échéances</string>
+    <string name="income_share">%1$s de vos revenus est consacré aux échéances</string>
     <string name="income_monthly">Revenus mensuels</string>
     <string name="income_installments">Échéances mensuelles</string>
     <string name="income_note">Seules les dettes en cours comptent. Rester sous environ un tiers des revenus est généralement considéré comme soutenable.</string>
@@ -229,9 +229,9 @@
     <string name="outstanding_value">Restant dû : %1$s</string>
     <string name="payoff">Tout rembourser</string>
     <string name="extra_payment_date">Date du paiement</string>
-    <string name="extra_payment_date_error">La date doit être comprise entre le versement des fonds et aujourd’hui.</string>
-    <string name="shorter_term">Durée plus courte</string>
-    <string name="lower_payment">Échéance plus basse</string>
+    <string name="extra_payment_date_error">La date doit être comprise entre le déblocage des fonds et aujourd’hui.</string>
+    <string name="shorter_term">Réduire la durée</string>
+    <string name="lower_payment">Réduire l’échéance</string>
     <string name="prepayment_penalties">Les indemnités de remboursement anticipé ne sont pas calculées.</string>
 
     <string name="net_balance">Solde net (créances − dettes)</string>
@@ -264,7 +264,7 @@
     <string name="reminders_description">Une notification avant l’échéance, le jour même et en cas de retard.</string>
     <plurals name="days">
         <item quantity="one">%1$d jour</item>
-        <item quantity="many">%1$d de jours</item>
+        <item quantity="many">%1$d jours</item>
         <item quantity="other">%1$d jours</item>
     </plurals>
     <string name="permission_denied">Autorisation refusée : activez les notifications dans les paramètres d’Android.</string>
@@ -319,13 +319,13 @@
     <string name="column_principal">Capital</string>
     <string name="column_interest">Intérêts</string>
     <string name="column_balance">Solde</string>
-    <string name="fees_on_installments">Frais sur les échéances %1$s</string>
+    <string name="fees_on_installments">Frais sur les échéances : %1$s</string>
 
     <string name="due_dates_channel">Échéances</string>
     <string name="due_today">L’échéance %1$d est due aujourd’hui.</string>
     <plurals name="due_in">
         <item quantity="one">L’échéance %2$d est due demain.</item>
-        <item quantity="many">L’échéance %2$d est due dans %1$d de jours.</item>
+        <item quantity="many">L’échéance %2$d est due dans %1$d jours.</item>
         <item quantity="other">L’échéance %2$d est due dans %1$d jours.</item>
     </plurals>
     <string name="overdue_on">L’échéance %1$d était due le %2$s.</string>
@@ -334,7 +334,7 @@
 
     <!-- Subscriptions -->
     <string name="subscriptions">Abonnements</string>
-    <string name="subscriptions_empty">Aucun abonnement pour l’instant. Touchez + pour ajouter streaming, salle de sport, assurance…</string>
+    <string name="subscriptions_empty">Aucun abonnement pour l’instant. Touchez + pour ajouter streaming, salle de sport, assurances…</string>
     <string name="subscription_new">Nouvel abonnement</string>
     <string name="subscription_edit">Modifier l’abonnement</string>
     <string name="subscription_name">Nom (p. ex. Netflix)</string>
@@ -345,7 +345,7 @@
     <string name="subscription_total_title">Coût des abonnements</string>
     <string name="subscription_total_month">%s par mois</string>
     <string name="subscription_total_year">%s par an</string>
-    <string name="subscription_renews">Renouvellement %1$s · %2$s</string>
+    <string name="subscription_renews">Renouvellement le %1$s · %2$s</string>
     <string name="subscription_today">aujourd’hui</string>
     <string name="subscription_equivalent">≈ %s par mois</string>
     <string name="period_unit_week">Semaines</string>
@@ -355,23 +355,23 @@
     <string name="subscription_reminder_text">%1$s : %2$s, %3$s</string>
     <plurals name="subscription_in_days">
         <item quantity="one">dans %d jour</item>
-        <item quantity="many">dans %d de jours</item>
+        <item quantity="many">dans %d jours</item>
         <item quantity="other">dans %d jours</item>
     </plurals>
     <!-- The period is at least 1, so "one" is only ever used for 1. -->
     <plurals name="period_every_weeks" tools:ignore="ImpliedQuantity">
         <item quantity="one">Chaque semaine</item>
-        <item quantity="many">Toutes les %d de semaines</item>
+        <item quantity="many">Toutes les %d semaines</item>
         <item quantity="other">Toutes les %d semaines</item>
     </plurals>
     <plurals name="period_every_months" tools:ignore="ImpliedQuantity">
         <item quantity="one">Chaque mois</item>
-        <item quantity="many">Tous les %d de mois</item>
+        <item quantity="many">Tous les %d mois</item>
         <item quantity="other">Tous les %d mois</item>
     </plurals>
     <plurals name="period_every_years" tools:ignore="ImpliedQuantity">
         <item quantity="one">Chaque année</item>
-        <item quantity="many">Tous les %d d’années</item>
+        <item quantity="many">Tous les %d ans</item>
         <item quantity="other">Tous les %d ans</item>
     </plurals>
 </resources>

@@ -6,27 +6,27 @@
     <string name="pending_channel">Parcelas a quitar</string>
     <plurals name="pending_title">
         <item quantity="one">%1$d parcela a quitar</item>
-        <item quantity="many">%1$d de parcelas a quitar</item>
+        <item quantity="many">%1$d parcelas a quitar</item>
         <item quantity="other">%1$d parcelas a quitar</item>
     </plurals>
     <string name="pending_due_today">Vence hoje</string>
     <plurals name="pending_days_late">
-        <item quantity="one">A mais antiga está %1$d dia atrasada</item>
-        <item quantity="many">A mais antiga está %1$d de dias atrasada</item>
-        <item quantity="other">A mais antiga está %1$d dias atrasada</item>
+        <item quantity="one">A mais antiga está atrasada há %1$d dia</item>
+        <item quantity="many">A mais antiga está atrasada há %1$d dias</item>
+        <item quantity="other">A mais antiga está atrasada há %1$d dias</item>
     </plurals>
     <string name="reminder_before">Lembrar antes</string>
     <string name="reminder_overdue">Lembrar de novo se atrasar</string>
     <string name="reminder_overdue_never">Nunca</string>
     <string name="icon_dot">Ponto no ícone do app</string>
-    <string name="icon_dot_description">Fica visível enquanto uma parcela está vencendo ou atrasada e fica mais vermelho a cada dia. A cor depende do seu launcher.</string>
+    <string name="icon_dot_description">Fica visível enquanto houver uma parcela vencendo hoje ou atrasada e fica mais vermelho a cada dia. A cor depende do seu launcher.</string>
     <plurals name="days_late">
         <item quantity="one">%1$d dia de atraso</item>
-        <item quantity="many">%1$d de dias de atraso</item>
+        <item quantity="many">%1$d dias de atraso</item>
         <item quantity="other">%1$d dias de atraso</item>
     </plurals>
     <string name="reminder">Lembrete</string>
-    <string name="loan_reminder_description">Quando ser avisado sobre este parcelamento.</string>
+    <string name="loan_reminder_description">Quando receber lembretes deste registro.</string>
     <string name="reminder_app_setting">Configuração do app</string>
     <string name="reminder_enabled">Lembrar das parcelas</string>
     <string name="form_step_options">Opções</string>
@@ -34,13 +34,13 @@
     <string name="notification_locked_text">Abra o app para ver os detalhes.</string>
     <plurals name="days_before">
         <item quantity="one">%1$d dia antes</item>
-        <item quantity="many">%1$d de dias antes</item>
+        <item quantity="many">%1$d dias antes</item>
         <item quantity="other">%1$d dias antes</item>
     </plurals>
     <!-- The interval is at least 1 day, so "one" is only ever used for 1. -->
     <plurals name="every_days" tools:ignore="ImpliedQuantity">
         <item quantity="one">Todo dia</item>
-        <item quantity="many">A cada %1$d de dias</item>
+        <item quantity="many">A cada %1$d dias</item>
         <item quantity="other">A cada %1$d dias</item>
     </plurals>
     <string name="reminder_overdue_description">Repetido até a parcela ser paga.</string>

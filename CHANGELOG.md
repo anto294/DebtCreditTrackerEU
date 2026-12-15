@@ -19,6 +19,8 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 - The labels of the amount fields show the chosen currency instead of always "€".
 - Percentages put the sign where the language does: "5%" in English and Italian, "5 %" in German,
   French and Spanish, also in the progress ring of a loan.
+- More natural English in several places, for example "3 fewer installments", "Unarchive" and
+  "Partial payment of €50 on…".
 
 ## [1.5.0] - 2026-12-13
 

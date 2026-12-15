@@ -1,10 +1,10 @@
 <resources>
     <string name="archive">Archivo</string>
     <string name="archive_action">Archivar</string>
-    <string name="restore_to_active">Volver a activas</string>
+    <string name="restore_to_active">Desarchivar</string>
     <string name="restore">Restaurar</string>
     <string name="archive_empty">El archivo está vacío. Puedes archivar una deuda o un crédito desde su pantalla de detalle.</string>
-    <string name="archived_notice">Archivada: solo lectura. Vuelve a ponerla en activas para editarla.</string>
+    <string name="archived_notice">Archivada: solo lectura. Desarchívala para editarla.</string>
     <string name="debt">Deuda</string>
     <string name="credit">Crédito</string>
 </resources>

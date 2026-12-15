@@ -23,7 +23,7 @@
         <item quantity="other">%1$d Tage überfällig</item>
     </plurals>
     <string name="reminder">Erinnerung</string>
-    <string name="loan_reminder_description">Wann du für diesen Ratenplan benachrichtigt wirst.</string>
+    <string name="loan_reminder_description">Wann du für diesen Eintrag erinnert wirst.</string>
     <string name="reminder_app_setting">App-Einstellung</string>
     <string name="reminder_enabled">An die Raten erinnern</string>
     <string name="form_step_options">Optionen</string>
