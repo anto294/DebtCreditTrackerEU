@@ -110,16 +110,16 @@
     <string name="counterparty_debt">Banco, prestamista o persona</string>
     <string name="counterparty_credit">Prestatario (persona o empresa)</string>
     <string name="terms">Condiciones</string>
-    <string name="debt_amount">Importe recibido (€) *</string>
-    <string name="credit_amount">Importe prestado (€) *</string>
+    <string name="debt_amount">Importe recibido (%1$s) *</string>
+    <string name="credit_amount">Importe prestado (%1$s) *</string>
     <string name="field_nominal_rate">Tipo nominal anual (%) *</string>
     <string name="field_term">Plazo *</string>
     <string name="total_months">%1$d meses en total</string>
     <string name="max_term">Hasta %1$d meses (50 años)</string>
     <string name="months">Meses</string>
     <string name="years">Años</string>
-    <string name="field_upfront_fees">Comisiones iniciales (€)</string>
-    <string name="field_installment_fee">Comisión por cuota (€)</string>
+    <string name="field_upfront_fees">Comisiones iniciales (%1$s)</string>
+    <string name="field_installment_fee">Comisión por cuota (%1$s)</string>
     <string name="dates_and_notes">Fechas y notas</string>
     <string name="field_disbursement_date">Fecha de desembolso</string>
     <string name="set_disbursement_date">Indicar la fecha de desembolso</string>
@@ -197,7 +197,7 @@
     <string name="none_recorded">Aún no hay cuotas registradas.</string>
     <string name="all_settled">Todo saldado.</string>
     <string name="payment_title">Cuota %1$d · vence el %2$s</string>
-    <string name="amount_paid">Importe pagado (€)</string>
+    <string name="amount_paid">Importe pagado (%1$s)</string>
     <string name="partial_payment_notice">Pago parcial: la cuota sigue abierta.</string>
     <string name="excess_notice">El exceso no recalcula el cuadro de amortización.</string>
     <string name="payment_date">Fecha del pago</string>
@@ -225,7 +225,7 @@
     <string name="from_installment">Desde la cuota número</string>
     <string name="annual_nominal_rate">Tipo nominal anual (%)</string>
     <string name="recalculation_note">La cuota se recalcula sobre el capital pendiente.</string>
-    <string name="principal_repaid">Capital amortizado (€)</string>
+    <string name="principal_repaid">Capital amortizado (%1$s)</string>
     <string name="outstanding_value">Pendiente: %1$s</string>
     <string name="payoff">Cancelar todo</string>
     <string name="extra_payment_date">Fecha del pago</string>
@@ -338,7 +338,7 @@
     <string name="subscription_new">Nueva suscripción</string>
     <string name="subscription_edit">Editar suscripción</string>
     <string name="subscription_name">Nombre (p. ej. Netflix)</string>
-    <string name="subscription_amount">Importe por renovación (€)</string>
+    <string name="subscription_amount">Importe por renovación (%1$s)</string>
     <string name="subscription_every">Se repite cada</string>
     <string name="subscription_renewal_date">Fecha de renovación</string>
     <string name="subscription_renewal_help">Cualquier fecha en que se renueve, pasada o futura: las siguientes se calculan a partir de ella.</string>

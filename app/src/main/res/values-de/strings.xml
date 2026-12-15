@@ -107,16 +107,16 @@
     <string name="counterparty_debt">Bank, Kreditgeber oder Person</string>
     <string name="counterparty_credit">Kreditnehmer (Person oder Firma)</string>
     <string name="terms">Konditionen</string>
-    <string name="debt_amount">Geliehener Betrag (€) *</string>
-    <string name="credit_amount">Verliehener Betrag (€) *</string>
+    <string name="debt_amount">Geliehener Betrag (%1$s) *</string>
+    <string name="credit_amount">Verliehener Betrag (%1$s) *</string>
     <string name="field_nominal_rate">Sollzins pro Jahr (%) *</string>
     <string name="field_term">Laufzeit *</string>
     <string name="total_months">%1$d Monate insgesamt</string>
     <string name="max_term">Bis zu %1$d Monate (50 Jahre)</string>
     <string name="months">Monate</string>
     <string name="years">Jahre</string>
-    <string name="field_upfront_fees">Einmalige Gebühren (€)</string>
-    <string name="field_installment_fee">Gebühr pro Rate (€)</string>
+    <string name="field_upfront_fees">Einmalige Gebühren (%1$s)</string>
+    <string name="field_installment_fee">Gebühr pro Rate (%1$s)</string>
     <string name="dates_and_notes">Daten und Notizen</string>
     <string name="field_disbursement_date">Auszahlungsdatum</string>
     <string name="set_disbursement_date">Auszahlungsdatum angeben</string>
@@ -192,7 +192,7 @@
     <string name="none_recorded">Noch keine Raten erfasst.</string>
     <string name="all_settled">Alles beglichen.</string>
     <string name="payment_title">Rate %1$d · fällig am %2$s</string>
-    <string name="amount_paid">Gezahlter Betrag (€)</string>
+    <string name="amount_paid">Gezahlter Betrag (%1$s)</string>
     <string name="partial_payment_notice">Teilzahlung: Die Rate bleibt offen.</string>
     <string name="excess_notice">Der Mehrbetrag ändert den Tilgungsplan nicht.</string>
     <string name="payment_date">Zahlungsdatum</string>
@@ -220,7 +220,7 @@
     <string name="from_installment">Ab Rate Nummer</string>
     <string name="annual_nominal_rate">Sollzins pro Jahr (%)</string>
     <string name="recalculation_note">Die Rate wird auf den Restbetrag neu berechnet.</string>
-    <string name="principal_repaid">Getilgter Betrag (€)</string>
+    <string name="principal_repaid">Getilgter Betrag (%1$s)</string>
     <string name="outstanding_value">Restbetrag: %1$s</string>
     <string name="payoff">Vollständig tilgen</string>
     <string name="extra_payment_date">Zahlungsdatum</string>
@@ -331,7 +331,7 @@
     <string name="subscription_new">Neues Abo</string>
     <string name="subscription_edit">Abo bearbeiten</string>
     <string name="subscription_name">Name (z. B. Netflix)</string>
-    <string name="subscription_amount">Betrag pro Verlängerung (€)</string>
+    <string name="subscription_amount">Betrag pro Verlängerung (%1$s)</string>
     <string name="subscription_every">Wiederholt sich alle</string>
     <string name="subscription_renewal_date">Verlängerungsdatum</string>
     <string name="subscription_renewal_help">Ein beliebiges Verlängerungsdatum, vergangen oder zukünftig: Die nächsten ergeben sich daraus.</string>

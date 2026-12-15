@@ -364,7 +364,7 @@ internal fun FormContent(
                 NumberField(
                     value = principal,
                     onValueChange = { principal = it },
-                    label = stringResource(if (isDebt) R.string.debt_amount else R.string.credit_amount),
+                    label = stringResource(if (isDebt) R.string.debt_amount else R.string.credit_amount, Format.currencySymbol()),
                     isError = principal.isNotBlank() && principalAmount == null,
                     tag = "principal",
                 )
@@ -411,14 +411,14 @@ internal fun FormContent(
                 NumberField(
                     value = upfrontFees,
                     onValueChange = { upfrontFees = it },
-                    label = stringResource(R.string.field_upfront_fees),
+                    label = stringResource(R.string.field_upfront_fees, Format.currencySymbol()),
                     isError = upfrontFeesAmount == null,
                     tag = "upfront-fees",
                 )
                 NumberField(
                     value = installmentFee,
                     onValueChange = { installmentFee = it },
-                    label = stringResource(R.string.field_installment_fee),
+                    label = stringResource(R.string.field_installment_fee, Format.currencySymbol()),
                     isError = installmentFeeAmount == null,
                     tag = "installment-fee",
                 )

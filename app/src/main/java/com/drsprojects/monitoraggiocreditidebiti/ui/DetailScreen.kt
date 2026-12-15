@@ -623,7 +623,7 @@ internal fun PaymentDialog(
                 OutlinedTextField(
                     value = amountText,
                     onValueChange = { amountText = it },
-                    label = { Text(stringResource(R.string.amount_paid)) },
+                    label = { Text(stringResource(R.string.amount_paid, Format.currencySymbol())) },
                     supportingText = {
                         if (amount != null && amount > 0 && amount < installment.amount) {
                             Text(stringResource(R.string.partial_payment_notice))

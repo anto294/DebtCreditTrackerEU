@@ -15,7 +15,7 @@
         <item quantity="other">%1$d instalments less</item>
     </plurals>
     <string name="income_threshold_help">The bar turns red above this share of your income. Many lenders consider about 35 per cent a prudent limit.</string>
-    <string name="field_installment_fee">Fee per instalment (€)</string>
+    <string name="field_installment_fee">Fee per instalment (%1$s)</string>
     <string name="set_disbursement_date_description">Used for the APRC. Otherwise it is taken as one month before the first instalment.</string>
     <string name="field_first_installment">First instalment date *</string>
     <string name="first_installment_error">The first instalment cannot be before disbursement.</string>

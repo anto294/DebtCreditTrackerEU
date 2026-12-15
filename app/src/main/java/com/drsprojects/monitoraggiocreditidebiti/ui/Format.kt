@@ -42,6 +42,7 @@ object Format {
         val money: NumberFormat = NumberFormat.getCurrencyInstance(locale).apply {
             currency = Currency.getInstance(code)
         }
+        val currencySymbol: String = Currency.getInstance(code).getSymbol(locale)
         val figure: NumberFormat = NumberFormat.getNumberInstance(locale).apply {
             minimumFractionDigits = 2
             maximumFractionDigits = 2
@@ -98,6 +99,9 @@ object Format {
     private val ratePattern = Regex("\\d{1,3}([.,]\\d{1,4})?")
 
     fun money(amount: Double): String = formats().money.format(amount)
+
+    /** Symbol of the chosen currency as the language writes it, for the labels of amount fields: "€", "CHF"... */
+    fun currencySymbol(): String = formats().currencySymbol
 
     /** Date in the order and with the separators of the language, always with a four digit year. */
     fun date(date: LocalDate): String = date.format(formats().date)

@@ -107,16 +107,16 @@
     <string name="counterparty_debt">Bank, lender or person</string>
     <string name="counterparty_credit">Borrower (person or company)</string>
     <string name="terms">Terms</string>
-    <string name="debt_amount">Amount borrowed (€) *</string>
-    <string name="credit_amount">Amount lent (€) *</string>
+    <string name="debt_amount">Amount borrowed (%1$s) *</string>
+    <string name="credit_amount">Amount lent (%1$s) *</string>
     <string name="field_nominal_rate">Nominal annual rate (%) *</string>
     <string name="field_term">Term *</string>
     <string name="total_months">%1$d months in total</string>
     <string name="max_term">Up to %1$d months (50 years)</string>
     <string name="months">Months</string>
     <string name="years">Years</string>
-    <string name="field_upfront_fees">Upfront fees (€)</string>
-    <string name="field_installment_fee">Fee per installment (€)</string>
+    <string name="field_upfront_fees">Upfront fees (%1$s)</string>
+    <string name="field_installment_fee">Fee per installment (%1$s)</string>
     <string name="dates_and_notes">Dates and notes</string>
     <string name="field_disbursement_date">Disbursement date</string>
     <string name="set_disbursement_date">Set the disbursement date</string>
@@ -192,7 +192,7 @@
     <string name="none_recorded">No installments recorded yet.</string>
     <string name="all_settled">All settled.</string>
     <string name="payment_title">Installment %1$d · due %2$s</string>
-    <string name="amount_paid">Amount paid (€)</string>
+    <string name="amount_paid">Amount paid (%1$s)</string>
     <string name="partial_payment_notice">Partial payment: the installment stays open.</string>
     <string name="excess_notice">The excess does not recalculate the schedule.</string>
     <string name="payment_date">Payment date</string>
@@ -220,7 +220,7 @@
     <string name="from_installment">From installment number</string>
     <string name="annual_nominal_rate">Nominal annual rate (%)</string>
     <string name="recalculation_note">The installment is recalculated on the outstanding amount.</string>
-    <string name="principal_repaid">Principal repaid (€)</string>
+    <string name="principal_repaid">Principal repaid (%1$s)</string>
     <string name="outstanding_value">Outstanding: %1$s</string>
     <string name="payoff">Repay in full</string>
     <string name="extra_payment_date">Payment date</string>
@@ -331,7 +331,7 @@
     <string name="subscription_new">New subscription</string>
     <string name="subscription_edit">Edit subscription</string>
     <string name="subscription_name">Name (e.g. Netflix)</string>
-    <string name="subscription_amount">Amount per renewal (€)</string>
+    <string name="subscription_amount">Amount per renewal (%1$s)</string>
     <string name="subscription_every">Repeats every</string>
     <string name="subscription_renewal_date">Renewal date</string>
     <string name="subscription_renewal_help">Any date it renews on, past or future: the next ones follow from it.</string>

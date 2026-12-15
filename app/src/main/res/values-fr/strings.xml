@@ -110,16 +110,16 @@
     <string name="counterparty_debt">Banque, prêteur ou personne</string>
     <string name="counterparty_credit">Emprunteur (personne ou société)</string>
     <string name="terms">Conditions</string>
-    <string name="debt_amount">Montant emprunté (€) *</string>
-    <string name="credit_amount">Montant prêté (€) *</string>
+    <string name="debt_amount">Montant emprunté (%1$s) *</string>
+    <string name="credit_amount">Montant prêté (%1$s) *</string>
     <string name="field_nominal_rate">Taux nominal annuel (%) *</string>
     <string name="field_term">Durée *</string>
     <string name="total_months">%1$d mois au total</string>
     <string name="max_term">Jusqu’à %1$d mois (50 ans)</string>
     <string name="months">Mois</string>
     <string name="years">Années</string>
-    <string name="field_upfront_fees">Frais initiaux (€)</string>
-    <string name="field_installment_fee">Frais par échéance (€)</string>
+    <string name="field_upfront_fees">Frais initiaux (%1$s)</string>
+    <string name="field_installment_fee">Frais par échéance (%1$s)</string>
     <string name="dates_and_notes">Dates et notes</string>
     <string name="field_disbursement_date">Date de versement des fonds</string>
     <string name="set_disbursement_date">Indiquer la date de versement des fonds</string>
@@ -197,7 +197,7 @@
     <string name="none_recorded">Aucune échéance enregistrée pour l’instant.</string>
     <string name="all_settled">Tout est réglé.</string>
     <string name="payment_title">Échéance %1$d · due le %2$s</string>
-    <string name="amount_paid">Montant payé (€)</string>
+    <string name="amount_paid">Montant payé (%1$s)</string>
     <string name="partial_payment_notice">Paiement partiel : l’échéance reste ouverte.</string>
     <string name="excess_notice">L’excédent ne recalcule pas le tableau d’amortissement.</string>
     <string name="payment_date">Date du paiement</string>
@@ -225,7 +225,7 @@
     <string name="from_installment">À partir de l’échéance n°</string>
     <string name="annual_nominal_rate">Taux nominal annuel (%)</string>
     <string name="recalculation_note">L’échéance est recalculée sur le capital restant dû.</string>
-    <string name="principal_repaid">Capital remboursé (€)</string>
+    <string name="principal_repaid">Capital remboursé (%1$s)</string>
     <string name="outstanding_value">Restant dû : %1$s</string>
     <string name="payoff">Tout rembourser</string>
     <string name="extra_payment_date">Date du paiement</string>
@@ -338,7 +338,7 @@
     <string name="subscription_new">Nouvel abonnement</string>
     <string name="subscription_edit">Modifier l’abonnement</string>
     <string name="subscription_name">Nom (p. ex. Netflix)</string>
-    <string name="subscription_amount">Montant par renouvellement (€)</string>
+    <string name="subscription_amount">Montant par renouvellement (%1$s)</string>
     <string name="subscription_every">Se répète tous les</string>
     <string name="subscription_renewal_date">Date de renouvellement</string>
     <string name="subscription_renewal_help">N’importe quelle date de renouvellement, passée ou future : les suivantes en découlent.</string>

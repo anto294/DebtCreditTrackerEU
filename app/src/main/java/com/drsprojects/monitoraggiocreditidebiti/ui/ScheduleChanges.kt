@@ -228,7 +228,7 @@ private fun PrepaymentDialog(
                 OutlinedTextField(
                     value = amountText,
                     onValueChange = { amountText = it },
-                    label = { Text(stringResource(R.string.principal_repaid)) },
+                    label = { Text(stringResource(R.string.principal_repaid, Format.currencySymbol())) },
                     supportingText = { Text(stringResource(R.string.outstanding_value, Format.money(balance))) },
                     isError = amountText.isNotBlank() && amount == null,
                     singleLine = true,

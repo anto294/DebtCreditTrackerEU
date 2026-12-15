@@ -112,16 +112,16 @@
     <string name="counterparty_debt">Banca, finanziaria o persona</string>
     <string name="counterparty_credit">Debitore (persona o azienda)</string>
     <string name="terms">Condizioni economiche</string>
-    <string name="debt_amount">Importo finanziato (€) *</string>
-    <string name="credit_amount">Importo prestato (€) *</string>
+    <string name="debt_amount">Importo finanziato (%1$s) *</string>
+    <string name="credit_amount">Importo prestato (%1$s) *</string>
     <string name="field_nominal_rate">TAN annuo (%) *</string>
     <string name="field_term">Durata *</string>
     <string name="total_months">%1$d mesi in totale</string>
     <string name="max_term">Massimo %1$d mesi (50 anni)</string>
     <string name="months">Mesi</string>
     <string name="years">Anni</string>
-    <string name="field_upfront_fees">Spese iniziali (€)</string>
-    <string name="field_installment_fee">Spese per rata (€)</string>
+    <string name="field_upfront_fees">Spese iniziali (%1$s)</string>
+    <string name="field_installment_fee">Spese per rata (%1$s)</string>
     <string name="dates_and_notes">Date e note</string>
     <string name="field_disbursement_date">Data erogazione</string>
     <string name="set_disbursement_date">Indica la data di erogazione</string>
@@ -198,7 +198,7 @@
     <string name="none_recorded">Ancora nessuna rata registrata.</string>
     <string name="all_settled">Tutto saldato.</string>
     <string name="payment_title">Rata %1$d · scadenza %2$s</string>
-    <string name="amount_paid">Importo pagato (€)</string>
+    <string name="amount_paid">Importo pagato (%1$s)</string>
     <string name="partial_payment_notice">Acconto: la rata resta aperta.</string>
     <string name="excess_notice">L’eccedenza non ricalcola il piano.</string>
     <string name="payment_date">Data pagamento</string>
@@ -227,7 +227,7 @@
     <string name="from_installment">Dalla rata numero</string>
     <string name="annual_nominal_rate">TAN annuo (%)</string>
     <string name="recalculation_note">La rata viene ricalcolata sul residuo.</string>
-    <string name="principal_repaid">Capitale versato (€)</string>
+    <string name="principal_repaid">Capitale versato (%1$s)</string>
     <string name="outstanding_value">Residuo: %1$s</string>
     <string name="payoff">Estingui tutto</string>
     <string name="extra_payment_date">Data versamento</string>
@@ -343,7 +343,7 @@
     <string name="subscription_new">Nuovo abbonamento</string>
     <string name="subscription_edit">Modifica abbonamento</string>
     <string name="subscription_name">Nome (es. Netflix)</string>
-    <string name="subscription_amount">Importo per rinnovo (€)</string>
+    <string name="subscription_amount">Importo per rinnovo (%1$s)</string>
     <string name="subscription_every">Si ripete ogni</string>
     <string name="subscription_renewal_date">Data di rinnovo</string>
     <string name="subscription_renewal_help">Una data qualsiasi in cui si rinnova, passata o futura: le successive si calcolano da lì.</string>

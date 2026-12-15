@@ -260,7 +260,7 @@ private fun SubscriptionDialog(
                 OutlinedTextField(
                     value = amountText,
                     onValueChange = { amountText = it },
-                    label = { Text(stringResource(R.string.subscription_amount)) },
+                    label = { Text(stringResource(R.string.subscription_amount, Format.currencySymbol())) },
                     singleLine = true,
                     isError = amountText.isNotBlank() && amount == null,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),

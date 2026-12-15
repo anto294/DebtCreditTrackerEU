@@ -28,8 +28,11 @@ class FormatTest {
     @Test
     fun theCurrencyChangesTheSymbolButNotTheAmount() {
         assertEquals("1.234,50 €", Format.money(1234.5))
+        assertEquals("€", Format.currencySymbol())
         Format.currencyCode = "CHF"
         assertEquals(true, Format.money(1234.5).contains("CHF"))
+        // The labels of the amount fields follow the currency too.
+        assertEquals("CHF", Format.currencySymbol())
         assertEquals(true, Format.money(1234.5).contains("1.234,50"))
     }
 
