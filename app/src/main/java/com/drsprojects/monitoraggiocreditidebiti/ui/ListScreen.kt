@@ -1,6 +1,7 @@
 package com.drsprojects.monitoraggiocreditidebiti.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -61,8 +62,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -74,9 +78,11 @@ import com.drsprojects.monitoraggiocreditidebiti.data.Position
 import com.drsprojects.monitoraggiocreditidebiti.data.PositionType
 import com.drsprojects.monitoraggiocreditidebiti.domain.Amortization
 import com.drsprojects.monitoraggiocreditidebiti.domain.Analytics
+import com.drsprojects.monitoraggiocreditidebiti.domain.Pending
 import com.drsprojects.monitoraggiocreditidebiti.domain.PositionOrder
 import com.drsprojects.monitoraggiocreditidebiti.domain.PositionSummary
 import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -173,7 +179,7 @@ fun ListScreen(
                 item { Text(stringResource(R.string.no_results), Modifier.padding(16.dp)) }
             }
             items(visible, key = { it.id }) { position ->
-                PositionCard(position, summaries.getValue(position), onClick = { onOpen(position.id) })
+                PositionCard(position, summaries.getValue(position), today, onClick = { onOpen(position.id) })
             }
         }
     }
@@ -323,7 +329,7 @@ private fun Pill(icon: ImageVector, text: String) {
 }
 
 @Composable
-private fun PositionCard(position: Position, summary: PositionSummary, onClick: () -> Unit) {
+private fun PositionCard(position: Position, summary: PositionSummary, today: LocalDate, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Card(
         onClick = onClick,
@@ -332,12 +338,33 @@ private fun PositionCard(position: Position, summary: PositionSummary, onClick: 
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier.size(48.dp).clip(CircleShape).background(colors.primaryContainer),
-                ) {
-                    // The category is written right next to it: TalkBack must not read it twice.
-                    Icon(position.category.icon(), contentDescription = null, tint = colors.onPrimaryContainer)
+                Box {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier.size(48.dp).clip(CircleShape).background(colors.primaryContainer),
+                    ) {
+                        // The category is written right next to it: TalkBack must not read it twice.
+                        Icon(position.category.icon(), contentDescription = null, tint = colors.onPrimaryContainer)
+                    }
+                    // The same dot as on the app icon and in the detail: amber when due today, redder every day late.
+                    val daysLate = summary.nextInstallment?.let { ChronoUnit.DAYS.between(it.dueDate, today).toInt() }
+                    if (!position.archived && daysLate != null && daysLate >= 0) {
+                        val description = if (daysLate == 0) {
+                            stringResource(R.string.pending_due_today)
+                        } else {
+                            pluralStringResource(R.plurals.days_late, daysLate, daysLate)
+                        }
+                        Box(
+                            Modifier.align(Alignment.TopEnd)
+                                .size(14.dp)
+                                .border(2.dp, colors.surfaceContainer, CircleShape)
+                                .padding(2.dp)
+                                .clip(CircleShape)
+                                .background(Color(Pending.color(daysLate)))
+                                .semantics { contentDescription = description }
+                                .testTag("due-dot"),
+                        )
+                    }
                 }
                 SideBySide(
                     Modifier.weight(1f),

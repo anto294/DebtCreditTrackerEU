@@ -7,6 +7,10 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 
 ## [Unreleased]
 
+### Added
+- The list shows the due dot on the icon of each debt or credit: amber when an installment is due
+  today, redder with every day it is late, as on the app icon and in the detail.
+
 ## [1.5.0] - 2026-12-13
 
 ### Changed
