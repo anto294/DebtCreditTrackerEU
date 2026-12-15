@@ -34,8 +34,9 @@ Single-module app (`:app`), package `com.drsprojects.monitoraggiocreditidebiti`.
 - **Dependencies**: `AppContainer` (created by `LedgerApplication`) holds the database, the DAO and the repository. The ViewModel gets the repository from a factory, and the reminder worker, the notification receiver and the widget read it from the same container, so there is one instance per process. It is hand-written on purpose; a DI framework would replace only this class.
 - **Language**: `AppCompatDelegate.setApplicationLocales`, so the choice also works below Android 13.
 - **Strings**: American English base in `values/`, British English in `values-en-rGB/` (only the strings
-  that are spelled differently, such as "instalment" and "colour"), Italian in `values-it/`; code and keys
-  are English.
+  that are spelled differently, such as "instalment" and "colour"), then `values-de/`, `values-es/`,
+  `values-fr/` and `values-it/`; code and keys are English. A new language also goes in
+  `res/xml/locales_config.xml` and in `AppLanguage`.
 
 ## Tests
 

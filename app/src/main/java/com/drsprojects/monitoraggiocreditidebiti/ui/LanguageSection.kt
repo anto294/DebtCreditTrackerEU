@@ -29,11 +29,17 @@ import androidx.compose.ui.unit.dp
 import androidx.core.os.LocaleListCompat
 import com.drsprojects.monitoraggiocreditidebiti.R
 
-/** Languages the app is translated into: keep in sync with res/xml/locales_config.xml. */
+/**
+ * Languages the app is translated into, in the alphabetical order of their own names: keep in sync with
+ * res/xml/locales_config.xml.
+ */
 internal enum class AppLanguage(val tag: String?) {
     SYSTEM(null),
+    GERMAN("de"),
     ENGLISH_US("en-US"),
     ENGLISH_UK("en-GB"),
+    SPANISH("es"),
+    FRENCH("fr"),
     ITALIAN("it"),
 }
 
@@ -58,8 +64,11 @@ internal fun setLanguage(language: AppLanguage) {
 @Composable
 private fun languageLabel(language: AppLanguage): String = when (language) {
     AppLanguage.SYSTEM -> stringResource(R.string.system)
+    AppLanguage.GERMAN -> "Deutsch"
     AppLanguage.ENGLISH_US -> "English (US)"
     AppLanguage.ENGLISH_UK -> "English (UK)"
+    AppLanguage.SPANISH -> "Español"
+    AppLanguage.FRENCH -> "Français"
     AppLanguage.ITALIAN -> "Italiano"
 }
 

@@ -36,7 +36,7 @@ Everything stays on the device: no account, no server, no tracking.
   The copy to your Google account is off by default and needs your confirmation.
   See the [privacy policy](docs/PRIVACY.md).
 - **Personalisation**: light/dark/system theme, colour palettes and Material You, per-app language
-  (American English, British English, Italian), choice of the currency (euro-area and other European currencies, no conversion),
+  (American English, British English, French, German, Italian, Spanish), choice of the currency (euro-area and other European currencies, no conversion),
   accessibility roles and labels for TalkBack.
 
 ## Tech stack

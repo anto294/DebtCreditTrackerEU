@@ -1,0 +1,32 @@
+<resources>
+    <string name="privacy_controller_contact">El desarrollador no recoge ni recibe tus datos. Para consultas sobre privacidad, escribe a info@drsprojects.app.</string>
+
+    <string name="privacy_title">Política de privacidad</string>
+    <string name="privacy_last_updated">Última actualización: 6 de diciembre de 2026</string>
+
+    <string name="privacy_controller">Contacto</string>
+
+    <string name="privacy_data">Qué datos trata la app</string>
+    <string name="privacy_data_text">Los datos que introduces: nombres e importes de préstamos, contrapartes (incluidos nombres de personas), tus ingresos mensuales, tipos, fechas, pagos y notas, los documentos que adjuntas (copiados en el almacenamiento privado de la app), además de tus preferencias (tema, recordatorios, bloqueo).</string>
+
+    <string name="privacy_storage">Dónde se guardan los datos</string>
+    <string name="privacy_storage_text">Se quedan en tu dispositivo, en el almacenamiento privado de la app. La app no tiene permiso de acceso a Internet, ni cuentas, ni publicidad, ni analíticas, y no envía ningún dato al desarrollador.</string>
+
+    <string name="privacy_off_device">Cuándo pueden salir los datos del dispositivo</string>
+    <string name="privacy_off_device_text">Los datos de la app solo se copian en tu cuenta de Google si activas «Copia en mi cuenta de Google» en los Ajustes de la app y lo confirmas; está desactivado de forma predeterminada, y una copia ya guardada se queda allí hasta que Google la sustituya o la elimine. Cuando cambias a un teléfono nuevo, Android puede transferirle los datos de la app; eso se gestiona en los ajustes de Android. Cuando exportas una copia de seguridad o un cuadro de amortización, el archivo va donde tú elijas. Una copia de seguridad puede cifrarse con una contraseña que tú pones; si no, y en el caso de los cuadros, el contenido no está cifrado.</string>
+
+    <string name="privacy_third_parties">Personas cuyos nombres introduces</string>
+    <string name="privacy_third_parties_text">Si registras préstamos con otras personas, introduce solo los datos necesarios y trátalos conforme a la ley aplicable.</string>
+
+    <string name="privacy_permissions">Permisos</string>
+    <string name="privacy_permissions_text">Notificaciones: para los recordatorios de vencimiento, solo si los activas.\nBiometría o bloqueo de pantalla: para el bloqueo de la app, que solo recibe el resultado de la autenticación, nunca huellas ni imágenes del rostro.\nOtros permisos técnicos (inicio tras reiniciar, estado de la red, ejecución en segundo plano): los requiere la biblioteca que programa las comprobaciones periódicas.</string>
+
+    <string name="privacy_retention">Conservación y eliminación</string>
+    <string name="privacy_retention_text">Los datos se conservan hasta que los eliminas. Puedes eliminar entradas sueltas, borrar los datos de la app en los ajustes de Android o desinstalar la app. Las copias en la copia de seguridad de Android y los archivos exportados deben eliminarse por separado.</string>
+
+    <string name="privacy_rights">Tus derechos (RGPD)</string>
+    <string name="privacy_rights_text">Como el desarrollador no recibe tus datos, los consultas, corriges, exportas y eliminas directamente en la app. Para cualquier consulta, escribe a info@drsprojects.app. Puedes presentar una reclamación ante tu autoridad de protección de datos.</string>
+
+    <string name="privacy_calculations">Sobre los cálculos</string>
+    <string name="privacy_calculations_text">Las cuotas, los cuadros de amortización y la TAE son estimaciones orientativas y no sustituyen a los documentos del contrato.</string>
+</resources>

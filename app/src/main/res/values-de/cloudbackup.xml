@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_backup">In meinem Google-Konto sichern</string>
+    <string name="cloud_backup_description">Standardmäßig aus. Wenn du es aktivierst, kann Android die App-Daten, einschließlich Namen, Beträgen und angehängter Dokumente, in dein Google-Konto kopieren. Das Ausschalten stoppt neue Kopien; eine bereits gespeicherte bleibt, bis Google sie ersetzt oder löscht. Der Wechsel zu einem neuen Telefon ist davon nicht betroffen.</string>
+    <string name="cloud_backup_confirm_title">Daten zu Google kopieren?</string>
+    <string name="cloud_backup_confirm_text">Android kann die Daten dieser App in dein Google-Konto kopieren: Namen, Beträge, Notizen und Anhänge. Google bewahrt sie in deinem Konto auf, nicht die App, und nichts wird an den Entwickler gesendet. Du kannst es jederzeit ausschalten, aber eine bereits gespeicherte Kopie bleibt dort, bis Google sie ersetzt oder löscht. Die Einstellungen der App-Sperre werden nie kopiert.</string>
+    <string name="cloud_backup_confirm">Aktivieren</string>
+</resources>

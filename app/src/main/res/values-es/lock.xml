@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_unavailable">La autenticación no está disponible temporalmente. Vuelve a intentarlo en un momento.</string>
+</resources>

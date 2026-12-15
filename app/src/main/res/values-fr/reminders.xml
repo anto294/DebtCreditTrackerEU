@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="permission_revoked">Les notifications de cette application sont désactivées dans les paramètres du système : aucun rappel ne peut s’afficher.</string>
+    <string name="open_notification_settings">Ouvrir les paramètres des notifications</string>
+    <string name="summaries_channel">Récapitulatifs mensuels</string>
+    <string name="pending_channel">Échéances à régler</string>
+    <plurals name="pending_title">
+        <item quantity="one">%1$d échéance à régler</item>
+        <item quantity="many">%1$d d’échéances à régler</item>
+        <item quantity="other">%1$d échéances à régler</item>
+    </plurals>
+    <string name="pending_due_today">À régler aujourd’hui</string>
+    <plurals name="pending_days_late">
+        <item quantity="one">La plus ancienne a %1$d jour de retard</item>
+        <item quantity="many">La plus ancienne a %1$d de jours de retard</item>
+        <item quantity="other">La plus ancienne a %1$d jours de retard</item>
+    </plurals>
+    <string name="reminder_before">Me rappeler avant</string>
+    <string name="reminder_overdue">Me rappeler à nouveau en cas de retard</string>
+    <string name="reminder_overdue_never">Jamais</string>
+    <string name="icon_dot">Pastille sur l’icône de l’application</string>
+    <string name="icon_dot_description">Reste visible tant qu’une échéance est due ou en retard, et rougit de jour en jour. La couleur dépend de votre lanceur d’applications.</string>
+    <plurals name="days_late">
+        <item quantity="one">%1$d jour de retard</item>
+        <item quantity="many">%1$d de jours de retard</item>
+        <item quantity="other">%1$d jours de retard</item>
+    </plurals>
+    <string name="reminder">Rappel</string>
+    <string name="loan_reminder_description">Quand être averti pour ce plan d’échéances.</string>
+    <string name="reminder_app_setting">Réglage de l’application</string>
+    <string name="reminder_enabled">Me rappeler les échéances</string>
+    <string name="form_step_options">Options</string>
+    <string name="next">Suivant</string>
+    <string name="notification_locked_text">Ouvrez l’application pour voir les détails.</string>
+    <plurals name="days_before">
+        <item quantity="one">%1$d jour avant</item>
+        <item quantity="many">%1$d de jours avant</item>
+        <item quantity="other">%1$d jours avant</item>
+    </plurals>
+    <!-- The interval is at least 1 day, so "one" is only ever used for 1. -->
+    <plurals name="every_days" tools:ignore="ImpliedQuantity">
+        <item quantity="one">Chaque jour</item>
+        <item quantity="many">Tous les %1$d de jours</item>
+        <item quantity="other">Tous les %1$d jours</item>
+    </plurals>
+    <string name="reminder_overdue_description">Répété jusqu’au paiement de l’échéance.</string>
+    <string name="step_of">Étape %1$d sur %2$d</string>
+    <string name="notifications">Notifications</string>
+    <string name="notifications_description">Rappels, répétitions en cas de retard et pastille sur l’icône</string>
+</resources>

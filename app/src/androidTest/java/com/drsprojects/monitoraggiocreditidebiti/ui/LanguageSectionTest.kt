@@ -40,9 +40,9 @@ class LanguageSectionTest {
 
     @Test
     fun choosingALanguageStoresItAndSystemClearsIt() {
-        assertEquals(AppLanguage.ITALIAN, select(AppLanguage.ITALIAN))
-        assertEquals(AppLanguage.ENGLISH_US, select(AppLanguage.ENGLISH_US))
-        assertEquals(AppLanguage.ENGLISH_UK, select(AppLanguage.ENGLISH_UK))
+        AppLanguage.entries.filter { it != AppLanguage.SYSTEM }.forEach { language ->
+            assertEquals(language, select(language))
+        }
         assertEquals(AppLanguage.SYSTEM, select(AppLanguage.SYSTEM))
     }
 }

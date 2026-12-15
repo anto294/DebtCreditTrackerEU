@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about">Über die App</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_tagline">Behalte deine Schulden und Forderungen im Blick: Raten, Fälligkeiten und was noch zu zahlen ist.</string>
+    <string name="about_private_title">Deine Daten bleiben auf deinem Telefon</string>
+    <string name="about_private_text">Kein Konto, nichts wird hochgeladen. Sicherungen sind Dateien, die du speicherst, wo du willst.</string>
+    <string name="about_offline_title">Funktioniert offline</string>
+    <string name="about_offline_text">Die App hat keinen Internetzugriff: Sie kann nichts senden, nicht einmal aus Versehen.</string>
+    <string name="about_no_tracking_title">Keine Werbung, kein Tracking</string>
+    <string name="about_no_tracking_text">Keine Werbung, keine Analyse und kein Code von Dritten, der Daten sammelt.</string>
+    <string name="about_privacy_description">Was die App speichert und deine Rechte</string>
+    <string name="about_website">Website: %1$s</string>
+    <string name="about_website_description">Wird in deinem Browser geöffnet</string>
+</resources>

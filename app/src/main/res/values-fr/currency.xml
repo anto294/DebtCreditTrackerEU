@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="currency_title">Devise</string>
+    <string name="currency_description">Symbole et format de tous les montants. Les montants ne sont pas convertis.</string>
+    <string name="currency_change_title">Utiliser %1$s ?</string>
+    <string name="currency_change_text">Seuls le symbole et le format changent : les montants restent exactement les mêmes et ne sont pas convertis. Choisissez-la si vous tenez vos comptes dans cette devise.</string>
+
+    <string name="column_fees">Frais</string>
+    <string name="column_rate">Taux nominal</string>
+    <string name="export_saved">Fichier enregistré.</string>
+    <string name="export_failed">Impossible d’enregistrer le fichier.</string>
+</resources>

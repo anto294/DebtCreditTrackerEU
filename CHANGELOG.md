@@ -12,6 +12,7 @@ GitHub release, so every release needs an entry here before its tag is pushed.
   today, redder with every day it is late, as on the app icon and in the detail.
 - British English: "instalment", "colour", "amortisation" and dates such as "6 December 2026".
   The language setting offers English (US), English (UK) and Italian in a list.
+- French, German and Spanish translations, also selectable in the language setting.
 
 ## [1.5.0] - 2026-12-13
 

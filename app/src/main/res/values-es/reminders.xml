@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="permission_revoked">Las notificaciones de esta app están desactivadas en los ajustes del sistema, así que no se puede mostrar ningún recordatorio.</string>
+    <string name="open_notification_settings">Abrir los ajustes de notificaciones</string>
+    <string name="summaries_channel">Resúmenes mensuales</string>
+    <string name="pending_channel">Cuotas por saldar</string>
+    <plurals name="pending_title">
+        <item quantity="one">%1$d cuota por saldar</item>
+        <item quantity="many">%1$d de cuotas por saldar</item>
+        <item quantity="other">%1$d cuotas por saldar</item>
+    </plurals>
+    <string name="pending_due_today">Vence hoy</string>
+    <plurals name="pending_days_late">
+        <item quantity="one">La más antigua lleva 1 día de retraso</item>
+        <item quantity="many">La más antigua lleva %1$d de días de retraso</item>
+        <item quantity="other">La más antigua lleva %1$d días de retraso</item>
+    </plurals>
+    <string name="reminder_before">Recordármelo antes</string>
+    <string name="reminder_overdue">Recordármelo de nuevo si vence</string>
+    <string name="reminder_overdue_never">Nunca</string>
+    <string name="icon_dot">Punto en el icono de la app</string>
+    <string name="icon_dot_description">Se mantiene mientras una cuota vence o va con retraso y se vuelve más rojo cada día. El color depende de tu launcher.</string>
+    <plurals name="days_late">
+        <item quantity="one">%1$d día de retraso</item>
+        <item quantity="many">%1$d de días de retraso</item>
+        <item quantity="other">%1$d días de retraso</item>
+    </plurals>
+    <string name="reminder">Recordatorio</string>
+    <string name="loan_reminder_description">Cuándo recibir avisos sobre este plan de cuotas.</string>
+    <string name="reminder_app_setting">Ajuste de la app</string>
+    <string name="reminder_enabled">Recordarme las cuotas</string>
+    <string name="form_step_options">Opciones</string>
+    <string name="next">Siguiente</string>
+    <string name="notification_locked_text">Abre la app para ver los detalles.</string>
+    <plurals name="days_before">
+        <item quantity="one">%1$d día antes</item>
+        <item quantity="many">%1$d de días antes</item>
+        <item quantity="other">%1$d días antes</item>
+    </plurals>
+    <plurals name="every_days">
+        <item quantity="one">Cada día</item>
+        <item quantity="many">Cada %1$d de días</item>
+        <item quantity="other">Cada %1$d días</item>
+    </plurals>
+    <string name="reminder_overdue_description">Se repite hasta que se paga la cuota.</string>
+    <string name="step_of">Paso %1$d de %2$d</string>
+    <string name="notifications">Notificaciones</string>
+    <string name="notifications_description">Recordatorios, repeticiones por retraso y el punto en el icono</string>
+</resources>

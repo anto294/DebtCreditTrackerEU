@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="currency_title">Währung</string>
+    <string name="currency_description">Symbol und Format aller Beträge. Beträge werden nicht umgerechnet.</string>
+    <string name="currency_change_title">%1$s verwenden?</string>
+    <string name="currency_change_text">Nur Symbol und Format ändern sich: Die Beträge bleiben genau so, wie sie sind, und werden nicht umgerechnet. Wähle sie, wenn du deine Finanzen in dieser Währung führst.</string>
+
+    <string name="column_fees">Gebühren</string>
+    <string name="column_rate">Sollzins</string>
+    <string name="export_saved">Datei gespeichert.</string>
+    <string name="export_failed">Die Datei konnte nicht gespeichert werden.</string>
+</resources>

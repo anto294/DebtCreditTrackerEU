@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rate_change_from_hint">De l’échéance %1$d (la prochaine à payer) à %2$d</string>
+    <string name="subscription_delete_title">Supprimer l’abonnement ?</string>
+    <string name="subscription_delete_text">« %1$s » sera retiré de la liste et des rappels.</string>
+</resources>

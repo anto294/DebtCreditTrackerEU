@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about">Información</string>
+    <string name="about_version">Versión %1$s</string>
+    <string name="about_tagline">Controla tus deudas y créditos: cuotas, vencimientos y lo que queda por pagar.</string>
+    <string name="about_private_title">Tus datos se quedan en tu teléfono</string>
+    <string name="about_private_text">No hay cuenta y no se sube nada. Las copias de seguridad son archivos que guardas donde quieras.</string>
+    <string name="about_offline_title">Funciona sin conexión</string>
+    <string name="about_offline_text">La app no tiene acceso a Internet: no puede enviar nada, ni siquiera por error.</string>
+    <string name="about_no_tracking_title">Sin anuncios ni rastreo</string>
+    <string name="about_no_tracking_text">Sin publicidad, sin analíticas y sin código de terceros que recoja datos.</string>
+    <string name="about_privacy_description">Qué guarda la app y tus derechos</string>
+    <string name="about_website">Sitio web: %1$s</string>
+    <string name="about_website_description">Se abre en tu navegador</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_backup">Sauvegarder sur mon compte Google</string>
+    <string name="cloud_backup_description">Désactivé par défaut. Si vous l’activez, Android peut copier les données de l’application, y compris les noms, les montants et les documents joints, sur votre compte Google. Le désactiver arrête les nouvelles copies ; une copie déjà enregistrée reste jusqu’à ce que Google la remplace ou la supprime. Le passage à un nouveau téléphone n’est pas concerné.</string>
+    <string name="cloud_backup_confirm_title">Copier les données chez Google ?</string>
+    <string name="cloud_backup_confirm_text">Android pourra copier les données de cette application sur votre compte Google : noms, montants, notes et pièces jointes. Google les conserve dans votre compte, pas l’application, et rien n’est envoyé au développeur. Vous pouvez désactiver cette option à tout moment, mais une copie déjà enregistrée y reste jusqu’à ce que Google la remplace ou la supprime. Les réglages du verrouillage de l’application ne sont jamais copiés.</string>
+    <string name="cloud_backup_confirm">Activer</string>
+</resources>

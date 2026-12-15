@@ -1,0 +1,32 @@
+<resources>
+    <string name="privacy_controller_contact">Le développeur ne collecte ni ne reçoit vos données. Pour toute question sur la confidentialité, écrivez à info@drsprojects.app.</string>
+
+    <string name="privacy_title">Politique de confidentialité</string>
+    <string name="privacy_last_updated">Dernière mise à jour : 6 décembre 2026</string>
+
+    <string name="privacy_controller">Contact</string>
+
+    <string name="privacy_data">Quelles données l’application traite</string>
+    <string name="privacy_data_text">Les données que vous saisissez : noms et montants des prêts, contreparties (y compris des noms de personnes), vos revenus mensuels, taux, dates, paiements et notes, les documents que vous joignez (copiés dans le stockage privé de l’application), ainsi que vos préférences (thème, rappels, verrouillage).</string>
+
+    <string name="privacy_storage">Où les données sont conservées</string>
+    <string name="privacy_storage_text">Elles restent sur votre appareil, dans le stockage privé de l’application. L’application n’a pas l’autorisation d’accéder à Internet, n’a ni compte, ni publicité, ni outil d’analyse, et n’envoie aucune donnée au développeur.</string>
+
+    <string name="privacy_off_device">Quand les données peuvent quitter l’appareil</string>
+    <string name="privacy_off_device_text">Les données de l’application ne sont copiées sur votre compte Google que si vous activez « Sauvegarder sur mon compte Google » dans les Paramètres de l’application et confirmez ; c’est désactivé par défaut, et une copie déjà enregistrée y reste jusqu’à ce que Google la remplace ou la supprime. Quand vous passez à un nouveau téléphone, Android peut y transférer les données de l’application ; cela se gère dans les paramètres d’Android. Quand vous exportez une sauvegarde ou un tableau d’amortissement, le fichier va où vous le choisissez. Une sauvegarde peut être chiffrée avec un mot de passe que vous définissez ; sinon, et pour les tableaux, le contenu n’est pas chiffré.</string>
+
+    <string name="privacy_third_parties">Personnes dont vous saisissez le nom</string>
+    <string name="privacy_third_parties_text">Si vous enregistrez des prêts avec d’autres personnes, ne saisissez que les données nécessaires et traitez-les conformément à la loi applicable.</string>
+
+    <string name="privacy_permissions">Autorisations</string>
+    <string name="privacy_permissions_text">Notifications : pour les rappels d’échéance, seulement si vous les activez.\nBiométrie ou verrouillage d’écran : pour le verrouillage de l’application, qui ne reçoit que le résultat de l’authentification, jamais d’empreintes ni d’images du visage.\nAutres autorisations techniques (redémarrage après le démarrage de l’appareil, état du réseau, exécution en arrière-plan) : requises par la bibliothèque qui planifie les vérifications périodiques.</string>
+
+    <string name="privacy_retention">Conservation et suppression</string>
+    <string name="privacy_retention_text">Les données sont conservées jusqu’à ce que vous les supprimiez. Vous pouvez supprimer des entrées une à une, effacer les données de l’application dans les paramètres d’Android ou désinstaller l’application. Les copies dans la sauvegarde Android et les fichiers exportés doivent être supprimés séparément.</string>
+
+    <string name="privacy_rights">Vos droits (RGPD)</string>
+    <string name="privacy_rights_text">Comme le développeur ne reçoit pas vos données, vous les consultez, corrigez, exportez et supprimez directement dans l’application. Pour toute question, écrivez à info@drsprojects.app. Vous pouvez introduire une réclamation auprès de votre autorité de protection des données.</string>
+
+    <string name="privacy_calculations">À propos des calculs</string>
+    <string name="privacy_calculations_text">Les échéances, tableaux d’amortissement et TAEG sont des estimations indicatives et ne remplacent pas les documents contractuels.</string>
+</resources>

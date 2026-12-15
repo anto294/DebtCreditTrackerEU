@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="permission_revoked">Benachrichtigungen sind für diese App in den Systemeinstellungen deaktiviert, daher kann keine Erinnerung angezeigt werden.</string>
+    <string name="open_notification_settings">Benachrichtigungseinstellungen öffnen</string>
+    <string name="summaries_channel">Monatliche Zusammenfassungen</string>
+    <string name="pending_channel">Zu begleichende Raten</string>
+    <plurals name="pending_title">
+        <item quantity="one">%1$d Rate zu begleichen</item>
+        <item quantity="other">%1$d Raten zu begleichen</item>
+    </plurals>
+    <string name="pending_due_today">Heute fällig</string>
+    <plurals name="pending_days_late">
+        <item quantity="one">Die älteste ist 1 Tag überfällig</item>
+        <item quantity="other">Die älteste ist %1$d Tage überfällig</item>
+    </plurals>
+    <string name="reminder_before">Vorher erinnern</string>
+    <string name="reminder_overdue">Bei Verzug erneut erinnern</string>
+    <string name="reminder_overdue_never">Nie</string>
+    <string name="icon_dot">Punkt auf dem App-Symbol</string>
+    <string name="icon_dot_description">Bleibt sichtbar, solange eine Rate fällig oder überfällig ist, und wird von Tag zu Tag röter. Die Farbe hängt von deinem Launcher ab.</string>
+    <plurals name="days_late">
+        <item quantity="one">%1$d Tag überfällig</item>
+        <item quantity="other">%1$d Tage überfällig</item>
+    </plurals>
+    <string name="reminder">Erinnerung</string>
+    <string name="loan_reminder_description">Wann du für diesen Ratenplan benachrichtigt wirst.</string>
+    <string name="reminder_app_setting">App-Einstellung</string>
+    <string name="reminder_enabled">An die Raten erinnern</string>
+    <string name="form_step_options">Optionen</string>
+    <string name="next">Weiter</string>
+    <string name="notification_locked_text">Öffne die App, um die Details zu sehen.</string>
+    <plurals name="days_before">
+        <item quantity="one">%1$d Tag vorher</item>
+        <item quantity="other">%1$d Tage vorher</item>
+    </plurals>
+    <plurals name="every_days">
+        <item quantity="one">Jeden Tag</item>
+        <item quantity="other">Alle %1$d Tage</item>
+    </plurals>
+    <string name="reminder_overdue_description">Wird wiederholt, bis die Rate bezahlt ist.</string>
+    <string name="step_of">Schritt %1$d von %2$d</string>
+    <string name="notifications">Benachrichtigungen</string>
+    <string name="notifications_description">Erinnerungen, Wiederholungen bei Verzug und der Punkt auf dem Symbol</string>
+</resources>

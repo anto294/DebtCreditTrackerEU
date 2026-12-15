@@ -1,0 +1,10 @@
+<resources>
+    <string name="archive">Archiv</string>
+    <string name="archive_action">Archivieren</string>
+    <string name="restore_to_active">Wieder aktivieren</string>
+    <string name="restore">Wiederherstellen</string>
+    <string name="archive_empty">Das Archiv ist leer. Du kannst eine Schuld oder Forderung auf ihrer Detailseite archivieren.</string>
+    <string name="archived_notice">Archiviert: nur lesbar. Aktiviere den Eintrag wieder, um ihn zu bearbeiten.</string>
+    <string name="debt">Schuld</string>
+    <string name="credit">Forderung</string>
+</resources>

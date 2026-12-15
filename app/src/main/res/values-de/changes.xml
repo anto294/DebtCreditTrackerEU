@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rate_change_from_hint">Von Rate %1$d (die nächste zu zahlende) bis %2$d</string>
+    <string name="subscription_delete_title">Abo löschen?</string>
+    <string name="subscription_delete_text">„%1$s“ wird aus der Liste und den Erinnerungen entfernt.</string>
+</resources>

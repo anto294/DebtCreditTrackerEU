@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about">À propos</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_tagline">Suivez vos dettes et vos créances : échéances, dates et reste à payer.</string>
+    <string name="about_private_title">Vos données restent sur votre téléphone</string>
+    <string name="about_private_text">Pas de compte, rien n’est envoyé en ligne. Les sauvegardes sont des fichiers que vous enregistrez où vous voulez.</string>
+    <string name="about_offline_title">Fonctionne hors ligne</string>
+    <string name="about_offline_text">L’application n’a pas accès à Internet : elle ne peut rien envoyer, même par erreur.</string>
+    <string name="about_no_tracking_title">Ni publicité, ni pistage</string>
+    <string name="about_no_tracking_text">Aucune publicité, aucun outil d’analyse et aucun code tiers qui collecte des données.</string>
+    <string name="about_privacy_description">Ce que l’application enregistre et vos droits</string>
+    <string name="about_website">Site web : %1$s</string>
+    <string name="about_website_description">S’ouvre dans votre navigateur</string>
+</resources>
