@@ -4,6 +4,7 @@ import androidx.compose.runtime.mutableStateOf
 import com.drsprojects.monitoraggiocreditidebiti.data.Backup
 import java.math.BigDecimal
 import java.math.RoundingMode
+import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.text.NumberFormat
 import java.time.LocalDate
@@ -45,6 +46,11 @@ object Format {
             minimumFractionDigits = 2
             maximumFractionDigits = 2
         }
+        // Where the percent sign goes in the language: "5%" in English and Italian, "5 %" with a no-break
+        // space in German, French and Spanish.
+        private val percentFormat = NumberFormat.getPercentInstance(locale) as? DecimalFormat
+        val percentPrefix: String = percentFormat?.positivePrefix.orEmpty()
+        val percentSuffix: String = percentFormat?.positiveSuffix ?: "%"
         val grouped: Regex?
         val plain = Regex("\\d+([.,]\\d{1,2})?")
 
@@ -150,6 +156,12 @@ object Format {
     /** Amount without currency symbol, for tables: "1.234,50". */
     fun figure(value: Double): String = formats().figure.format(value)
 
-    /** "5,12%": no space before the sign, as both English and Italian (CLDR) write it. */
-    fun percent(value: Double): String = "${figure(value)}%"
+    /** "5.12%", "5,12%" or "5,12 %": two decimals and the percent sign where the language puts it. */
+    fun percent(value: Double): String = withPercentSign(figure(value))
+
+    /** A whole percentage, such as the progress of a loan: "40%" or "40 %". */
+    fun wholePercent(value: Int): String = withPercentSign(value.toString())
+
+    private fun withPercentSign(number: String): String =
+        formats().run { percentPrefix + number + percentSuffix }
 }

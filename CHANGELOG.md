@@ -14,6 +14,10 @@ GitHub release, so every release needs an entry here before its tag is pushed.
   The language setting offers English (US), English (UK) and Italian in a list.
 - French, German and Spanish translations, also selectable in the language setting.
 
+### Fixed
+- Percentages put the sign where the language does: "5%" in English and Italian, "5 %" in German,
+  French and Spanish, also in the progress ring of a loan.
+
 ## [1.5.0] - 2026-12-13
 
 ### Changed

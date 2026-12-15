@@ -34,6 +34,22 @@ class FormatTest {
     }
 
     @Test
+    fun thePercentSignFollowsTheLanguage() {
+        assertEquals("5,12%", Format.percent(5.123))
+        assertEquals("40%", Format.wholePercent(40))
+        Locale.setDefault(Locale.US)
+        assertEquals("5.12%", Format.percent(5.123))
+        // German, French and Spanish keep the sign apart, with a space that never breaks the line.
+        listOf(Locale.GERMANY, Locale.FRANCE, Locale.forLanguageTag("es-ES")).forEach { locale ->
+            Locale.setDefault(locale)
+            val text = Format.wholePercent(40)
+            assertEquals(true, text.startsWith("40") && text.endsWith("%") && text.length == 4)
+            assertEquals(false, text[2] == ' ')
+            assertEquals(true, text[2].isWhitespace() || text[2] == ' ' || text[2] == ' ')
+        }
+    }
+
+    @Test
     fun numbersFollowTheLanguage() {
         Locale.setDefault(Locale.US)
         assertEquals("€1,234.50", Format.money(1234.5))

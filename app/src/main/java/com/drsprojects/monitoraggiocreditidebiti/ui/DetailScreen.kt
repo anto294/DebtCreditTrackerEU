@@ -349,7 +349,7 @@ private fun ProgressRing(fraction: Float) {
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val side = remember(style, density) {
-        val widest = measurer.measure("100%", style).size
+        val widest = measurer.measure(Format.wholePercent(100), style).size
         with(density) { maxOf(88.dp, maxOf(widest.width, widest.height).toDp() + 32.dp) }
     }
     Box(Modifier.size(side), contentAlignment = Alignment.Center) {
@@ -360,7 +360,7 @@ private fun ProgressRing(fraction: Float) {
             trackColor = colors.onPrimary.copy(alpha = 0.25f),
             strokeWidth = 8.dp,
         )
-        Text("${(fraction * 100).toInt()}%", style = style, color = colors.onPrimary)
+        Text(Format.wholePercent((fraction * 100).toInt()), style = style, color = colors.onPrimary)
     }
 }
 
