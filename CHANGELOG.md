@@ -7,11 +7,13 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-15
+
 ### Added
 - The list shows the due dot on the icon of each debt or credit: amber when an installment is due
   today, redder with every day it is late, as on the app icon and in the detail.
 - British English: "instalment", "colour", "amortisation" and dates such as "6 December 2026".
-  The language setting offers English (US), English (UK) and Italian in a list.
+  The language setting lists every available language.
 - French, German and Spanish translations, also selectable in the language setting.
 - Brazilian Portuguese translation, with the local terms: parcela, CET and Tabela Price.
 
@@ -177,6 +179,7 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 
 First public release.
 
+[1.6.0]: https://github.com/anto294/DebtCreditTrackerEU/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/anto294/DebtCreditTrackerEU/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/anto294/DebtCreditTrackerEU/compare/v1.3.2...v1.4.0
 [1.3.2]: https://github.com/anto294/DebtCreditTrackerEU/compare/v1.3.1...v1.3.2
