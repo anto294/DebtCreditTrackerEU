@@ -1,0 +1,5 @@
+• La app ya está disponible en español.
+• En la lista, un punto en el icono de cada deuda o crédito avisa de una cuota que vence hoy (ámbar) o atrasada (más roja cada día).
+• También disponibles en Ajustes › Idioma: inglés británico, francés, alemán y portugués de Brasil.
+• Los campos de importe muestran la moneda elegida en lugar de siempre «€».
+• Los porcentajes se escriben como en español (5 %), también en el anillo de progreso.

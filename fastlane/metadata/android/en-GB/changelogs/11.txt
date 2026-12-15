@@ -1,0 +1,5 @@
+• The app now speaks British English: instalment, colour, amortisation and dates such as "6 December 2026".
+• In the list, a dot on the icon of each debt or credit flags an instalment due today (amber) or overdue (redder every day).
+• French, German, Spanish and Brazilian Portuguese are also available in Settings › Language.
+• Amount fields show the chosen currency instead of always "€".
+• Percentages follow the conventions of each language, including in the progress ring.

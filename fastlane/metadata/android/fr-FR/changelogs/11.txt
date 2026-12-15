@@ -1,0 +1,5 @@
+• L’application est désormais disponible en français.
+• Dans la liste, une pastille sur l’icône de chaque dette ou créance signale une échéance du jour (ambre) ou en retard (de plus en plus rouge chaque jour).
+• Également disponibles dans Paramètres › Langue : anglais britannique, allemand, espagnol et portugais du Brésil.
+• Les champs de montant affichent la devise choisie au lieu de « € ».
+• Les pourcentages s’écrivent à la française (5 %), y compris dans l’anneau de progression.

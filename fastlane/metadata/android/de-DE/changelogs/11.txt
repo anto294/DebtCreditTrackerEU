@@ -1,0 +1,5 @@
+• Die App gibt es jetzt auf Deutsch.
+• In der Liste zeigt ein Punkt auf dem Symbol jeder Schuld oder Forderung eine heute fällige Rate (bernsteinfarben) oder eine überfällige Rate (jeden Tag röter).
+• Außerdem unter Einstellungen › Sprache: britisches Englisch, Französisch, Spanisch und brasilianisches Portugiesisch.
+• Betragsfelder zeigen die gewählte Währung statt immer „€“.
+• Prozentwerte stehen wie im Deutschen üblich (5 %), auch im Fortschrittsring.

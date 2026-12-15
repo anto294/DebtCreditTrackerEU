@@ -1,0 +1,4 @@
+• O app agora está em português do Brasil, com os termos daqui: parcela, CET e Tabela Price.
+• Na lista, um ponto no ícone de cada dívida ou crédito avisa de uma parcela que vence hoje (âmbar) ou atrasada (mais vermelha a cada dia).
+• Também disponíveis em Configurações › Idioma: inglês britânico, francês, alemão e espanhol.
+• Os campos de valor mostram a moeda escolhida em vez de sempre "€".

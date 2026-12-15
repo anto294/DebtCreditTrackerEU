@@ -1,0 +1,4 @@
+• Nell'elenco, un pallino sull'icona di ogni debito o credito segnala la rata in scadenza oggi (ambra) o in ritardo (sempre più rossa ogni giorno).
+• Nuove lingue: inglese britannico, francese, tedesco, spagnolo e portoghese brasiliano, da scegliere in Impostazioni › Lingua.
+• I campi degli importi mostrano la valuta scelta invece di "€".
+• Le percentuali seguono le convenzioni di ogni lingua, anche nell'anello di avanzamento.
