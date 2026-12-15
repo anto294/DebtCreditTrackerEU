@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- British English: only the strings that differ from the American English base. -->
+<resources>
+    <string name="rate_change_from_hint">From instalment %1$d (the next one to pay) to %2$d</string>
+</resources>

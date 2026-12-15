@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
     <string name="about">About</string>
     <string name="about_version">Version %1$s</string>
     <string name="about_tagline">Keep track of your debts and credits: installments, due dates and what is left to pay.</string>

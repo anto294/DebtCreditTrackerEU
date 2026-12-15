@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
     <string name="archive">Archive</string>
     <string name="archive_action">Archive</string>
     <string name="restore_to_active">Move back to active</string>

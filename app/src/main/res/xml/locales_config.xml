@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Languages selectable per app in Android 13+ settings. -->
 <locale-config xmlns:android="http://schemas.android.com/apk/res/android">
-    <locale android:name="en" />
+    <locale android:name="en-US" />
+    <locale android:name="en-GB" />
     <locale android:name="it" />
 </locale-config>

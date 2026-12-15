@@ -3,16 +3,28 @@ package com.drsprojects.monitoraggiocreditidebiti.ui
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.core.os.LocaleListCompat
 import com.drsprojects.monitoraggiocreditidebiti.R
@@ -20,7 +32,8 @@ import com.drsprojects.monitoraggiocreditidebiti.R
 /** Languages the app is translated into: keep in sync with res/xml/locales_config.xml. */
 internal enum class AppLanguage(val tag: String?) {
     SYSTEM(null),
-    ENGLISH("en"),
+    ENGLISH_US("en-US"),
+    ENGLISH_UK("en-GB"),
     ITALIAN("it"),
 }
 
@@ -28,8 +41,12 @@ internal enum class AppLanguage(val tag: String?) {
 internal fun currentLanguage(): AppLanguage {
     val locales = AppCompatDelegate.getApplicationLocales()
     if (locales.isEmpty) return AppLanguage.SYSTEM
-    val language = locales[0]?.language
-    return AppLanguage.entries.firstOrNull { it.tag == language } ?: AppLanguage.SYSTEM
+    val locale = locales[0] ?: return AppLanguage.SYSTEM
+    // The exact tag first; then the language alone, so a plain "en" chosen before the regional variants
+    // existed shows as American English, the base of the strings.
+    return AppLanguage.entries.firstOrNull { it.tag == locale.toLanguageTag() }
+        ?: AppLanguage.entries.firstOrNull { it.tag?.substringBefore('-') == locale.language }
+        ?: AppLanguage.SYSTEM
 }
 
 /** Applies the language: the system recreates the activity, so no state is kept here. */
@@ -37,30 +54,53 @@ internal fun setLanguage(language: AppLanguage) {
     AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(language.tag))
 }
 
+/** Language names are shown in their own language so they stay recognizable. */
+@Composable
+private fun languageLabel(language: AppLanguage): String = when (language) {
+    AppLanguage.SYSTEM -> stringResource(R.string.system)
+    AppLanguage.ENGLISH_US -> "English (US)"
+    AppLanguage.ENGLISH_UK -> "English (UK)"
+    AppLanguage.ITALIAN -> "Italiano"
+}
+
 @Composable
 fun LanguageSection() {
     val selected = currentLanguage()
+    var choosing by rememberSaveable { mutableStateOf(false) }
+    // Same layout as the currency section: a button with the current choice opens the list.
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text(stringResource(R.string.language), style = MaterialTheme.typography.titleMedium)
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().segmentRow()) {
-            AppLanguage.entries.forEachIndexed { index, language ->
-                SegmentedButton(
-                    selected = selected == language,
-                    onClick = { if (selected != language) setLanguage(language) },
-                    shape = SegmentedButtonDefaults.itemShape(index, AppLanguage.entries.size),
-                    // Language names are shown in their own language so they stay recognizable.
-                    label = {
-                        Text(
-                            when (language) {
-                                AppLanguage.SYSTEM -> stringResource(R.string.system)
-                                AppLanguage.ENGLISH -> "English"
-                                AppLanguage.ITALIAN -> "Italiano"
-                            },
-                        )
-                    },
-                    modifier = Modifier.segment().testTag("language-${language.name}"),
-                )
-            }
-        }
+        OutlinedButton(
+            onClick = { choosing = true },
+            modifier = Modifier.fillMaxWidth().testTag("language"),
+        ) { Text(languageLabel(selected)) }
+    }
+
+    if (choosing) {
+        AlertDialog(
+            onDismissRequest = { choosing = false },
+            title = { Text(stringResource(R.string.language)) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    AppLanguage.entries.forEach { language ->
+                        Row(
+                            Modifier.fillMaxWidth()
+                                .selectable(selected = language == selected, role = Role.RadioButton) {
+                                    choosing = false
+                                    if (language != selected) setLanguage(language)
+                                }
+                                .padding(vertical = 4.dp)
+                                .testTag("language-${language.name}"),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            RadioButton(selected = language == selected, onClick = null)
+                            Text(languageLabel(language))
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { choosing = false }) { Text(stringResource(R.string.cancel)) } },
+        )
     }
 }

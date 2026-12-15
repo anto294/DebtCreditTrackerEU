@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- British English: only the strings that differ from the American English base. -->
+<resources>
+    <string name="notice_liability">Calculations, instalments, due dates and APRC are indicative only: contracts and official documents always prevail. The app is provided as is, without any warranty, and we accept no liability for its use or for decisions based on it, to the extent permitted by law.</string>
+    <string name="installment_amount">instalment %1$s</string>
+    <string name="installments_paid">%1$d of %2$d instalments paid</string>
+    <string name="cat_installment_sale">Sale in instalments</string>
+    <string name="reminder_message">Hi %1$s, a friendly reminder: the instalment of %2$s for \"%4$s\" is due on %3$s. Thanks!</string>
+    <string name="load_alert_title">Instalments are heavy</string>
+    <string name="load_alert_text">Instalments take %1$s of your income, above your threshold of %2$s.</string>
+    <string name="simulation_new_installment">New instalment: %1$s</string>
+    <string name="simulation_new_end">Last instalment: %1$s</string>
+    <plurals name="simulation_installments_saved">
+        <item quantity="one">%1$d instalment less</item>
+        <item quantity="other">%1$d instalments less</item>
+    </plurals>
+    <string name="income_threshold_help">The bar turns red above this share of your income. Many lenders consider about 35 per cent a prudent limit.</string>
+    <string name="field_installment_fee">Fee per instalment (€)</string>
+    <string name="set_disbursement_date_description">Used for the APRC. Otherwise it is taken as one month before the first instalment.</string>
+    <string name="field_first_installment">First instalment date *</string>
+    <string name="first_installment_error">The first instalment cannot be before disbursement.</string>
+    <plurals name="past_installments_paid">
+        <item quantity="one">%1$d past instalment will be marked as paid.</item>
+        <item quantity="other">%1$d past instalments will be marked as paid.</item>
+    </plurals>
+    <plurals name="past_installments_received">
+        <item quantity="one">%1$d past instalment will be marked as received.</item>
+        <item quantity="other">%1$d past instalments will be marked as received.</item>
+    </plurals>
+    <string name="record_automatically">Record instalments automatically</string>
+    <string name="record_automatically_description">Each instalment is marked as paid on its due date.</string>
+    <string name="missing_first_installment">First instalment date</string>
+    <string name="estimated_installment">Estimated monthly instalment: %1$s</string>
+    <string name="schedule_info">Estimated amortisation schedule</string>
+    <string name="total_installments">Total instalments: %1$s</string>
+    <string name="fill_form_for_estimate">Enter amount, rate and term to see the instalment.</string>
+    <string name="calculation_note">Annuity amortisation (constant instalment). The APRC includes only the fees entered.</string>
+    <string name="installments_of">%1$d of %2$d instalments · %3$s</string>
+    <string name="data_summary">Instalment %1$s · Rate %2$s%%</string>
+    <string name="monthly_installment">Monthly instalment</string>
+    <string name="first_installment">First instalment</string>
+    <string name="installment_fee">Fee per instalment</string>
+    <string name="installment_number">Instalment %1$d</string>
+    <string name="installment_overdue">Instalment %1$d · overdue</string>
+    <string name="installment_next">Instalment %1$d · next</string>
+    <string name="none_recorded">No instalments recorded yet.</string>
+    <string name="payment_title">Instalment %1$d · due %2$s</string>
+    <string name="partial_payment_notice">Partial payment: the instalment stays open.</string>
+    <string name="rate_change_entry">From instalment %1$d: rate %2$s%%</string>
+    <string name="income_title">Income and instalments</string>
+    <string name="income_empty">Add your income (salary, pension…) to see how much your instalments weigh on it.</string>
+    <string name="income_share">%1$s of your income goes to instalments</string>
+    <string name="income_installments">Monthly instalments</string>
+    <string name="from_installment">From instalment number</string>
+    <string name="recalculation_note">The instalment is recalculated on the outstanding amount.</string>
+    <string name="no_open_installments">No open instalments.</string>
+    <string name="color">Colour</string>
+    <string name="reminders_description">A notification before the due date, on the day and when an instalment is late.</string>
+    <string name="widget_description">The next instalments to pay or receive.</string>
+    <string name="chart_monthly_description">Chart of instalments over the next %1$d months: %2$s to pay and %3$s to receive in total.</string>
+    <string name="chart_balance_description">Chart of the balance: starts at %1$s, %3$d of %2$d instalments paid, %4$s remaining.</string>
+    <string name="schedule_note">Amounts in %1$s. Annuity amortisation; instalments include per-instalment fees.</string>
+    <string name="fees_on_installments">Fees on instalments %1$s</string>
+    <string name="due_dates_channel">Instalment due dates</string>
+    <string name="due_today">Instalment %1$d is due today.</string>
+    <plurals name="due_in">
+        <item quantity="one">Instalment %2$d is due tomorrow.</item>
+        <item quantity="other">Instalment %2$d is due in %1$d days.</item>
+    </plurals>
+    <string name="overdue_on">Instalment %1$d was due on %2$s.</string>
+</resources>

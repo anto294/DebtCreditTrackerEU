@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
     <string name="cloud_backup">Back up to my Google account</string>
     <string name="cloud_backup_description">Off by default. If you turn it on, Android may copy the app data, including names, amounts and the documents you attached, to your Google account. Turning it off stops new copies; one already saved stays until Google replaces or deletes it. Moving to a new phone is not affected.</string>
     <string name="cloud_backup_confirm_title">Copy the data to Google?</string>

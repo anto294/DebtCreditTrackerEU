@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- British English: only the strings that differ from the American English base. -->
+<resources>
+    <string name="about_tagline">Keep track of your debts and credits: instalments, due dates and what is left to pay.</string>
+</resources>
