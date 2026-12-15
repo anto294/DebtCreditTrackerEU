@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rate_change_from_hint">Da parcela %1$d (a próxima a pagar) à %2$d</string>
+    <string name="subscription_delete_title">Excluir assinatura?</string>
+    <string name="subscription_delete_text">“%1$s” será removida da lista e dos lembretes.</string>
+</resources>

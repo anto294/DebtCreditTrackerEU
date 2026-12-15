@@ -35,7 +35,7 @@ Single-module app (`:app`), package `com.drsprojects.monitoraggiocreditidebiti`.
 - **Language**: `AppCompatDelegate.setApplicationLocales`, so the choice also works below Android 13.
 - **Strings**: American English base in `values/`, British English in `values-en-rGB/` (only the strings
   that are spelled differently, such as "instalment" and "colour"), then `values-de/`, `values-es/`,
-  `values-fr/` and `values-it/`; code and keys are English. A new language also goes in
+  `values-fr/`, `values-it/` and `values-pt-rBR/`; code and keys are English. A new language also goes in
   `res/xml/locales_config.xml` and in `AppLanguage`.
 
 ## Tests

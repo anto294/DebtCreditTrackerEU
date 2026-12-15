@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about">Sobre</string>
+    <string name="about_version">Versão %1$s</string>
+    <string name="about_tagline">Acompanhe suas dívidas e créditos: parcelas, vencimentos e quanto falta pagar.</string>
+    <string name="about_private_title">Seus dados ficam no seu celular</string>
+    <string name="about_private_text">Não há conta e nada é enviado. Os backups são arquivos que você salva onde quiser.</string>
+    <string name="about_offline_title">Funciona offline</string>
+    <string name="about_offline_text">O app não tem acesso à Internet: não consegue enviar nada, nem por engano.</string>
+    <string name="about_no_tracking_title">Sem anúncios nem rastreamento</string>
+    <string name="about_no_tracking_text">Sem publicidade, sem análises e sem código de terceiros que colete dados.</string>
+    <string name="about_privacy_description">O que o app guarda e seus direitos</string>
+    <string name="about_website">Site: %1$s</string>
+    <string name="about_website_description">Abre no seu navegador</string>
+</resources>

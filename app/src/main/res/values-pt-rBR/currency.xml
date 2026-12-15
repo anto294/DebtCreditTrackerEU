@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="currency_title">Moeda</string>
+    <string name="currency_description">Símbolo e formato de todos os valores. Os valores não são convertidos.</string>
+    <string name="currency_change_title">Usar %1$s?</string>
+    <string name="currency_change_text">Só mudam o símbolo e o formato: os valores ficam exatamente como estão e não são convertidos. Escolha esta moeda se você controla suas contas nela.</string>
+
+    <string name="column_fees">Tarifas</string>
+    <string name="column_rate">Taxa nominal</string>
+    <string name="export_saved">Arquivo salvo.</string>
+    <string name="export_failed">Não foi possível salvar o arquivo.</string>
+</resources>

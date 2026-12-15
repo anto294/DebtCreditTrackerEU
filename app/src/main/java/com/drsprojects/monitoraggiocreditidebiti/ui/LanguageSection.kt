@@ -41,6 +41,7 @@ internal enum class AppLanguage(val tag: String?) {
     SPANISH("es"),
     FRENCH("fr"),
     ITALIAN("it"),
+    PORTUGUESE_BR("pt-BR"),
 }
 
 /** Selected language, or SYSTEM when the app follows the phone language. */
@@ -70,6 +71,7 @@ private fun languageLabel(language: AppLanguage): String = when (language) {
     AppLanguage.SPANISH -> "Español"
     AppLanguage.FRENCH -> "Français"
     AppLanguage.ITALIAN -> "Italiano"
+    AppLanguage.PORTUGUESE_BR -> "Português (Brasil)"
 }
 
 @Composable

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloud_backup">Backup na minha conta do Google</string>
+    <string name="cloud_backup_description">Desativado por padrão. Se você ativar, o Android pode copiar os dados do app, inclusive nomes, valores e documentos anexados, para sua conta do Google. Desativar interrompe novas cópias; uma já salva permanece até o Google substituí-la ou excluí-la. A troca para um celular novo não é afetada.</string>
+    <string name="cloud_backup_confirm_title">Copiar os dados para o Google?</string>
+    <string name="cloud_backup_confirm_text">O Android poderá copiar os dados deste app para sua conta do Google: nomes, valores, anotações e anexos. Quem os guarda é o Google, na sua conta, não o app, e nada é enviado ao desenvolvedor. Você pode desativar a qualquer momento, mas uma cópia já salva permanece lá até o Google substituí-la ou excluí-la. As configurações do bloqueio do app nunca são copiadas.</string>
+    <string name="cloud_backup_confirm">Ativar</string>
+</resources>

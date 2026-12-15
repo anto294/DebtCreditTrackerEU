@@ -13,6 +13,7 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 - British English: "instalment", "colour", "amortisation" and dates such as "6 December 2026".
   The language setting offers English (US), English (UK) and Italian in a list.
 - French, German and Spanish translations, also selectable in the language setting.
+- Brazilian Portuguese translation, with the local terms: parcela, CET and Tabela Price.
 
 ### Fixed
 - The labels of the amount fields show the chosen currency instead of always "€".
