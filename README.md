@@ -5,6 +5,8 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 ![Android 7.0+](https://img.shields.io/badge/Android-7.0%2B-3DDC84?logo=android&logoColor=white)
 
+**Website:** [drsprojects.app/my-payments](https://drsprojects.app/my-payments/) · **Docs:** [docs.drsprojects.app/my-payments](https://docs.drsprojects.app/my-payments/)
+
 Offline Android app to track **debts and credits** — mortgages, car loans, instalment purchases, loans to
 friends and family — with French amortization, due-date reminders and a home-screen widget.
 Everything stays on the device: no account, no server, no tracking.
