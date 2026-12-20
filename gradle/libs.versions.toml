@@ -19,7 +19,7 @@ work = "2.12.0"
 biometric = "1.4.0"
 fragment = "1.9.1"
 lucide = "2.2.1"
-orgJson = "20260814"
+orgJson = "20261213"
 
 [libraries]
 json = { group = "org.json", name = "json", version.ref = "orgJson" }
