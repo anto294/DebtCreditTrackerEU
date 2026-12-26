@@ -1,5 +1,5 @@
 <resources>
-    <!-- Informativa privacy. Tenere allineata con docs/PRIVACY.md. -->
+    <!-- Privacy policy: keep it in step with docs/PRIVACY.md. -->
 
     <string name="privacy_controller_contact">Lo sviluppatore non raccoglie né riceve i tuoi dati. Per domande sulla privacy scrivi a info@drsprojects.app.</string>
 

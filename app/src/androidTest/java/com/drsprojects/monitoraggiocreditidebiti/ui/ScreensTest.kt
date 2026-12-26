@@ -78,31 +78,31 @@ class ScreensTest {
 
     @Test
     fun archiveRestoreAndDeleteWithConfirmation() {
-        var ripristinata = 0L
-        var eliminata = 0L
+        var restored = 0L
+        var deleted = 0L
         rule.setContent {
             ArchiveScreen(
                 positions = listOf(mortgage.copy(archived = true), auto),
                 payments = emptyList(),
                 today = LocalDate.of(2025, 1, 15),
                 onOpen = {},
-                onRestore = { ripristinata = it.id },
-                onDelete = { eliminata = it.id },
+                onRestore = { restored = it.id },
+                onDelete = { deleted = it.id },
                 onBack = {},
             )
         }
         rule.onNodeWithText("New car").assertDoesNotExist()
         rule.onNodeWithTag("restore-1").performClick()
-        assertEquals(0L, ripristinata) // requires confirmation
+        assertEquals(0L, restored) // requires confirmation
         rule.onNodeWithTag("confirm-restore").performClick()
-        assertEquals(1L, ripristinata)
+        assertEquals(1L, restored)
 
         rule.onNodeWithTag("delete-1").performClick()
-        assertEquals(0L, eliminata) // requires confirmation
+        assertEquals(0L, deleted) // requires confirmation
         rule.onNodeWithTag("confirm-delete").assertIsNotEnabled() // 5 second wait
         rule.mainClock.advanceTimeBy(DELETE_DELAY_SECONDS * 1_000L)
         rule.onNodeWithTag("confirm-delete").assertIsEnabled().performClick()
-        assertEquals(1L, eliminata)
+        assertEquals(1L, deleted)
     }
 
     @Test
@@ -119,10 +119,10 @@ class ScreensTest {
 
     @Test
     fun tappingPositionOpensDetail() {
-        var aperta = 0L
-        showList(onOpen = { aperta = it })
+        var opened = 0L
+        showList(onOpen = { opened = it })
         rule.onNodeWithText("New car").performClick()
-        assertEquals(2L, aperta)
+        assertEquals(2L, opened)
     }
 
     @Test
@@ -166,12 +166,12 @@ class ScreensTest {
 
     @Test
     fun formEnablesSaveOnlyWithRequiredFields() {
-        var salvata: Position? = null
+        var saved: Position? = null
         rule.setContent {
             FormContent(
                 type = PositionType.DEBT,
                 existing = null,
-                onSave = { salvata = it },
+                onSave = { saved = it },
                 onBack = {},
             )
         }
@@ -194,7 +194,7 @@ class ScreensTest {
         rule.onNodeWithTag("step-next").performClick()
         rule.onNodeWithTag("save").assertIsEnabled().performClick()
 
-        assertEquals(1500.0, salvata!!.principal, 1e-9)
-        assertEquals(24, salvata!!.termMonths)
+        assertEquals(1500.0, saved!!.principal, 1e-9)
+        assertEquals(24, saved!!.termMonths)
     }
 }

@@ -152,8 +152,8 @@ class RepositoryTest {
 
     private fun position(startDate: LocalDate) = Position(
         type = PositionType.DEBT,
-        name = "Prestito",
-        counterparty = "Banca",
+        name = "Loan",
+        counterparty = "Bank",
         principal = 1200.0,
         annualRate = 0.0,
         termMonths = 12,

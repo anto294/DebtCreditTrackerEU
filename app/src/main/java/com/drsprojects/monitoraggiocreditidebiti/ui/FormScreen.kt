@@ -447,7 +447,7 @@ internal fun FormContent(
                         date = startDate,
                         onDateChange = { startEpochDay = it.toEpochDay() },
                         label = stringResource(R.string.field_disbursement_date),
-                        tag = "data-erogazione",
+                        tag = "disbursement-date",
                     )
                     if (!validFirstDueDate) {
                         Text(
@@ -488,7 +488,7 @@ internal fun FormContent(
                     description = stringResource(R.string.record_automatically_description),
                     checked = autoPay,
                     onCheckedChange = { autoPay = it },
-                    tag = "automatico",
+                    tag = "auto-pay",
                 )
             }
 

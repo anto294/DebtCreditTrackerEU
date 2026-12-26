@@ -20,7 +20,7 @@ class BackupTest {
     private val position = Position(
         id = 7,
         type = PositionType.CREDIT,
-        name = "Prestito \"a\" Marco; extra",
+        name = "Loan \"a\" Marco; extra",
         counterparty = "Marco",
         principal = 1200.0,
         annualRate = 2.5,

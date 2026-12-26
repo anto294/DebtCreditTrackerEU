@@ -75,8 +75,8 @@ class PaymentDialogTest {
 
     @Test
     fun paidInstallmentShowsRemoveAndPrefillsWithExistingValues() {
-        var rimosso = false
-        val esistente = Payment(
+        var removed = false
+        val existing = Payment(
             positionId = 1,
             installmentNumber = 3,
             paidOn = LocalDate.of(2025, 4, 2),
@@ -86,15 +86,15 @@ class PaymentDialogTest {
         rule.setContent {
             PaymentDialog(
                 installment = installment,
-                payment = esistente,
+                payment = existing,
                 onConfirm = { _, _ -> },
-                onRemove = { rimosso = true },
+                onRemove = { removed = true },
                 onDismiss = {},
             )
         }
 
         rule.onNodeWithTag("remove").performClick()
-        assertEquals(true, rimosso)
+        assertEquals(true, removed)
         rule.onNodeWithTag("amount").assertTextContains("410")
         rule.onNodeWithTag("date").assertTextContains(Format.date(java.time.LocalDate.of(2025, 4, 2)))
     }
