@@ -21,6 +21,7 @@ import com.drsprojects.monitoraggiocreditidebiti.domain.Reminder
 import com.drsprojects.monitoraggiocreditidebiti.security.LockPreferences
 import com.drsprojects.monitoraggiocreditidebiti.ui.Format
 
+/** Posts the notifications of the app, with the texts of the context it is given (see `inAppLanguage`). */
 object Notifier {
 
     /** Installments and subscription renewals. */
@@ -172,13 +173,17 @@ object Notifier {
             .forEach { manager.cancel(it.id) }
     }
 
-    /** The channels are created once per process: creating them again changes nothing. */
+    /**
+     * The channels are created once per process, and again only to rename them when the language of the app
+     * changes: their names are in the system settings.
+     */
     @Volatile
-    private var channelsCreated = false
+    private var channelsLanguage: String? = null
 
     private fun createChannel(context: Context) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !channelsCreated) {
-            channelsCreated = true
+        val language = context.resources.configuration.locales[0].toLanguageTag()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && channelsLanguage != language) {
+            channelsLanguage = language
             val manager = context.getSystemService(NotificationManager::class.java)
             manager.createNotificationChannel(
                 NotificationChannel(

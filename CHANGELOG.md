@@ -31,6 +31,8 @@ GitHub release, so every release needs an entry here before its tag is pushed.
   deleted or renewed now go away, and the button never changes a payment already recorded.
 - The daily check moved later for good every time the phone was off or asleep at nine in the morning,
   until the reminders came at any hour. It now goes back to nine after every run.
+- Up to Android 12, notifications and widget were in the language of the phone instead of the one chosen
+  in the app. The title of the widget was so on every version.
 
 ## [1.6.0] - 2026-12-15
 

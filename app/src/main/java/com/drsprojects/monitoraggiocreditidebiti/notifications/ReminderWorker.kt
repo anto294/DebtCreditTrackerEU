@@ -18,6 +18,7 @@ import com.drsprojects.monitoraggiocreditidebiti.data.Position
 import com.drsprojects.monitoraggiocreditidebiti.domain.Digest
 import com.drsprojects.monitoraggiocreditidebiti.ui.Format
 import com.drsprojects.monitoraggiocreditidebiti.ui.LoadPreferences
+import com.drsprojects.monitoraggiocreditidebiti.ui.inAppLanguage
 import com.drsprojects.monitoraggiocreditidebiti.domain.Pending
 import com.drsprojects.monitoraggiocreditidebiti.domain.Reminders
 import com.drsprojects.monitoraggiocreditidebiti.domain.SubscriptionReminder
@@ -29,6 +30,9 @@ import java.util.concurrent.TimeUnit
 
 /** Periodic check: records automatic payments and notifies upcoming due dates. */
 open class ReminderWorker(context: Context, parameters: WorkerParameters) : CoroutineWorker(context, parameters) {
+
+    /** What the notifications are written with: in the language chosen for the app. */
+    private val texts by lazy { applicationContext.inAppLanguage() }
 
     override suspend fun doWork(): Result {
         val preferences = ReminderPreferences(applicationContext)
@@ -48,7 +52,7 @@ open class ReminderWorker(context: Context, parameters: WorkerParameters) : Coro
         if (settings.enabled) {
             val reminders = Reminders.due(positions, payments, today, settings.leadDays, settings.overdueEvery)
             val shown = preferences.shownKeys()
-            reminders.filterNot { it.key in shown }.forEach { Notifier.show(applicationContext, it) }
+            reminders.filterNot { it.key in shown }.forEach { Notifier.show(texts, it) }
             val renewals = Subscriptions.reminders(dao.subscriptionsOnce(), today, settings.leadDays)
             renewals.filterNot { it.key in shown }.forEach { showRenewal(it) }
             // Only current keys are kept, so the list does not grow forever.
@@ -63,7 +67,7 @@ open class ReminderWorker(context: Context, parameters: WorkerParameters) : Coro
         // The dot on the app icon follows the notification: it is posted while something is due or late.
         val pending = Pending.summarize(positions, payments, today)
         if (settings.badge && !pending.isEmpty) {
-            Notifier.showPending(applicationContext, pending)
+            Notifier.showPending(texts, pending)
         } else {
             Notifier.clearPending(applicationContext)
         }
@@ -83,22 +87,21 @@ open class ReminderWorker(context: Context, parameters: WorkerParameters) : Coro
     }
 
     private fun showRenewal(renewal: SubscriptionReminder) {
-        val context = applicationContext
         val whenText = if (renewal.daysLeft == 0) {
-            context.getString(R.string.subscription_today)
+            texts.getString(R.string.subscription_today)
         } else {
-            context.resources.getQuantityString(R.plurals.subscription_in_days, renewal.daysLeft, renewal.daysLeft)
+            texts.resources.getQuantityString(R.plurals.subscription_in_days, renewal.daysLeft, renewal.daysLeft)
         }
-        val text = context.getString(
+        val text = texts.getString(
             R.string.subscription_reminder_text,
             renewal.subscription.name,
             Format.money(renewal.subscription.amount),
             whenText,
         )
         Notifier.showSummary(
-            context,
+            texts,
             renewal.key.hashCode(),
-            context.getString(R.string.subscription_reminder_title),
+            texts.getString(R.string.subscription_reminder_title),
             text,
             monthly = false,
         )
@@ -115,23 +118,23 @@ open class ReminderWorker(context: Context, parameters: WorkerParameters) : Coro
         val digest = Digest.monthly(positions, payments, incomes, today)
         val month = digest.month.toString()
         if (!digest.isEmpty && preferences.digestMonth != month) {
-            val text = applicationContext.getString(
+            val text = texts.getString(
                 R.string.digest_text,
                 Format.money(digest.toPay),
                 Format.money(digest.toReceive),
             )
-            Notifier.showSummary(applicationContext, Notifier.DIGEST_ID, applicationContext.getString(R.string.digest_title), text)
+            Notifier.showSummary(texts, Notifier.DIGEST_ID, texts.getString(R.string.digest_title), text)
             preferences.digestMonth = month
         }
         val threshold = LoadPreferences(applicationContext).threshold()
         val percent = digest.loadPercent
         if (percent != null && digest.isHeavy(threshold) && preferences.loadAlertMonth != month) {
-            val text = applicationContext.getString(
+            val text = texts.getString(
                 R.string.load_alert_text,
                 Format.percent(percent),
                 Format.percent(threshold),
             )
-            Notifier.showSummary(applicationContext, Notifier.LOAD_ALERT_ID, applicationContext.getString(R.string.load_alert_title), text)
+            Notifier.showSummary(texts, Notifier.LOAD_ALERT_ID, texts.getString(R.string.load_alert_title), text)
             preferences.loadAlertMonth = month
         }
     }

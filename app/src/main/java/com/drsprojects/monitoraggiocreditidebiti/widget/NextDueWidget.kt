@@ -14,6 +14,7 @@ import com.drsprojects.monitoraggiocreditidebiti.data.PositionType
 import com.drsprojects.monitoraggiocreditidebiti.domain.Analytics
 import com.drsprojects.monitoraggiocreditidebiti.security.LockPreferences
 import com.drsprojects.monitoraggiocreditidebiti.ui.Format
+import com.drsprojects.monitoraggiocreditidebiti.ui.inAppLanguage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -61,7 +62,10 @@ object NextDueWidget {
 
     suspend fun render(context: Context, manager: AppWidgetManager, ids: IntArray) {
         val app = context.applicationContext
+        val texts = app.inAppLanguage()
         val views = RemoteViews(app.packageName, R.layout.widget_next_due)
+        // Also the title: the launcher reads the text of the layout in the language of the phone.
+        views.setTextViewText(R.id.widget_title, texts.getString(R.string.widget_title))
         views.setOnClickPendingIntent(
             R.id.widget_root,
             PendingIntent.getActivity(
@@ -74,13 +78,13 @@ object NextDueWidget {
 
         if (LockPreferences(app).enabled) {
             // With the app lock on, amounts must not be readable from the home screen.
-            showMessage(views, app.getString(R.string.widget_locked))
+            showMessage(views, texts.getString(R.string.widget_locked))
         } else {
             val dao = app.container.dao
             val today = LocalDate.now()
             val upcoming = Analytics.overview(dao.positionsOnce(), dao.paymentsOnce(), today, ROWS).upcoming
             if (upcoming.isEmpty()) {
-                showMessage(views, app.getString(R.string.widget_empty))
+                showMessage(views, texts.getString(R.string.widget_empty))
             } else {
                 upcoming.forEachIndexed { i, item ->
                     val debt = item.position.type == PositionType.DEBT
@@ -90,7 +94,7 @@ object NextDueWidget {
                     val date = Format.date(item.installment.dueDate)
                     views.setTextViewText(
                         dateIds[i],
-                        if (overdue) app.getString(R.string.widget_overdue, date) else date,
+                        if (overdue) texts.getString(R.string.widget_overdue, date) else date,
                     )
                     views.setTextViewText(amountIds[i], Format.money(item.remaining))
                     views.setTextColor(
