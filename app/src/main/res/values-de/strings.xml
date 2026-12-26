@@ -141,6 +141,9 @@
     <string name="record_automatically_description">Jede Rate wird an ihrem Fälligkeitstag als bezahlt markiert.</string>
     <string name="missing_fields">Fehlt: %1$s</string>
     <string name="save">Speichern</string>
+    <string name="leave_form_title">Ohne Speichern verlassen?</string>
+    <string name="leave_form_text">Deine Eingaben gehen verloren.</string>
+    <string name="leave">Verlassen</string>
     <string name="missing_name">Name</string>
     <string name="missing_amount">Betrag</string>
     <string name="missing_rate">Zinssatz</string>

@@ -147,6 +147,9 @@
     <string name="record_automatically_description">Cada cuota se marca como pagada en su fecha de vencimiento.</string>
     <string name="missing_fields">Falta: %1$s</string>
     <string name="save">Guardar</string>
+    <string name="leave_form_title">¿Salir sin guardar?</string>
+    <string name="leave_form_text">Perderás lo que has introducido.</string>
+    <string name="leave">Salir</string>
     <string name="missing_name">Nombre</string>
     <string name="missing_amount">Importe</string>
     <string name="missing_rate">Tipo</string>

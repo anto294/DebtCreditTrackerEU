@@ -1,5 +1,7 @@
 package com.drsprojects.monitoraggiocreditidebiti.ui
 
+import androidx.activity.OnBackPressedDispatcher
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -227,6 +229,31 @@ class ScreensTest {
         rule.onNodeWithTag("repayment-confirm").performClick()
 
         assertEquals(9000.0, saved!!.prepayments.single().amount, 1e-9)
+    }
+
+    @Test
+    fun leavingTheFormAsksOnlyWhenSomethingWouldBeLost() {
+        var left = 0
+        lateinit var system: OnBackPressedDispatcher
+        rule.setContent {
+            system = LocalOnBackPressedDispatcherOwner.current!!.onBackPressedDispatcher
+            FormContent(type = PositionType.DEBT, existing = mortgage, onSave = {}, onBack = { left++ })
+        }
+        rule.onNodeWithTag("leave-form").performClick()
+        assertEquals("Nothing has changed: it leaves at once", 1, left)
+
+        rule.onNodeWithTag("name").performTextInput("New ")
+        rule.onNodeWithTag("leave-form").performClick()
+        rule.onNodeWithTag("confirm-leave").assertExists()
+        rule.onNodeWithTag("dismiss").performClick()
+        rule.onNodeWithTag("confirm-leave").assertDoesNotExist()
+
+        // The same with the system gesture, on the first step.
+        rule.runOnUiThread { system.onBackPressed() }
+        rule.onNodeWithTag("confirm-leave").assertExists()
+        assertEquals(1, left)
+        rule.onNodeWithTag("confirm-leave").performClick()
+        assertEquals(2, left)
     }
 
     @Test

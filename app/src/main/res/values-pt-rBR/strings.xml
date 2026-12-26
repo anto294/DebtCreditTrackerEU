@@ -147,6 +147,9 @@
     <string name="record_automatically_description">Cada parcela é marcada como paga na data de vencimento.</string>
     <string name="missing_fields">Falta: %1$s</string>
     <string name="save">Salvar</string>
+    <string name="leave_form_title">Sair sem salvar?</string>
+    <string name="leave_form_text">O que você preencheu será perdido.</string>
+    <string name="leave">Sair</string>
     <string name="missing_name">Nome</string>
     <string name="missing_amount">Valor</string>
     <string name="missing_rate">Taxa</string>

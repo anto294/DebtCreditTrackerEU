@@ -141,6 +141,9 @@
     <string name="record_automatically_description">Each installment is marked as paid on its due date.</string>
     <string name="missing_fields">Missing: %1$s</string>
     <string name="save">Save</string>
+    <string name="leave_form_title">Leave without saving?</string>
+    <string name="leave_form_text">What you entered will be lost.</string>
+    <string name="leave">Leave</string>
     <string name="missing_name">Name</string>
     <string name="missing_amount">Amount</string>
     <string name="missing_rate">Rate</string>

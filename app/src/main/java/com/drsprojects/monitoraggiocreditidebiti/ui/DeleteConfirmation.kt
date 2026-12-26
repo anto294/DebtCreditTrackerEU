@@ -56,7 +56,9 @@ fun ConfirmDialog(
                 Text(if (remaining > 0) stringResource(R.string.action_in_seconds, confirmLabel, remaining) else confirmLabel)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = {
+            TextButton(onClick = onDismiss, modifier = Modifier.testTag("dismiss")) { Text(stringResource(R.string.cancel)) }
+        },
     )
 }
 

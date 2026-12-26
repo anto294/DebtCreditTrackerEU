@@ -268,8 +268,17 @@ internal fun FormContent(
     val reducedMotion = rememberReducedMotion()
     // Every step starts from the top.
     LaunchedEffect(step) { scrollState.scrollTo(0) }
+
+    // Leaving asks first when something would be lost: what is in the form now is not what it was opened with.
+    val entered = listOf(
+        name, counterparty, category, principal, annualRate, termText, unit, upfrontFees, installmentFee,
+        firstDueEpochDay, startDate.toEpochDay(), notes, autoPay, reminderMask,
+    )
+    val openedWith = rememberSaveable { entered }
+    val changed = entered != openedWith
+    var confirmLeaving by rememberSaveable { mutableStateOf(false) }
     // Back goes to the previous step before leaving the form.
-    BackHandler(enabled = step > 0) { step-- }
+    BackHandler(enabled = step > 0 || changed) { if (step > 0) step-- else confirmLeaving = true }
 
     Scaffold(
         topBar = {
@@ -286,7 +295,10 @@ internal fun FormContent(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    IconButton(
+                        onClick = { if (changed) confirmLeaving = true else onBack() },
+                        modifier = Modifier.testTag("leave-form"),
+                    ) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
@@ -527,6 +539,17 @@ internal fun FormContent(
 
     if (showSchedule && draft != null) {
         ScheduleDialog(position = draft, onClose = { showSchedule = false })
+    }
+
+    if (confirmLeaving) {
+        ConfirmDialog(
+            title = stringResource(R.string.leave_form_title),
+            text = stringResource(R.string.leave_form_text),
+            confirmLabel = stringResource(R.string.leave),
+            onConfirm = onBack,
+            onDismiss = { confirmLeaving = false },
+            tag = "confirm-leave",
+        )
     }
 }
 

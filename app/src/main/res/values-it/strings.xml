@@ -146,6 +146,9 @@
     <string name="record_automatically_description">Alla scadenza, ogni rata viene segnata come pagata.</string>
     <string name="missing_fields">Da completare: %1$s</string>
     <string name="save">Salva</string>
+    <string name="leave_form_title">Uscire senza salvare?</string>
+    <string name="leave_form_text">Quello che hai inserito andrà perso.</string>
+    <string name="leave">Esci</string>
     <string name="missing_name">Nome</string>
     <string name="missing_amount">Importo</string>
     <string name="missing_rate">TAN</string>
