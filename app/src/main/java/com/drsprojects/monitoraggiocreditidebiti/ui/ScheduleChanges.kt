@@ -115,8 +115,10 @@ fun ScheduleChanges(position: Position, summary: PositionSummary, today: LocalDa
 
     if (changingRate) {
         RateChangeDialog(
-            position = position,
             suggestedInstallment = summary.nextInstallment?.number ?: 1,
+            // Not the term typed in the form: extra payments may have made the schedule shorter, and a new rate
+            // from an installment that no longer exists would do nothing.
+            lastInstallment = summary.totalCount,
             onConfirm = { change ->
                 val others = position.rateChanges.filterNot { it.fromInstallment == change.fromInstallment }
                 onSave(position.copy(rateChanges = (others + change).sortedBy { it.fromInstallment }))
@@ -151,16 +153,16 @@ private fun ChangeEntry(text: String, onDelete: () -> Unit) {
 
 @Composable
 private fun RateChangeDialog(
-    position: Position,
     suggestedInstallment: Int,
+    lastInstallment: Int,
     onConfirm: (RateChange) -> Unit,
     onDismiss: () -> Unit,
 ) {
     var fromText by rememberSaveable { mutableStateOf(suggestedInstallment.toString()) }
     var rateText by rememberSaveable { mutableStateOf("") }
     // A new rate applies to the installments still to come: the ones already settled keep their amount.
-    val earliest = suggestedInstallment.coerceIn(1, position.termMonths)
-    val from = fromText.trim().toIntOrNull()?.takeIf { it in earliest..position.termMonths }
+    val earliest = suggestedInstallment.coerceIn(1, lastInstallment.coerceAtLeast(1))
+    val from = fromText.trim().toIntOrNull()?.takeIf { it in earliest..lastInstallment }
     val rate = Format.parseRate(rateText)
 
     AlertDialog(
@@ -173,7 +175,7 @@ private fun RateChangeDialog(
                     onValueChange = { fromText = it },
                     label = { Text(stringResource(R.string.from_installment)) },
                     isError = from == null,
-                    supportingText = { Text(stringResource(R.string.rate_change_from_hint, earliest, position.termMonths)) },
+                    supportingText = { Text(stringResource(R.string.rate_change_from_hint, earliest, lastInstallment)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 )
