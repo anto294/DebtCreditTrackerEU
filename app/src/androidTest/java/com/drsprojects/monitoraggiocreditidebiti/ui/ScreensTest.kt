@@ -201,6 +201,19 @@ class ScreensTest {
     }
 
     @Test
+    fun anEntryWithoutAFirstDueDateKeepsItsDueDatesWhenItIsEdited() {
+        // Its installments fall on 28 February, 31 March, 30 April: a first date stored on the 28th would move them.
+        val old = mortgage.copy(startDate = LocalDate.of(2025, 1, 31), firstDueDate = null)
+        var saved: Position? = null
+        rule.setContent { FormContent(type = PositionType.DEBT, existing = old, onSave = { saved = it }, onBack = {}) }
+
+        repeat(3) { rule.onNodeWithTag("step-next").performClick() }
+        rule.onNodeWithTag("save").performClick()
+
+        assertEquals(old, saved)
+    }
+
+    @Test
     fun formEnablesSaveOnlyWithRequiredFields() {
         var saved: Position? = null
         rule.setContent {

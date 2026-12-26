@@ -210,6 +210,11 @@ internal fun FormContent(
     val installmentFeeAmount = if (installmentFee.isBlank()) 0.0 else Format.parseAmount(installmentFee)
     val firstDueDate = LocalDate.ofEpochDay(firstDueEpochDay)
     val startDate = if (useDisbursementDate) LocalDate.ofEpochDay(startEpochDay) else firstDueDate.minusMonths(1)
+    // The entries made before version 1.2.0 have no date of their own for the first installment: it is due one month
+    // after the disbursement. It stays so until the dates change: once stored, a 31st that February shortens to the
+    // 28th would move all the following installments to the 28th.
+    val impliedFirstDueDate = existing?.takeIf { it.firstDueDate == null && it.startDate == startDate }
+        ?.let { Amortization.dueDate(it, 1) }
     // The first installment may fall on the disbursement date, but not before it.
     val validFirstDueDate = !firstDueDate.isBefore(startDate)
 
@@ -229,7 +234,7 @@ internal fun FormContent(
             notes = notes.trim(),
             autoPay = autoPay,
             category = category,
-            firstDueDate = firstDueDate,
+            firstDueDate = firstDueDate.takeUnless { it == impliedFirstDueDate },
             upfrontFees = upfrontFeesAmount,
             installmentFee = installmentFeeAmount,
             rateChanges = existing?.rateChanges.orEmpty(),
