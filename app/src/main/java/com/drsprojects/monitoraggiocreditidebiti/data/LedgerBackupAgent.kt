@@ -53,7 +53,7 @@ class LedgerBackupAgent : BackupAgentHelper() {
 
     private fun isDeviceTransfer(data: FullBackupDataOutput): Boolean =
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
-            data.transportFlags and FLAG_DEVICE_TO_DEVICE_TRANSFER != 0
+            (data.transportFlags and FLAG_DEVICE_TO_DEVICE_TRANSFER) != 0
 
     companion object {
         /** What Google accepts for one app; the system tells the real value from Android 8. */
