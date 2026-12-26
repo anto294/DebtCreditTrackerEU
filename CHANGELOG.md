@@ -12,7 +12,12 @@ GitHub release, so every release needs an entry here before its tag is pushed.
   or the app was closed by Android, while choosing where to save the file. The password is now kept, or
   asked again. **If you protected a backup with a password, export it again.**
 
+### Added
+- US dollar and Brazilian real among the currencies. An amount can also be pasted with its currency when that
+  has letters, such as "R$ 1.234,50" or "CHF 100".
+
 ### Changed
+- Leaving the form of a debt or credit asks first when something you entered would be lost.
 - Turning on "Record installments automatically" for an existing entry, or moving its due dates into the
   past, says how many installments it marks as paid.
 - The Bulgarian lev is no longer offered among the currencies: Bulgaria has used the euro since 2026.
