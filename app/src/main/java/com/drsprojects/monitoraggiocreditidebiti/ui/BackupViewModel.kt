@@ -49,13 +49,8 @@ class BackupViewModel(
     private fun work(block: suspend () -> Unit) {
         if (_busy.value) return
         _busy.value = true
-        job = viewModelScope.launch {
-            try {
-                block()
-            } finally {
-                _busy.value = false
-            }
-        }
+        // Not in a "finally" of the block: cancelled before it starts, it would never get there.
+        job = viewModelScope.launch { block() }.apply { invokeOnCompletion { _busy.value = false } }
     }
 
     // The password of the export in progress, while the user picks where to save the file. It is kept here and not
