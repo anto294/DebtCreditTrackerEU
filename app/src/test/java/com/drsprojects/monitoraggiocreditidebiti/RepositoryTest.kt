@@ -32,8 +32,8 @@ private class FakeDao(private val inTransaction: () -> Boolean = { true }) : Led
     override fun observePositions(): Flow<List<Position>> = flowOf(positions.values.toList())
     override fun observePosition(id: Long): Flow<Position?> = flowOf(positions[id])
     override fun observePayments(): Flow<List<Payment>> = flowOf(payments.values.filterNot { it.voided })
-    override fun observeRecordedInstallments(positionId: Long): Flow<List<Int>> =
-        flowOf(payments.keys.filter { it.first == positionId }.map { it.second })
+    override fun observeRecords(positionId: Long): Flow<List<Payment>> =
+        flowOf(payments.values.filter { it.positionId == positionId })
     override suspend fun positionsOnce() = positions.values.toList()
     override suspend fun positionOnce(id: Long) = positions[id]
     override suspend fun paymentsFor(positionId: Long) = payments.values.filter { it.positionId == positionId }
@@ -215,6 +215,18 @@ class RepositoryTest {
 
         // Four installments are now due, but only 3 and 4 are assumed paid.
         assertEquals(listOf(3, 4), recordedInstallments())
+    }
+
+    @Test
+    fun aLongerTermLeavesTheInstallmentsItAddsToSettle() = runBlocking {
+        repo.save(position(LocalDate.of(2025, 1, 1)).copy(termMonths = 2), today) // 1 February and 1 March
+        val saved = dao.positions.getValue(1)
+
+        // The first due date is the one it already had, now written explicitly.
+        repo.save(saved.copy(termMonths = 12, firstDueDate = LocalDate.of(2025, 2, 1)), today)
+
+        // The installment of 1 April is late: only a change of the due dates assumes that the past was paid.
+        assertEquals(listOf(1, 2), recordedInstallments())
     }
 
     @Test

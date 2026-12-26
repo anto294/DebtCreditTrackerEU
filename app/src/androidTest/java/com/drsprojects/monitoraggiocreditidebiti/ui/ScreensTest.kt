@@ -1,6 +1,9 @@
 package com.drsprojects.monitoraggiocreditidebiti.ui
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.unit.Density
@@ -17,6 +20,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.drsprojects.monitoraggiocreditidebiti.data.Payment
 import com.drsprojects.monitoraggiocreditidebiti.data.Position
 import com.drsprojects.monitoraggiocreditidebiti.data.PositionType
 import org.junit.Assert.assertEquals
@@ -169,8 +173,9 @@ class ScreensTest {
     fun turningOnAutomaticRecordingSaysThatItSettlesWhatIsLate() {
         val first = LocalDate.now().minusMonths(2).minusDays(3)
         val late = mortgage.copy(startDate = first.minusMonths(1), firstDueDate = first) // three installments are due
+        val paid = Payment(positionId = late.id, installmentNumber = 1, paidOn = first, amount = 1000.0)
         rule.setContent {
-            FormContent(type = PositionType.DEBT, existing = late, onSave = {}, onBack = {}, recorded = listOf(1))
+            FormContent(type = PositionType.DEBT, existing = late, onSave = {}, onBack = {}, records = listOf(paid))
         }
         repeat(3) { rule.onNodeWithTag("step-next").performClick() }
         rule.onNodeWithTag("settled-on-save").assertDoesNotExist()
@@ -178,6 +183,21 @@ class ScreensTest {
         rule.onNodeWithTag("auto-pay").performClick()
 
         rule.onNodeWithTag("settled-on-save").performScrollTo().assertTextContains("2", substring = true)
+    }
+
+    @Test
+    fun movingTheDueDatesIntoThePastSaysWhatItSettles() {
+        val first = LocalDate.now().minusMonths(2).minusDays(3)
+        val past = mortgage.copy(startDate = first.minusMonths(1), firstDueDate = first) // three installments are due
+        // The form keeps the dates it was opened with, while the entry they are compared with changes.
+        var stored by mutableStateOf(past)
+        rule.setContent { FormContent(type = PositionType.DEBT, existing = stored, onSave = {}, onBack = {}) }
+        repeat(2) { rule.onNodeWithTag("step-next").performClick() }
+        rule.onNodeWithTag("settled-on-save").assertDoesNotExist()
+
+        stored = past.copy(startDate = LocalDate.now(), firstDueDate = LocalDate.now().plusMonths(1))
+
+        rule.onNodeWithTag("settled-on-save").performScrollTo().assertTextContains("3", substring = true)
     }
 
     @Test

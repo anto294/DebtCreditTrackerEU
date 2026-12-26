@@ -74,6 +74,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.drsprojects.monitoraggiocreditidebiti.R
 import com.drsprojects.monitoraggiocreditidebiti.data.Category
+import com.drsprojects.monitoraggiocreditidebiti.data.Payment
 import com.drsprojects.monitoraggiocreditidebiti.data.Position
 import com.drsprojects.monitoraggiocreditidebiti.data.PositionType
 import com.drsprojects.monitoraggiocreditidebiti.domain.Amortization
@@ -95,9 +96,9 @@ fun FormScreen(
         if (id == 0L) flowOf<Position?>(null) else vm.observePosition(id)
     }.collectAsStateWithLifecycle(initialValue = null)
 
-    val recorded by remember(id) {
-        if (id == 0L) flowOf(emptyList()) else vm.observeRecordedInstallments(id)
-    }.collectAsStateWithLifecycle(initialValue = emptyList())
+    val records by remember(id) {
+        if (id == 0L) flowOf(emptyList()) else vm.observeRecords(id)
+    }.collectAsStateWithLifecycle(initialValue = null)
 
     val positions by vm.positions.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -108,7 +109,7 @@ fun FormScreen(
             .filter { Counterparties.key(it) !in hiddenNames }
     }
 
-    if (id != 0L && existing == null) {
+    if (id != 0L && (existing == null || records == null)) {
         Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.loading)) }) }) { padding ->
             Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
@@ -124,7 +125,7 @@ fun FormScreen(
                 vm.save(position)
             },
             onBack = onDone,
-            recorded = recorded,
+            records = records.orEmpty(),
             knownCounterparties = knownCounterparties,
             onForgetCounterparty = {
                 counterpartyPrefs.hide(it)
@@ -141,7 +142,7 @@ internal fun FormContent(
     existing: Position?,
     onSave: (Position) -> Unit,
     onBack: () -> Unit,
-    recorded: List<Int> = emptyList(),
+    records: List<Payment> = emptyList(),
     knownCounterparties: List<String> = emptyList(),
     onForgetCounterparty: (String) -> Unit = {},
 ) {
@@ -308,7 +309,7 @@ internal fun FormContent(
                             onClick = {
                                 if (isValid && !saving) {
                                     saving = true
-                                    onSave(draft!!)
+                                    onSave(draft)
                                 }
                             },
                             enabled = isValid && !saving,
@@ -462,12 +463,8 @@ internal fun FormContent(
                         )
                     }
                 }
-                val pastDueCount = if (existing == null && draft != null) {
-                    Amortization.dueCount(draft, LocalDate.now())
-                } else {
-                    0
-                }
-                SettledOnSaveNotice(pastDueCount, isDebt)
+                val past = draft?.let { Amortization.assumedPastPayments(it, records, LocalDate.now(), existing) }
+                SettledOnSaveNotice(past.orEmpty().size, isDebt)
                 OutlinedTextField(
                     value = notes,
                     onValueChange = { notes = it },
@@ -486,12 +483,8 @@ internal fun FormContent(
                     tag = "auto-pay",
                 )
                 // Turned on for an entry that already exists, it settles at once the installments that are late.
-                val lateCount = if (existing != null && !existing.autoPay && autoPay && draft != null) {
-                    Amortization.dueCount(draft, LocalDate.now(), recorded)
-                } else {
-                    0
-                }
-                SettledOnSaveNotice(lateCount, isDebt)
+                val late = draft?.takeIf { existing != null }?.let { Amortization.automaticPayments(it, records, LocalDate.now()) }
+                SettledOnSaveNotice(late.orEmpty().size, isDebt)
             }
 
             if (step == 3) FormSection(stringResource(R.string.reminder)) {

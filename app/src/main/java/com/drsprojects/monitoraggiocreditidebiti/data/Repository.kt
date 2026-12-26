@@ -21,7 +21,8 @@ class LedgerRepository(
 
     fun observePosition(id: Long): Flow<Position?> = dao.observePosition(id)
 
-    fun observeRecordedInstallments(positionId: Long): Flow<List<Int>> = dao.observeRecordedInstallments(positionId)
+    /** Every record of a position, voided ones included: what [save] takes into account. */
+    fun observeRecords(positionId: Long): Flow<List<Payment>> = dao.observeRecords(positionId)
 
     val incomes: Flow<List<Income>> = dao.observeIncomes()
 
@@ -66,12 +67,8 @@ class LedgerRepository(
                 val result = Amortization.reconcile(position, dao.paymentsFor(position.id), today)
                 result.toDelete.forEach { dao.deletePayment(position.id, it) }
                 dao.recordPayments(result.toUpdate)
-                if (previous.startDate != position.startDate ||
-                    previous.firstDueDate != position.firstDueDate
-                ) {
-                    val existing = dao.paymentsFor(position.id)
-                    dao.recordPayments(Amortization.assumedPastPayments(position, existing, today, previous))
-                }
+                val existing = dao.paymentsFor(position.id)
+                dao.recordPayments(Amortization.assumedPastPayments(position, existing, today, previous))
             }
             syncDueDates(today)
         }

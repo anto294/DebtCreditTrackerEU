@@ -174,8 +174,8 @@ object Amortization {
 
     /**
      * Installments assumed already paid when a past date is entered: those due up to [today].
-     * When editing a position ([previous]) only those not yet due before count,
-     * so installments already in arrears stay so.
+     * When editing a position ([previous]) only those that a change of the due dates moves into the past count,
+     * so installments already in arrears stay so, and a longer term alone settles nothing.
      */
     fun assumedPastPayments(
         position: Position,
@@ -183,13 +183,14 @@ object Amortization {
         today: LocalDate,
         previous: Position? = null,
     ): List<Payment> {
+        if (previous != null && dueDate(previous, 1) == dueDate(position, 1)) return emptyList()
         val dueBefore = previous?.let { dueCount(it, today) } ?: 0
         return dueUnrecorded(position, existing, today).filter { it.installmentNumber > dueBefore }
     }
 
-    /** Number of installments due no later than [today], leaving out the [recorded] ones. */
-    fun dueCount(position: Position, today: LocalDate, recorded: Collection<Int> = emptySet()): Int =
-        schedule(position).count { !it.dueDate.isAfter(today) && it.number !in recorded }
+    /** Number of installments due no later than [today]. */
+    fun dueCount(position: Position, today: LocalDate): Int =
+        schedule(position).count { !it.dueDate.isAfter(today) }
 
     private fun dueUnrecorded(position: Position, existing: List<Payment>, today: LocalDate): List<Payment> {
         val recorded = existing.map { it.installmentNumber }.toSet()
