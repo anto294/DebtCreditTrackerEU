@@ -229,6 +229,7 @@
     <string name="recalculation_note">Die Rate wird auf Basis der Restschuld neu berechnet.</string>
     <string name="principal_repaid">Getilgter Betrag (%1$s)</string>
     <string name="outstanding_value">Restbetrag: %1$s</string>
+    <string name="outstanding_besides_due">Restbetrag: %1$s, zuzüglich der bereits fälligen Raten</string>
     <string name="payoff">Vollständig tilgen</string>
     <string name="extra_payment_date">Zahlungsdatum</string>
     <string name="extra_payment_date_error">Das Datum muss zwischen der Auszahlung und heute liegen.</string>

@@ -229,6 +229,7 @@
     <string name="recalculation_note">The installment is recalculated based on the outstanding balance.</string>
     <string name="principal_repaid">Principal repaid (%1$s)</string>
     <string name="outstanding_value">Outstanding: %1$s</string>
+    <string name="outstanding_besides_due">Outstanding: %1$s, besides the installments already due</string>
     <string name="payoff">Repay in full</string>
     <string name="extra_payment_date">Payment date</string>
     <string name="extra_payment_date_error">The date must be between disbursement and today.</string>

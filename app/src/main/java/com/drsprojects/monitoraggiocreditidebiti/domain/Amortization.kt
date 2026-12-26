@@ -39,7 +39,13 @@ data class PositionSummary(
 ) {
     /** No installments left to settle. */
     val isClosed: Boolean get() = nextInstallment == null
+
+    /** Share of the installments settled, from 0 to 1. Repaid in full before the first one, there are none: all done. */
+    val progress: Float get() = if (totalCount == 0) 1f else paidCount.toFloat() / totalCount
 }
+
+/** The most an extra payment can repay on a given day, and the first installment it changes. */
+data class Repayable(val amount: Double, val fromInstallment: Int)
 
 /** Changes needed to the payments after the schedule changes. */
 data class Reconciliation(
@@ -96,7 +102,7 @@ object Amortization {
         while (number <= lastNumber && balance > 0.0) {
             val date = dueDate(position, number)
             // Extra repayments made before this due date.
-            while (nextPrepayment < prepayments.size && prepayments[nextPrepayment].date < date) {
+            while (nextPrepayment < prepayments.size && prepayments[nextPrepayment].changes(number, date)) {
                 val prepayment = prepayments[nextPrepayment++]
                 balance = toCents((balance - prepayment.amount).coerceAtLeast(0.0))
                 if (balance <= 0.0) break
@@ -250,22 +256,38 @@ object Amortization {
         val installments = schedule(position)
         val recorded = payments.filterNot { it.voided }.associateBy { it.installmentNumber }
         val (paid, open) = installments.partition { recorded[it.number]?.partial == false }
-        // A partial payment covers the installment's fee and interest first, then principal.
-        val principalFromPartials = open.sumOf { installment ->
-            recorded[installment.number]
-                ?.let { (it.amount - installment.interestPart - installment.fee).coerceIn(0.0, installment.principalPart) }
-                ?: 0.0
-        }
-        val repaid = paid.sumOf { it.principalPart } + principalFromPartials + position.prepayments.sumOf { it.amount }
         return PositionSummary(
             currentInstallment = (open.firstOrNull() ?: installments.lastOrNull())?.amount ?: 0.0,
             paidCount = paid.size,
             totalCount = installments.size,
-            balance = toCents(position.principal - repaid).coerceAtLeast(0.0),
+            balance = principalLeft(open, recorded),
             totalInterest = installments.sumOf { it.interestPart },
             nextInstallment = open.firstOrNull(),
             overdueCount = open.count { it.dueDate.isBefore(today) },
             endDate = installments.lastOrNull()?.dueDate,
+        )
+    }
+
+    /** Principal still to settle in the [open] installments: a partial payment goes to the fee and the interest first. */
+    private fun principalLeft(open: List<Installment>, recorded: Map<Int, Payment>): Double = toCents(
+        open.sumOf {
+            val partial = recorded[it.number]?.amount ?: 0.0
+            it.principalPart - (partial - it.interestPart - it.fee).coerceIn(0.0, it.principalPart)
+        },
+    )
+
+    /**
+     * What an extra payment made on [date] can repay. The installments already due that day are left out: they stay to
+     * be paid as they are, and repaying them here too would count them twice. The ones paid ahead of their due date
+     * are not changed either.
+     */
+    fun repayable(position: Position, payments: List<Payment>, date: LocalDate): Repayable {
+        val recorded = payments.filterNot { it.voided }.associateBy { it.installmentNumber }
+        val paidByThen = recorded.values.filter { !it.partial && !it.paidOn.isAfter(date) }.maxOfOrNull { it.installmentNumber } ?: 0
+        val changed = schedule(position).filter { it.dueDate.isAfter(date) && it.number > paidByThen }
+        return Repayable(
+            amount = principalLeft(changed.filter { recorded[it.number]?.partial != false }, recorded),
+            fromInstallment = changed.firstOrNull()?.number ?: 1,
         )
     }
 }

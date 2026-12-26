@@ -181,7 +181,9 @@ object Backup {
                     it.rateChanges.all { change ->
                         change.fromInstallment >= 1 && change.annualRate.inRange(0.0, MAX_RATE)
                     } &&
-                    it.prepayments.all { prepayment -> prepayment.amount > 0 && prepayment.amount <= MAX_AMOUNT },
+                    it.prepayments.all { prepayment ->
+                        prepayment.amount > 0 && prepayment.amount <= MAX_AMOUNT && prepayment.fromInstallment >= 1
+                    },
             ) { "Invalid position: ${it.name}" }
         }
         val ids = positions.map { it.id }.toSet()

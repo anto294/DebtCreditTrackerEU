@@ -236,6 +236,7 @@
     <string name="recalculation_note">La rata viene ricalcolata sul residuo.</string>
     <string name="principal_repaid">Capitale versato (%1$s)</string>
     <string name="outstanding_value">Residuo: %1$s</string>
+    <string name="outstanding_besides_due">Residuo: %1$s, oltre alle rate già scadute</string>
     <string name="payoff">Estingui tutto</string>
     <string name="extra_payment_date">Data versamento</string>
     <string name="extra_payment_date_error">La data deve essere tra l’erogazione e oggi.</string>

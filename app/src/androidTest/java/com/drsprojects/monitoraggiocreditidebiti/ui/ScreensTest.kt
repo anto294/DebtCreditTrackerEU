@@ -23,6 +23,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.drsprojects.monitoraggiocreditidebiti.data.Payment
 import com.drsprojects.monitoraggiocreditidebiti.data.Position
 import com.drsprojects.monitoraggiocreditidebiti.data.PositionType
+import com.drsprojects.monitoraggiocreditidebiti.domain.Amortization
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -211,6 +212,21 @@ class ScreensTest {
         rule.onNodeWithTag("save").performClick()
 
         assertEquals(old, saved)
+    }
+
+    @Test
+    fun repayingInFullDoesNotIncludeTheInstallmentsAlreadyDue() {
+        val today = LocalDate.of(2025, 4, 15) // three installments of 1,000 are due, and none is paid
+        val summary = Amortization.summarize(mortgage, emptyList(), today)
+        var saved: Position? = null
+        rule.setContent { ScheduleChanges(mortgage, summary, emptyList(), today, onSave = { saved = it }) }
+
+        rule.onNodeWithTag("schedule-menu").performClick()
+        rule.onNodeWithTag("extra-repayment").performClick()
+        rule.onNodeWithTag("repay-in-full").performScrollTo().performClick()
+        rule.onNodeWithTag("repayment-confirm").performClick()
+
+        assertEquals(9000.0, saved!!.prepayments.single().amount, 1e-9)
     }
 
     @Test

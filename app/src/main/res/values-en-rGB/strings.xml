@@ -54,6 +54,7 @@
     <string name="income_installments">Monthly instalments</string>
     <string name="from_installment">From instalment number</string>
     <string name="recalculation_note">The instalment is recalculated based on the outstanding balance.</string>
+    <string name="outstanding_besides_due">Outstanding: %1$s, besides the instalments already due</string>
     <string name="no_open_installments">No open instalments.</string>
     <string name="color">Colour</string>
     <string name="reminders_description">A notification before the due date, on the day and when an instalment is late.</string>

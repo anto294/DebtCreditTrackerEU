@@ -186,7 +186,9 @@ fun DetailScreen(
                 }
                 item { AttachmentsCard(position, vm) }
                 if (!position.archived) {
-                    item { ScheduleChanges(position, summary, today, onSave = vm::updateSchedule) }
+                    item {
+                        ScheduleChanges(position, summary, paymentsByNumber.values.toList(), today, onSave = vm::updateSchedule)
+                    }
                     val next = open.firstOrNull()
                     if (position.type == PositionType.CREDIT && next != null) {
                         item {
@@ -329,7 +331,6 @@ private class Wording(type: PositionType) {
 /** Colored panel with progress ring and outstanding balance. */
 @Composable
 private fun ProgressPanel(position: Position, summary: PositionSummary, today: LocalDate) {
-    val fraction = if (summary.totalCount == 0) 0f else summary.paidCount.toFloat() / summary.totalCount
     // With large text the amount no longer fits next to the ring: it goes under it.
     SideBySide(
         Modifier
@@ -341,7 +342,7 @@ private fun ProgressPanel(position: Position, summary: PositionSummary, today: L
         stackedSpacing = 16.dp,
         minStartFraction = 0f,
         wrapEnd = true,
-        start = { ProgressRing(fraction) },
+        start = { ProgressRing(summary.progress) },
         end = { ProgressText(position, summary, today) },
     )
 }

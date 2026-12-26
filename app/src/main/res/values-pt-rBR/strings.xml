@@ -236,6 +236,7 @@
     <string name="recalculation_note">A parcela é recalculada sobre o saldo devedor.</string>
     <string name="principal_repaid">Valor amortizado (%1$s)</string>
     <string name="outstanding_value">Saldo devedor: %1$s</string>
+    <string name="outstanding_besides_due">Saldo devedor: %1$s, além das parcelas já vencidas</string>
     <string name="payoff">Quitar tudo</string>
     <string name="extra_payment_date">Data do pagamento</string>
     <string name="extra_payment_date_error">A data deve estar entre a liberação e hoje.</string>

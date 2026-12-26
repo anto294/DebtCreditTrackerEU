@@ -391,7 +391,7 @@ private fun PositionCard(position: Position, summary: PositionSummary, today: Lo
                 )
             }
             LinearProgressIndicator(
-                progress = { if (summary.totalCount == 0) 0f else summary.paidCount.toFloat() / summary.totalCount },
+                progress = { summary.progress },
                 modifier = Modifier.fillMaxWidth(),
             )
             SideBySide(

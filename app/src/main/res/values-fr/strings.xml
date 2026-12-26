@@ -236,6 +236,7 @@
     <string name="recalculation_note">L’échéance est recalculée sur le capital restant dû.</string>
     <string name="principal_repaid">Capital remboursé (%1$s)</string>
     <string name="outstanding_value">Restant dû : %1$s</string>
+    <string name="outstanding_besides_due">Restant dû : %1$s, hors échéances déjà échues</string>
     <string name="payoff">Tout rembourser</string>
     <string name="extra_payment_date">Date du paiement</string>
     <string name="extra_payment_date_error">La date doit être comprise entre le déblocage des fonds et aujourd’hui.</string>

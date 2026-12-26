@@ -1,12 +1,14 @@
 package com.drsprojects.monitoraggiocreditidebiti
 
 import com.drsprojects.monitoraggiocreditidebiti.data.Converters
+import com.drsprojects.monitoraggiocreditidebiti.data.Payment
 import com.drsprojects.monitoraggiocreditidebiti.data.Position
 import com.drsprojects.monitoraggiocreditidebiti.data.PositionType
 import com.drsprojects.monitoraggiocreditidebiti.data.Prepayment
 import com.drsprojects.monitoraggiocreditidebiti.data.PrepaymentEffect
 import com.drsprojects.monitoraggiocreditidebiti.data.RateChange
 import com.drsprojects.monitoraggiocreditidebiti.domain.Amortization
+import com.drsprojects.monitoraggiocreditidebiti.domain.PositionSummary
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -82,6 +84,75 @@ class AdvancedScheduleTest {
         assertTrue(summary.isClosed)
     }
 
+    /** The installments, of 1,000 each, are due from 1 February: on this day three are due. */
+    private val midApril = LocalDate.of(2025, 4, 15)
+
+    private fun payment(number: Int, amount: Double = 1000.0) =
+        Payment(positionId = 0, installmentNumber = number, paidOn = midApril, amount = amount, partial = amount < 1000.0)
+
+    /** The position after an extra payment on [date]: of [amount], or else of all that can be repaid. */
+    private fun repaid(
+        payments: List<Payment>,
+        date: LocalDate,
+        effect: PrepaymentEffect = PrepaymentEffect.REDUCE_TERM,
+        amount: Double? = null,
+    ): PositionSummary {
+        val repayable = Amortization.repayable(base, payments, date)
+        val extra = Prepayment(date, amount ?: repayable.amount, effect, repayable.fromInstallment)
+        return Amortization.summarize(base.copy(prepayments = listOf(extra)), payments, date)
+    }
+
+    @Test
+    fun repayingInFullLeavesOnlyTheInstallmentsAlreadyDue() {
+        val payments = listOf(payment(1), payment(2), payment(3, amount = 400.0)) // the third is late, paid in part
+        assertEquals(9000.0, Amortization.repayable(base, payments, midApril).amount, 1e-9)
+
+        val after = repaid(payments, midApril)
+        assertEquals(3, after.nextInstallment?.number)
+        assertEquals(3, after.totalCount)
+        assertEquals(600.0, after.balance, 1e-9) // what the third still needs, and nothing else
+    }
+
+    @Test
+    fun repayingInFullClosesAPositionWithNothingLate() {
+        assertTrue(repaid((1..3).map { payment(it) }, midApril).isClosed)
+        // With the fourth paid in advance, eight are left.
+        val inAdvance = (1..4).map { payment(it) }
+        assertEquals(8000.0, Amortization.repayable(base, inAdvance, midApril).amount, 1e-9)
+        assertTrue(repaid(inAdvance, midApril).isClosed)
+    }
+
+    @Test
+    fun anInstallmentPaidInAdvanceIsNotChangedByAnExtraPayment() {
+        val inAdvance = (1..4).map { payment(it) } // the fourth is due on 1 May
+
+        val after = repaid(inAdvance, midApril, PrepaymentEffect.REDUCE_PAYMENT, amount = 4000.0)
+
+        assertEquals(4000.0, after.balance, 1e-9)
+        assertEquals(500.0, after.currentInstallment, 1e-9) // over the eight installments left
+    }
+
+    @Test
+    fun anExtraPaymentRecordedLateChangesTheInstallmentsPaidAfterIt() {
+        // Made on 20 February, when only the first was paid: the bank has already lowered the second and the third.
+        val payments = listOf(payment(1).copy(paidOn = LocalDate.of(2025, 2, 1)), payment(2), payment(3))
+        assertEquals(2, Amortization.repayable(base, payments, LocalDate.of(2025, 2, 20)).fromInstallment)
+    }
+
+    @Test
+    fun afterTheLastDueDateThereIsNothingToRepayEarly() {
+        val payments = (1..11).map { payment(it) }
+        assertEquals(0.0, Amortization.repayable(base, payments, LocalDate.of(2026, 3, 1)).amount, 1e-9)
+    }
+
+    @Test
+    fun aLoanRepaidBeforeItsFirstInstallmentIsComplete() {
+        val summary = repaid(emptyList(), LocalDate.of(2025, 1, 15))
+        assertEquals(0, summary.totalCount)
+        assertTrue(summary.isClosed)
+        assertEquals(1f, summary.progress, 0f)
+    }
+
     @Test
     fun aRateChangeRecalculatesThePaymentFromThatPoint() {
         val p = base.copy(rateChanges = listOf(RateChange(fromInstallment = 7, annualRate = 12.0)))
@@ -113,6 +184,10 @@ class AdvancedScheduleTest {
         val prepayments = listOf(prepayment(500.5, PrepaymentEffect.REDUCE_PAYMENT))
         assertEquals(rateChanges, converters.textToRateChanges(converters.rateChangesToText(rateChanges)))
         assertEquals(prepayments, converters.textToPrepayments(converters.prepaymentsToText(prepayments)))
+        val fromTheFifth = prepayments.map { it.copy(fromInstallment = 5) }
+        assertEquals(fromTheFifth, converters.textToPrepayments(converters.prepaymentsToText(fromTheFifth)))
+        // Up to version 1.6.0 the installment was not saved.
+        assertEquals(prepayments, converters.textToPrepayments("${prepayments[0].date.toEpochDay()}:500.5:REDUCE_PAYMENT"))
         assertTrue(converters.textToRateChanges("").isEmpty())
     }
 }

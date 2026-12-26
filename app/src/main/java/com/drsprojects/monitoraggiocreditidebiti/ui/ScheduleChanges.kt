@@ -41,17 +41,25 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.drsprojects.monitoraggiocreditidebiti.R
+import com.drsprojects.monitoraggiocreditidebiti.data.Payment
 import com.drsprojects.monitoraggiocreditidebiti.data.Position
 import com.drsprojects.monitoraggiocreditidebiti.data.Prepayment
 import com.drsprojects.monitoraggiocreditidebiti.data.PrepaymentEffect
 import com.drsprojects.monitoraggiocreditidebiti.data.RateChange
+import com.drsprojects.monitoraggiocreditidebiti.domain.Amortization
 import com.drsprojects.monitoraggiocreditidebiti.domain.PositionSummary
 import com.drsprojects.monitoraggiocreditidebiti.domain.Simulation
 import java.time.LocalDate
 
 /** Rate changes and extra repayments of a position. */
 @Composable
-fun ScheduleChanges(position: Position, summary: PositionSummary, today: LocalDate, onSave: (Position) -> Unit) {
+fun ScheduleChanges(
+    position: Position,
+    summary: PositionSummary,
+    payments: List<Payment>,
+    today: LocalDate,
+    onSave: (Position) -> Unit,
+) {
     var changingRate by rememberSaveable { mutableStateOf(false) }
     var repaying by rememberSaveable { mutableStateOf(false) }
     var menuOpen by remember { mutableStateOf(false) }
@@ -132,6 +140,7 @@ fun ScheduleChanges(position: Position, summary: PositionSummary, today: LocalDa
     if (repaying) {
         PrepaymentDialog(
             position = position,
+            payments = payments,
             balance = summary.balance,
             today = today,
             onConfirm = { prepayment ->
@@ -207,6 +216,7 @@ private fun RateChangeDialog(
 @Composable
 private fun PrepaymentDialog(
     position: Position,
+    payments: List<Payment>,
     balance: Double,
     today: LocalDate,
     onConfirm: (Prepayment) -> Unit,
@@ -216,13 +226,15 @@ private fun PrepaymentDialog(
     var dateEpochDay by rememberSaveable { mutableStateOf(today.toEpochDay()) }
     val date = LocalDate.ofEpochDay(dateEpochDay)
     var effect by rememberSaveable { mutableStateOf(PrepaymentEffect.REDUCE_TERM) }
-    val amount = Format.parseAmount(amountText)?.takeIf { it > 0 && it <= balance + 0.001 }
+    val repayable = remember(position, payments, date) { Amortization.repayable(position, payments, date) }
+    val amount = Format.parseAmount(amountText)?.takeIf { it > 0 && it <= repayable.amount + 0.001 }
     val dateValid = !date.isBefore(position.startDate) && !date.isAfter(today)
-    val outcome = if (amount != null && dateValid) {
-        remember(position, amount, date, effect) { Simulation.prepayment(position, Prepayment(date, amount, effect)) }
+    val prepayment = if (amount != null && dateValid) {
+        Prepayment(date, amount, effect, repayable.fromInstallment)
     } else {
         null
     }
+    val outcome = remember(position, prepayment) { prepayment?.let { Simulation.prepayment(position, it) } }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -234,13 +246,22 @@ private fun PrepaymentDialog(
                     value = amountText,
                     onValueChange = { amountText = it },
                     label = { Text(stringResource(R.string.principal_repaid, Format.currencySymbol())) },
-                    supportingText = { Text(stringResource(R.string.outstanding_value, Format.money(balance))) },
+                    supportingText = {
+                        // The installments already due are paid as they are, not with the extra payment.
+                        val withoutDue = repayable.amount < balance
+                        val label = if (withoutDue) R.string.outstanding_besides_due else R.string.outstanding_value
+                        Text(stringResource(label, Format.money(repayable.amount)))
+                    },
                     isError = amountText.isNotBlank() && amount == null,
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.testTag("repaid-amount"),
                 )
-                TextButton(onClick = { amountText = Format.amountInput(balance) }) {
+                TextButton(
+                    onClick = { amountText = Format.amountInput(repayable.amount) },
+                    enabled = repayable.amount > 0,
+                    modifier = Modifier.testTag("repay-in-full"),
+                ) {
                     Text(stringResource(R.string.payoff))
                 }
                 DateField(
@@ -300,8 +321,9 @@ private fun PrepaymentDialog(
         },
         confirmButton = {
             TextButton(
-                enabled = amount != null && dateValid,
-                onClick = { if (amount != null) onConfirm(Prepayment(date, amount, effect)) },
+                enabled = prepayment != null,
+                onClick = { if (prepayment != null) onConfirm(prepayment) },
+                modifier = Modifier.testTag("repayment-confirm"),
             ) { Text(stringResource(R.string.confirm)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },

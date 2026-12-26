@@ -236,6 +236,7 @@
     <string name="recalculation_note">La cuota se recalcula sobre el capital pendiente.</string>
     <string name="principal_repaid">Capital amortizado (%1$s)</string>
     <string name="outstanding_value">Pendiente: %1$s</string>
+    <string name="outstanding_besides_due">Pendiente: %1$s, además de las cuotas ya vencidas</string>
     <string name="payoff">Amortizar todo</string>
     <string name="extra_payment_date">Fecha del pago</string>
     <string name="extra_payment_date_error">La fecha debe estar entre el desembolso y hoy.</string>
