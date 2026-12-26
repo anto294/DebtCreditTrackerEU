@@ -33,6 +33,13 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 - After a partial payment the notification, the widget, the upcoming due dates and the message sent to
   the borrower still asked for the whole installment: they now show what is left. If the installment
   gets lower than what was already paid (new rate, extra payment), it counts as settled.
+- "Repay in full" also counted the installments already late, which then stayed to be paid all the same. An
+  extra payment now covers only what is not due yet, and says so.
+- An extra payment made after paying an installment ahead of its due date changed that installment too, and
+  the outstanding balance did not go down by the amount paid. One already entered this way can be corrected
+  by deleting it and entering it again.
+- After repaying a loan in full its balance chart stopped above zero, and TalkBack read an amount that left
+  the extra payments out.
 - The reminder of an installment paid from the app stayed among the notifications, and its "Mark as paid"
   replaced the amount and the date typed by the user. The reminders of what is settled, archived,
   deleted or renewed now go away, and the button never changes a payment already recorded.
