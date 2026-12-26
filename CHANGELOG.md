@@ -35,6 +35,8 @@ GitHub release, so every release needs an entry here before its tag is pushed.
   in the app. The title of the widget was so on every version.
 - The widget showed as overdue the installments recorded automatically, until the app was opened. After
   the phone changed between light and dark theme its amounts kept the old color, hard to read.
+- Up to Android 12 the reminders looked on even when the notifications of the app were turned off in the
+  system settings. The warning also goes away as soon as they are turned on again.
 
 ## [1.6.0] - 2026-12-15
 

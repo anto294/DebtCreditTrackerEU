@@ -1,17 +1,14 @@
 package com.drsprojects.monitoraggiocreditidebiti.notifications
 
-import android.Manifest
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import androidx.core.content.ContextCompat
 import com.drsprojects.monitoraggiocreditidebiti.MainActivity
 import com.drsprojects.monitoraggiocreditidebiti.R
 import com.drsprojects.monitoraggiocreditidebiti.data.PositionType
@@ -33,10 +30,11 @@ object Notifier {
     /** The icon dot: no sound, no pop-up. */
     private const val PENDING_CHANNEL = "pending"
 
-    fun hasPermission(context: Context): Boolean =
-        Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
-            PackageManager.PERMISSION_GRANTED
+    /**
+     * Whether the user lets the app show notifications: the permission asked from Android 13, and before that the
+     * switch in the system settings, which can be turned off without the app being told.
+     */
+    fun hasPermission(context: Context): Boolean = NotificationManagerCompat.from(context).areNotificationsEnabled()
 
     fun notificationId(positionId: Long, installmentNumber: Int): Int = "$positionId-$installmentNumber".hashCode()
 
