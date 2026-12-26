@@ -7,6 +7,8 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-26
+
 ### Security
 - A backup exported with a password could be written without it: it happened when the phone was rotated,
   or the app was closed by Android, while choosing where to save the file. The password is now kept, or
@@ -249,6 +251,7 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 
 First public release.
 
+[1.7.0]: https://github.com/anto294/DebtCreditTrackerEU/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/anto294/DebtCreditTrackerEU/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/anto294/DebtCreditTrackerEU/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/anto294/DebtCreditTrackerEU/compare/v1.3.2...v1.4.0
