@@ -40,6 +40,7 @@ GitHub release, so every release needs an entry here before its tag is pushed.
   by deleting it and entering it again.
 - After repaying a loan in full its balance chart stopped above zero, and TalkBack read an amount that left
   the extra payments out.
+- On the date fields TalkBack only said "button": it now reads which date it is and its value.
 - The reminder of an installment paid from the app stayed among the notifications, and its "Mark as paid"
   replaced the amount and the date typed by the user. The reminders of what is settled, archived,
   deleted or renewed now go away, and the button never changes a payment already recorded.
