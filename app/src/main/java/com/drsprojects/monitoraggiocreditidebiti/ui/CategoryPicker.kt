@@ -73,7 +73,7 @@ fun CategoryPicker(category: Category, type: PositionType, onPick: (Category) ->
                             leadingContent = { Icon(option.icon(), contentDescription = null) },
                             trailingContent = {
                                 if (option == category) {
-                                    Icon(Icons.Default.Check, contentDescription = stringResource(R.string.selected))
+                                    Icon(Icons.Default.Check, contentDescription = stringResource(R.string.option_selected))
                                 }
                             },
                             colors = ListItemDefaults.colors(containerColor = Color.Transparent),

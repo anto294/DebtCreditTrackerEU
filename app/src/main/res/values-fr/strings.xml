@@ -44,7 +44,7 @@
 
     <string name="category">Catégorie</string>
     <string name="choose_category">Choisir une catégorie</string>
-    <string name="selected">Sélectionné</string>
+    <string name="option_selected">Sélectionné</string>
     <string name="cat_mortgage">Prêt immobilier</string>
     <string name="cat_personal_loan">Prêt personnel</string>
     <string name="cat_hire_purchase">Achat à crédit</string>

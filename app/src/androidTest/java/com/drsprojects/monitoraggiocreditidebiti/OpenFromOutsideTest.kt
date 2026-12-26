@@ -31,6 +31,12 @@ class OpenFromOutsideTest {
     }
 
     @Test
+    fun theLauncherFindsTheMainActivity() {
+        val launcher = context.packageManager.getLaunchIntentForPackage(context.packageName)
+        assertEquals(MainActivity::class.java.name, launcher?.component?.className)
+    }
+
+    @Test
     fun itComesBackInsteadOfOpeningASecondCopy() {
         // What the launcher starts when the user taps the icon.
         val fromLauncher = Intent(Intent.ACTION_MAIN)

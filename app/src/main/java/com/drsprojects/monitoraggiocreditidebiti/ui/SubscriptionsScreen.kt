@@ -36,8 +36,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -51,13 +51,12 @@ import java.time.LocalDate
 /** "Every 3 months", "Every year"... */
 @Composable
 private fun periodLabel(count: Int, unit: BillingUnit): String {
-    val resources = LocalContext.current.resources
     val plural = when (unit) {
         BillingUnit.WEEK -> R.plurals.period_every_weeks
         BillingUnit.MONTH -> R.plurals.period_every_months
         BillingUnit.YEAR -> R.plurals.period_every_years
     }
-    return resources.getQuantityString(plural, count, count)
+    return pluralStringResource(plural, count, count)
 }
 
 @Composable
@@ -65,7 +64,7 @@ private fun daysLabel(days: Int): String =
     if (days == 0) {
         stringResource(R.string.subscription_today)
     } else {
-        LocalContext.current.resources.getQuantityString(R.plurals.subscription_in_days, days, days)
+        pluralStringResource(R.plurals.subscription_in_days, days, days)
     }
 
 /** Recurring subscriptions with their next renewal and the cost they add up to. */

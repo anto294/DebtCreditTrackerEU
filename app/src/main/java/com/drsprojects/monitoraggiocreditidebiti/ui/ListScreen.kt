@@ -554,7 +554,7 @@ private fun ChoiceItem(text: String, selected: Boolean, tag: String, onClick: ()
     DropdownMenuItem(
         text = { Text(text) },
         trailingIcon = {
-            if (selected) Icon(Icons.Default.Check, contentDescription = stringResource(R.string.selected))
+            if (selected) Icon(Icons.Default.Check, contentDescription = stringResource(R.string.option_selected))
         },
         onClick = onClick,
         modifier = Modifier.testTag(tag),

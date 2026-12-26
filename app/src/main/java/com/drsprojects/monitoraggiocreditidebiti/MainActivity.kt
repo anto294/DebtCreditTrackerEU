@@ -50,7 +50,7 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
         setContent {
             val themeSettings by settings.theme.collectAsStateWithLifecycle()
-            val dark = themeSettings.mode.dark(isSystemInDarkTheme())
+            val dark = themeSettings.mode.isDark(isSystemInDarkTheme())
             // System bar icons follow app theme instead of phone theme.
             LaunchedEffect(dark) { applySystemBars(dark) }
             val lockActive by settings.lockEnabled.collectAsStateWithLifecycle()
