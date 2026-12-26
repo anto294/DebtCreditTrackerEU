@@ -179,6 +179,18 @@ class AmortizationTest {
     }
 
     @Test
+    fun aPartialPaymentThatCoversTheNewInstallmentSettlesIt() {
+        val enough = payment(1, amount = 60.0).copy(partial = true)
+        val notEnough = payment(2, amount = 40.0).copy(partial = true)
+        val after = position(principal = 600.0) // installments of 50 instead of 100
+
+        val result = Amortization.reconcile(after, listOf(enough, notEnough), LocalDate.of(2025, 4, 15))
+
+        assertEquals(listOf(enough.copy(partial = false)), result.toUpdate)
+        assertTrue(result.toDelete.isEmpty())
+    }
+
+    @Test
     fun aFullyPaidPositionHasNoNextInstallment() {
         val p = position(months = 2)
         val summary = Amortization.summarize(p, (1..2).map { payment(it) }, LocalDate.of(2025, 6, 1))

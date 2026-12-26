@@ -222,7 +222,8 @@ object Amortization {
 
     /**
      * Realigns only automatic payments to the new schedule: updates amount and date, deletes those
-     * no longer due or beyond the term. User payments and voided installments are left unchanged.
+     * no longer due or beyond the term. Amounts and dates entered by the user and voided installments are left
+     * unchanged, but a partial payment that covers the new, lower installment settles it.
      */
     fun reconcile(position: Position, existing: List<Payment>, today: LocalDate): Reconciliation {
         val installments = schedule(position).associateBy { it.number }
@@ -236,6 +237,10 @@ object Amortization {
                 val updated = payment.copy(amount = installment.amount, paidOn = installment.dueDate)
                 if (updated != payment) toUpdate += updated
             }
+        }
+        existing.filter { it.partial && !it.voided }.forEach { payment ->
+            val installment = installments[payment.installmentNumber]
+            if (installment != null && !isPartial(payment.amount, installment)) toUpdate += payment.copy(partial = false)
         }
         return Reconciliation(toUpdate, toDelete)
     }

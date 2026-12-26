@@ -74,7 +74,7 @@ object Notifier {
             // lock screen visibility alone does not hide them once the phone is unlocked.
             .setContentTitle(
                 if (locked) context.getString(R.string.app_name)
-                else "${position.name}: ${Format.money(reminder.installment.amount)}",
+                else "${position.name}: ${Format.money(reminder.remaining)}",
             )
             .setContentText(if (locked) context.getString(R.string.notification_locked_text) else text)
             .setContentIntent(open)

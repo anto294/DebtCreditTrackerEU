@@ -23,6 +23,9 @@ GitHub release, so every release needs an entry here before its tag is pushed.
   that are also in the file are now kept, and the confirmation says what happens to the others.
 - Tapping a notification or the widget while the app was open put a second copy of it on top of the
   first, asking again to unlock and leaving two of them to close. The open app now comes back as it was.
+- After a partial payment the notification, the widget, the upcoming due dates and the message sent to
+  the borrower still asked for the whole installment: they now show what is left. If the installment
+  gets lower than what was already paid (new rate, extra payment), it counts as settled.
 
 ## [1.6.0] - 2026-12-15
 

@@ -67,6 +67,7 @@ import com.drsprojects.monitoraggiocreditidebiti.data.Payment
 import com.drsprojects.monitoraggiocreditidebiti.data.Position
 import com.drsprojects.monitoraggiocreditidebiti.data.PositionType
 import com.drsprojects.monitoraggiocreditidebiti.domain.Amortization
+import com.drsprojects.monitoraggiocreditidebiti.domain.Analytics
 import com.drsprojects.monitoraggiocreditidebiti.domain.Installment
 import com.drsprojects.monitoraggiocreditidebiti.domain.PositionSummary
 import androidx.compose.ui.graphics.Color
@@ -190,7 +191,8 @@ fun DetailScreen(
                             val message = stringResource(
                                 R.string.reminder_message,
                                 position.counterparty.ifBlank { position.name },
-                                Format.money(next.amount),
+                                // Only what is left: a part may have been paid already.
+                                Format.money(Analytics.remaining(next, paymentsByNumber.values.toList())),
                                 Format.date(next.dueDate),
                                 position.name,
                             )

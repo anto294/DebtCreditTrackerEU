@@ -42,6 +42,14 @@ class RemindersTest {
     }
 
     @Test
+    fun aPartlyPaidInstallmentIsRemindedForWhatIsLeft() {
+        val part = paid(1).copy(amount = 40.0, partial = true)
+        val reminder = Reminders.due(listOf(position), listOf(part), LocalDate.of(2025, 2, 10), leadDays = 3).single()
+        assertEquals(60.0, reminder.remaining, 1e-9)
+        assertEquals(100.0, reminder.installment.amount, 1e-9)
+    }
+
+    @Test
     fun nothingOutsideTheWindowOrWhenPaid() {
         assertTrue(keys(LocalDate.of(2025, 2, 6)).isEmpty())
         assertTrue(keys(LocalDate.of(2025, 2, 10), listOf(paid(1))).isEmpty())

@@ -92,7 +92,7 @@ object NextDueWidget {
                         dateIds[i],
                         if (overdue) app.getString(R.string.widget_overdue, date) else date,
                     )
-                    views.setTextViewText(amountIds[i], Format.money(item.installment.amount))
+                    views.setTextViewText(amountIds[i], Format.money(item.remaining))
                     views.setTextColor(
                         amountIds[i],
                         app.getColor(if (debt) R.color.widget_debt else R.color.widget_credit),
