@@ -14,10 +14,11 @@ advertising or analytics, and sends no data to the developer.
 
 ## When data may leave the device
 - **Android backup:** app data is copied to your Google account only if you turn on "Back up to my
-  Google account" in the app Settings and confirm; it is off by default. A copy already saved stays
-  there until Google replaces or deletes it. Google accepts up to 25 MB: beyond that the documents are
-  left out. When you move to a new phone, Android may transfer the app data to it; that is managed in
-  Android settings.
+  Google account" in the app Settings and confirm; it is off by default. If you turn it off, an empty
+  copy replaces the saved one at the next backup of your phone; if you uninstall the app first, the saved
+  one stays until Google deletes it. Google accepts up to 25 MB: beyond that the documents are left out.
+  When you move to a new phone, Android may transfer the app data to it; that is managed in Android
+  settings.
 - **Exports:** when you export a backup (JSON) or a schedule (PDF or CSV), the file goes where you
   choose. A backup can be encrypted with a password you choose (AES-256); without one, and for
   schedules, the content is not encrypted.

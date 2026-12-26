@@ -19,9 +19,10 @@ Notes based on the current code. Play policies change: verify in Play Console.
 ## Data safety (draft)
 - No `INTERNET` permission, no analytics or ads SDKs: the developer collects and shares no data.
 - `android:allowBackup="true"`: system backup may include the database. The user decides: the setting
-  "Back up to my Google account" (off by default) is applied by `LedgerBackupAgent`, which skips the
-  upload to the cloud when it is off; the phone-to-phone transfer is never blocked (from Android 9). The
-  app lock setting is always excluded (`res/xml/data_extraction_rules.xml`, `backup_rules.xml`).
+  "Back up to my Google account" (off by default) is applied by `LedgerBackupAgent`, which uploads nothing
+  until it is turned on, and an empty file once it is turned off again; the phone-to-phone transfer is
+  never blocked (from Android 9). The app lock setting is always excluded
+  (`res/xml/data_extraction_rules.xml`, `backup_rules.xml`).
 - Exported files are created only on user request. Backups are encrypted when the user sets a password;
   schedules (PDF, CSV) never are.
 
@@ -32,3 +33,7 @@ Notes based on the current code. Play policies change: verify in Play Console.
 - [ ] When the backup rules or the agent change, try a real copy and restore: `adb shell bmgr transport
       com.android.localtransport/.LocalTransport`, `bmgr backupnow <applicationId>`, clear the app data,
       `bmgr restore 1 <applicationId>`. The tests cannot see whether Android asks the agent for the files.
+      Then repeat it with the service of Google, whose errors the local one does not show: on an emulator
+      signed in to a Google account, `bmgr transport com.google.android.gms/.backup.BackupTransportService`,
+      `bmgr backupnow <applicationId>`, uninstall the app and install it again. Try also turning the setting
+      off after a copy.

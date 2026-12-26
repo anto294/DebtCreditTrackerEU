@@ -1,6 +1,8 @@
 package com.drsprojects.monitoraggiocreditidebiti
 
 import com.drsprojects.monitoraggiocreditidebiti.data.LedgerBackupAgent
+import com.drsprojects.monitoraggiocreditidebiti.data.LedgerBackupAgent.Copy
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -9,14 +11,21 @@ class CloudBackupTest {
 
     @Test
     fun theCloudCopyFollowsTheChoiceOfTheUser() {
-        assertTrue(LedgerBackupAgent.allowed(cloudEnabled = true, deviceTransfer = false))
-        assertFalse(LedgerBackupAgent.allowed(cloudEnabled = false, deviceTransfer = false))
+        assertEquals(Copy.DATA, LedgerBackupAgent.copyFor(choice = true, deviceTransfer = false))
+        assertEquals("never turned on", Copy.NONE, LedgerBackupAgent.copyFor(choice = null, deviceTransfer = false))
+    }
+
+    /** With nothing at all the data copied before would stay on the servers of Google. */
+    @Test
+    fun turningItOffPutsAnEmptyCopyInThePlaceOfTheData() {
+        assertEquals(Copy.EMPTY, LedgerBackupAgent.copyFor(choice = false, deviceTransfer = false))
     }
 
     @Test
     fun movingToANewPhoneIsNeverBlocked() {
-        assertTrue(LedgerBackupAgent.allowed(cloudEnabled = false, deviceTransfer = true))
-        assertTrue(LedgerBackupAgent.allowed(cloudEnabled = true, deviceTransfer = true))
+        listOf(null, false, true).forEach { choice ->
+            assertEquals("choice $choice", Copy.DATA, LedgerBackupAgent.copyFor(choice, deviceTransfer = true))
+        }
     }
 
     @Test

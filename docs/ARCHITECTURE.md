@@ -33,7 +33,10 @@ Single-module app (`:app`), package `com.drsprojects.monitoraggiocreditidebiti`.
   Restoring keeps the attached documents, which are not in the file, of the positions it brings back.
 - **Android backup** (Google account, new phone): `LedgerBackupAgent` applies the choice of the user. It
   needs `android:fullBackupOnly`, or Android asks for key/value backups and copies nothing. Over the quota
-  of Google the documents are left out, because the whole copy would be refused.
+  of Google the documents are left out, because the whole copy would be refused. Once the setting is turned
+  off again the agent hands over an empty file: with nothing at all Google keeps the old data and its backup
+  service fails, so Android drops the rest of the backup, other apps included. Where the setting was never
+  touched it hands over nothing, even if an earlier installation left a copy on Google: it cannot know.
 - **Daily check**: a periodic work whose next run is set to nine in the morning after every run; left to
   itself WorkManager counts 24 hours from the last one, and every delay stays.
 - **App lock**: it hides the data from whoever picks up the unlocked phone, and is not tied to a key. It also

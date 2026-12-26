@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="cloud_backup">In meinem Google-Konto sichern</string>
-    <string name="cloud_backup_description">Standardmäßig aus. Wenn du es aktivierst, kann Android die App-Daten, einschließlich Namen, Beträgen und angehängter Dokumente, in dein Google-Konto kopieren. Wenn du es ausschaltest, werden keine neuen Kopien mehr erstellt; eine bereits gespeicherte bleibt, bis Google sie ersetzt oder löscht. Der Wechsel zu einem neuen Telefon ist davon nicht betroffen.</string>
+    <string name="cloud_backup_description">Standardmäßig aus. Wenn du es aktivierst, kann Android die App-Daten, einschließlich Namen, Beträgen und angehängter Dokumente, in dein Google-Konto kopieren. Wenn du es ausschaltest, ersetzt bei der nächsten Sicherung des Telefons eine leere Kopie die gespeicherte. Der Wechsel zu einem neuen Telefon ist davon nicht betroffen.</string>
     <string name="cloud_backup_confirm_title">Daten zu Google kopieren?</string>
-    <string name="cloud_backup_confirm_text">Android kann die Daten dieser App in dein Google-Konto kopieren: Namen, Beträge, Notizen und Anhänge. Google bewahrt sie in deinem Konto auf, nicht die App, und nichts wird an den Entwickler gesendet. Du kannst es jederzeit ausschalten, aber eine bereits gespeicherte Kopie bleibt dort, bis Google sie ersetzt oder löscht. Google nimmt höchstens 25 MB an: Darüber hinaus werden die Dokumente nicht mitkopiert. Die Einstellungen der App-Sperre werden nie kopiert.</string>
+    <string name="cloud_backup_confirm_text">Android kann die Daten dieser App in dein Google-Konto kopieren: Namen, Beträge, Notizen und Anhänge. Google bewahrt sie in deinem Konto auf, nicht die App, und nichts wird an den Entwickler gesendet. Du kannst es jederzeit ausschalten: Bei der nächsten Sicherung des Telefons ersetzt dann eine leere Kopie die gespeicherte. Google nimmt höchstens 25 MB an: Darüber hinaus werden die Dokumente nicht mitkopiert. Die Einstellungen der App-Sperre werden nie kopiert.</string>
     <string name="cloud_backup_confirm">Aktivieren</string>
 </resources>
