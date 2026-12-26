@@ -4,17 +4,16 @@ import android.content.Context
 import android.content.ContextWrapper
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -25,10 +24,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import com.drsprojects.monitoraggiocreditidebiti.R
 import com.drsprojects.monitoraggiocreditidebiti.security.AppLock
 import com.drsprojects.monitoraggiocreditidebiti.security.Authentication
@@ -66,7 +66,8 @@ fun LockScreen(onUnlocked: () -> Unit) {
     LaunchedEffect(Unit) { authenticate() }
 
     Column(
-        Modifier.fillMaxSize().padding(32.dp),
+        // Scrolls: in landscape with large text the button to unlock did not fit.
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
     ) {
@@ -89,7 +90,9 @@ fun LockScreen(onUnlocked: () -> Unit) {
 @Composable
 fun LockSection(enabled: Boolean, onChange: (Boolean) -> Unit) {
     val context = LocalContext.current
-    val available = remember { Authentication.isAvailable(context) }
+    var available by remember { mutableStateOf(Authentication.isAvailable(context)) }
+    // The user may set a screen lock in the system settings, as the text asks, and come back here.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { available = Authentication.isAvailable(context) }
     val confirmTitle = stringResource(R.string.confirm_identity)
 
     ToggleRow(
