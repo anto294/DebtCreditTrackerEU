@@ -173,15 +173,17 @@ class RepositoryTest {
     @Test
     fun onlyArchivedPositionsCanBeDeletedAndTheyCanBeRestored() = runBlocking {
         repo.save(position(today), today)
-        repo.delete(dao.positions.getValue(1))
-        assertEquals(1, dao.positions.size) // active: cannot be deleted
+        repo.addAttachment(Attachment(positionId = 1, name = "a.pdf", mimeType = "application/pdf", fileName = "a"))
+        // Active: it cannot be deleted, and the files of its documents must stay where they are.
+        assertTrue(repo.delete(dao.positions.getValue(1)).isEmpty())
+        assertEquals(1, dao.positions.size)
 
         repo.archive(dao.positions.getValue(1))
         repo.restore(dao.positions.getValue(1), today)
         assertEquals(false, dao.positions.getValue(1).archived)
 
         repo.archive(dao.positions.getValue(1))
-        repo.delete(dao.positions.getValue(1))
+        assertEquals(listOf("a"), repo.delete(dao.positions.getValue(1)).map { it.fileName })
         assertTrue(dao.positions.isEmpty())
     }
 

@@ -204,7 +204,7 @@ class RepositoryDatabaseTest {
         repo.importBackup(backup)
 
         assertEquals(setOf("a", "b"), repo.documentFiles())
-        assertEquals(listOf("a.pdf"), repo.attachmentsFor(kept).map { it.name })
+        assertEquals(listOf("a.pdf"), db.dao().attachmentsFor(kept).map { it.name })
     }
 
     @Test

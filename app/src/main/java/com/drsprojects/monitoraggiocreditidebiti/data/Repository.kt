@@ -45,8 +45,6 @@ class LedgerRepository(
 
     fun observeAttachments(positionId: Long): Flow<List<Attachment>> = dao.observeAttachments(positionId)
 
-    suspend fun attachmentsFor(positionId: Long): List<Attachment> = dao.attachmentsFor(positionId)
-
     suspend fun addAttachment(attachment: Attachment) {
         dao.saveAttachment(attachment)
     }
@@ -129,12 +127,16 @@ class LedgerRepository(
         }
     }
 
-    suspend fun delete(position: Position) {
-        transactor.run {
-            if (dao.positionOnce(position.id)?.archived != true) return@run
-            dao.clearPayments(position.id)
-            dao.delete(position)
-        }
+    /**
+     * Deletes an archived position with its payments and documents. Returns the documents, whose files are left to
+     * remove: none when the position is not archived, because then nothing was deleted.
+     */
+    suspend fun delete(position: Position): List<Attachment> = transactor.run {
+        if (dao.positionOnce(position.id)?.archived != true) return@run emptyList()
+        val documents = dao.attachmentsFor(position.id)
+        dao.clearPayments(position.id)
+        dao.delete(position)
+        documents
     }
 
     suspend fun recordPayment(positionId: Long, installmentNumber: Int, amount: Double, date: LocalDate) {
