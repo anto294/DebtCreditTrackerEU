@@ -388,7 +388,7 @@ internal fun FormContent(
                         isError = termText.isNotBlank() && termMonths == null,
                         supportingText = {
                             if (termMonths != null) {
-                                Text(stringResource(R.string.total_months, termMonths))
+                                Text(pluralStringResource(R.plurals.total_months, termMonths, termMonths))
                             } else if (termText.isNotBlank()) {
                                 Text(stringResource(R.string.max_term, Term.MAX_MONTHS))
                             }

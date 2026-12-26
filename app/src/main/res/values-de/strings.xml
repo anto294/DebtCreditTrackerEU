@@ -112,7 +112,10 @@
     <string name="credit_amount">Verliehener Betrag (%1$s) *</string>
     <string name="field_nominal_rate">Sollzins pro Jahr (%) *</string>
     <string name="field_term">Laufzeit *</string>
-    <string name="total_months">%1$d Monate insgesamt</string>
+    <plurals name="total_months">
+        <item quantity="one">%1$d Monat insgesamt</item>
+        <item quantity="other">%1$d Monate insgesamt</item>
+    </plurals>
     <string name="max_term">Bis zu %1$d Monate (50 Jahre)</string>
     <string name="months">Monate</string>
     <string name="years">Jahre</string>
@@ -173,7 +176,10 @@
     <string name="nominal_rate">Sollzins</string>
     <string name="percentage">%1$s %%</string>
     <string name="term">Laufzeit</string>
-    <string name="months_count">%1$d Monate</string>
+    <plurals name="months_count">
+        <item quantity="one">%1$d Monat</item>
+        <item quantity="other">%1$d Monate</item>
+    </plurals>
     <string name="disbursement_date">Auszahlungsdatum</string>
     <string name="monthly_installment">Monatsrate</string>
     <string name="total_interest">Zinsen insgesamt</string>

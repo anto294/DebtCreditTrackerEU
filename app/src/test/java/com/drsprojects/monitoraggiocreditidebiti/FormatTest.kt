@@ -72,6 +72,33 @@ class FormatTest {
     }
 
     @Test
+    fun aSwissAmountIsReadWithAnyApostrophe() {
+        Locale.setDefault(Locale.forLanguageTag("de-CH"))
+        assertEquals(1500.5, Format.parseAmount("1'500.50")!!, 1e-9)
+        assertEquals(1500.5, Format.parseAmount("1\u2019500.50")!!, 1e-9)
+        assertEquals(1234.5, Format.parseAmount(Format.figure(1234.5))!!, 1e-9)
+        // Elsewhere an apostrophe means nothing: better an error than a wrong amount.
+        Locale.setDefault(Locale.ITALY)
+        assertNull(Format.parseAmount("1'500"))
+    }
+
+    @Test
+    fun theMonthIsWrittenAsInEachLanguage() {
+        val day = LocalDate.of(2031, 3, 15)
+        assertEquals("marzo 2031", Format.monthYear(day))
+        listOf("en-US" to "March 2031", "es-ES" to "marzo de 2031", "pt-BR" to "março de 2031").forEach { (tag, text) ->
+            Locale.setDefault(Locale.forLanguageTag(tag))
+            assertEquals(text, Format.monthYear(day))
+        }
+    }
+
+    @Test
+    fun anAbsurdAmountIsRefused() {
+        assertEquals(1e12, Format.parseAmount("1000000000000")!!, 1e-9)
+        assertNull(Format.parseAmount("1000000000001"))
+    }
+
+    @Test
     fun formattingIsSafeFromManyThreadsAtOnce() {
         val expected = Format.money(98765.43)
         val failures = java.util.concurrent.ConcurrentLinkedQueue<String>()

@@ -45,7 +45,7 @@
     <string name="selected">Selected</string>
     <string name="cat_mortgage">Mortgage</string>
     <string name="cat_personal_loan">Personal loan</string>
-    <string name="cat_hire_purchase">Hire purchase</string>
+    <string name="cat_hire_purchase">Installment purchase</string>
     <string name="cat_family_loan">Family loan</string>
     <string name="cat_car">Car or vehicle</string>
     <string name="cat_electronics">Electronics</string>
@@ -112,7 +112,10 @@
     <string name="credit_amount">Amount lent (%1$s) *</string>
     <string name="field_nominal_rate">Nominal annual rate (%) *</string>
     <string name="field_term">Term *</string>
-    <string name="total_months">%1$d months in total</string>
+    <plurals name="total_months">
+        <item quantity="one">%1$d month in total</item>
+        <item quantity="other">%1$d months in total</item>
+    </plurals>
     <string name="max_term">Up to %1$d months (50 years)</string>
     <string name="months">Months</string>
     <string name="years">Years</string>
@@ -173,7 +176,10 @@
     <string name="nominal_rate">Nominal rate</string>
     <string name="percentage">%1$s%%</string>
     <string name="term">Term</string>
-    <string name="months_count">%1$d months</string>
+    <plurals name="months_count">
+        <item quantity="one">%1$d month</item>
+        <item quantity="other">%1$d months</item>
+    </plurals>
     <string name="disbursement_date">Disbursement date</string>
     <string name="monthly_installment">Monthly installment</string>
     <string name="total_interest">Total interest</string>

@@ -115,7 +115,11 @@
     <string name="credit_amount">Importe prestado (%1$s) *</string>
     <string name="field_nominal_rate">Tipo nominal anual (%) *</string>
     <string name="field_term">Plazo *</string>
-    <string name="total_months">%1$d meses en total</string>
+    <plurals name="total_months">
+        <item quantity="one">%1$d mes en total</item>
+        <item quantity="many">%1$d meses en total</item>
+        <item quantity="other">%1$d meses en total</item>
+    </plurals>
     <string name="max_term">Hasta %1$d meses (50 años)</string>
     <string name="months">Meses</string>
     <string name="years">Años</string>
@@ -178,7 +182,11 @@
     <string name="nominal_rate">Tipo nominal</string>
     <string name="percentage">%1$s %%</string>
     <string name="term">Plazo</string>
-    <string name="months_count">%1$d meses</string>
+    <plurals name="months_count">
+        <item quantity="one">%1$d mes</item>
+        <item quantity="many">%1$d meses</item>
+        <item quantity="other">%1$d meses</item>
+    </plurals>
     <string name="disbursement_date">Fecha de desembolso</string>
     <string name="monthly_installment">Cuota mensual</string>
     <string name="total_interest">Intereses totales</string>

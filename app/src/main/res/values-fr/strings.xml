@@ -115,7 +115,11 @@
     <string name="credit_amount">Montant prêté (%1$s) *</string>
     <string name="field_nominal_rate">Taux nominal annuel (%) *</string>
     <string name="field_term">Durée *</string>
-    <string name="total_months">%1$d mois au total</string>
+    <plurals name="total_months">
+        <item quantity="one">%1$d mois au total</item>
+        <item quantity="many">%1$d mois au total</item>
+        <item quantity="other">%1$d mois au total</item>
+    </plurals>
     <string name="max_term">Jusqu’à %1$d mois (50 ans)</string>
     <string name="months">Mois</string>
     <string name="years">Années</string>
@@ -178,7 +182,11 @@
     <string name="nominal_rate">Taux nominal</string>
     <string name="percentage">%1$s %%</string>
     <string name="term">Durée</string>
-    <string name="months_count">%1$d mois</string>
+    <plurals name="months_count">
+        <item quantity="one">%1$d mois</item>
+        <item quantity="many">%1$d mois</item>
+        <item quantity="other">%1$d mois</item>
+    </plurals>
     <string name="disbursement_date">Date de déblocage des fonds</string>
     <string name="monthly_installment">Mensualité</string>
     <string name="total_interest">Total des intérêts</string>

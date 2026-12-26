@@ -451,7 +451,10 @@ private fun PositionData(position: Position, summary: PositionSummary, onShowSch
                 stringResource(R.string.nominal_rate),
                 stringResource(R.string.percentage, Format.numberInput(position.annualRate)),
             )
-            DataRow(stringResource(R.string.term), stringResource(R.string.months_count, position.termMonths))
+            DataRow(
+                stringResource(R.string.term),
+                pluralStringResource(R.plurals.months_count, position.termMonths, position.termMonths),
+            )
             DataRow(stringResource(R.string.disbursement_date), Format.date(position.startDate))
             DataRow(stringResource(R.string.monthly_installment), Format.money(summary.currentInstallment))
             DataRow(stringResource(R.string.total_interest), Format.money(summary.totalInterest))

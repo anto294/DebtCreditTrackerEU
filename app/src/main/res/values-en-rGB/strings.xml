@@ -4,6 +4,7 @@
     <string name="notice_liability">Calculations, instalments, due dates and APRC are indicative only: contracts and official documents always prevail. The app is provided as is, without any warranty, and we accept no liability for its use or for decisions based on it, to the extent permitted by law.</string>
     <string name="installment_amount">instalment %1$s</string>
     <string name="installments_paid">%1$d of %2$d instalments paid</string>
+    <string name="cat_hire_purchase">Hire purchase</string>
     <string name="cat_installment_sale">Instalment sale</string>
     <string name="reminder_message">Hi %1$s, a friendly reminder: the instalment of %2$s for \"%4$s\" is due on %3$s. Thanks!</string>
     <string name="load_alert_title">Instalments are too high</string>

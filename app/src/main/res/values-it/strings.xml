@@ -117,7 +117,10 @@
     <string name="credit_amount">Importo prestato (%1$s) *</string>
     <string name="field_nominal_rate">TAN annuo (%) *</string>
     <string name="field_term">Durata *</string>
-    <string name="total_months">%1$d mesi in totale</string>
+    <plurals name="total_months">
+        <item quantity="one">%1$d mese in totale</item>
+        <item quantity="other">%1$d mesi in totale</item>
+    </plurals>
     <string name="max_term">Massimo %1$d mesi (50 anni)</string>
     <string name="months">Mesi</string>
     <string name="years">Anni</string>
@@ -179,7 +182,10 @@
     <string name="nominal_rate">TAN</string>
     <string name="percentage">%1$s%%</string>
     <string name="term">Durata</string>
-    <string name="months_count">%1$d mesi</string>
+    <plurals name="months_count">
+        <item quantity="one">%1$d mese</item>
+        <item quantity="other">%1$d mesi</item>
+    </plurals>
     <string name="disbursement_date">Data erogazione</string>
     <string name="monthly_installment">Rata mensile</string>
     <string name="total_interest">Interessi totali</string>

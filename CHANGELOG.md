@@ -45,6 +45,11 @@ GitHub release, so every release needs an entry here before its tag is pushed.
   schedule, one from a later installment did nothing.
 - Entries without a counterparty no longer end with a separator, and the notification icon no longer shows
   the euro sign.
+- Excel shows the accents of the CSV schedule correctly.
+- Amounts can be typed with an apostrophe for the thousands on a phone set to a Swiss language (1'500.50).
+- Wording: "1 month" instead of "1 months", "marzo de 2031" in Spanish and "março de 2031" in Portuguese,
+  "Installment purchase" in American English, "entro aprile 2031" in Italian.
+- A backup with impossible dates or amounts is refused instead of closing the app when it is shown.
 
 ## [1.6.0] - 2026-12-15
 

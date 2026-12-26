@@ -52,7 +52,12 @@ object Format {
         private val percentFormat = NumberFormat.getPercentInstance(locale) as? DecimalFormat
         val percentPrefix: String = percentFormat?.positivePrefix.orEmpty()
         val percentSuffix: String = percentFormat?.positiveSuffix ?: "%"
+
+        /** An amount with its groups ("1.500,50"); null where the groups are separated by [ignored] characters. */
         val grouped: Regex?
+
+        /** What separates the groups without any other meaning: it is removed before reading an amount. */
+        val ignored: (Char) -> Boolean
         val plain = Regex("\\d+([.,]\\d{1,2})?")
 
         // The pattern of the language ("dd/MM/yy", "M/d/yy", "dd.MM.yy"...), then written out in full.
@@ -71,8 +76,9 @@ object Format {
 
         init {
             val grouping = symbols.groupingSeparator
-            // Where the groups are separated by a space the spaces are simply removed before reading.
-            grouped = if (grouping.isWhitespace() || grouping == NO_BREAK_SPACE || grouping == NARROW_NO_BREAK_SPACE) {
+            // Any space or, in Switzerland, any apostrophe: keyboards do not type the exact one of the language.
+            ignored = listOf(::isSpace, ::isApostrophe).firstOrNull { it(grouping) } ?: { false }
+            grouped = if (ignored(grouping)) {
                 null
             } else {
                 val group = Regex.escape(grouping.toString())
@@ -85,6 +91,10 @@ object Format {
     private const val NO_BREAK_SPACE = ' '
     private const val NARROW_NO_BREAK_SPACE = ' '
 
+    private fun isSpace(char: Char) = char.isWhitespace() || char == NO_BREAK_SPACE || char == NARROW_NO_BREAK_SPACE
+
+    private fun isApostrophe(char: Char) = char == '\'' || char == '\u2019'
+
     private val cache = ThreadLocal<Formats?>()
 
     private fun formats(): Formats {
@@ -94,7 +104,6 @@ object Format {
         if (cached != null && cached.locale == locale && cached.code == code) return cached
         return Formats(locale, code).also(cache::set)
     }
-
 
     private val ratePattern = Regex("\\d{1,3}([.,]\\d{1,4})?")
 
@@ -109,9 +118,12 @@ object Format {
     /** Same, with a two digit year: for tables and charts. */
     fun shortDate(date: LocalDate): String = date.format(formats().shortDate)
 
-    /** Month and year in the language of the app, e.g. "March 2031" or "marzo 2031". */
-    fun monthYear(date: LocalDate): String =
-        date.format(DateTimeFormatter.ofPattern("LLLL yyyy", Locale.getDefault()))
+    /** Month and year in the language of the app: "March 2031", "marzo 2031", in Spanish "marzo de 2031". */
+    fun monthYear(date: LocalDate): String {
+        val locale = Locale.getDefault()
+        val pattern = if (locale.language in setOf("es", "pt")) "LLLL 'de' yyyy" else "LLLL yyyy"
+        return date.format(DateTimeFormatter.ofPattern(pattern, locale))
+    }
 
     /** A date typed in the format of [date]; impossible dates such as 31/02 are rejected, not adjusted. */
     fun parseDate(text: String): LocalDate? =
@@ -120,13 +132,14 @@ object Format {
     /**
      * Amount typed by the user, in the format of the language: with the dot for thousands and the comma for decimals
      * ("1.500,50") or the other way round, depending on the language. A single separator followed by one or two digits
-     * is always a decimal ("1500,5" and "1500.5"). At most two decimals; null if it cannot be interpreted.
+     * is always a decimal ("1500,5" and "1500.5"). At most two decimals and [Backup.MAX_AMOUNT]; null if it cannot be
+     * interpreted.
      */
     fun parseAmount(text: String): Double? {
         val formats = formats()
         // Currency symbols (€, CHF, £...) may be typed, and spaces may separate the groups.
         var trimmed = text.trim().filterNot { Character.getType(it) == Character.CURRENCY_SYMBOL.toInt() }.trim()
-        if (formats.grouped == null) trimmed = trimmed.filterNot { it.isWhitespace() || it == NO_BREAK_SPACE || it == NARROW_NO_BREAK_SPACE }
+        trimmed = trimmed.filterNot(formats.ignored)
         val normalized = when {
             formats.grouped?.matches(trimmed) == true ->
                 trimmed.replace(formats.symbols.groupingSeparator.toString(), "")
@@ -134,7 +147,7 @@ object Format {
             formats.plain.matches(trimmed) -> trimmed.replace(',', '.')
             else -> return null
         }
-        return normalized.toDoubleOrNull()?.takeIf { it.isFinite() }
+        return normalized.toDoubleOrNull()?.takeIf { it <= Backup.MAX_AMOUNT }
     }
 
     /** Percentage: dot or comma are always the decimal separator. */
