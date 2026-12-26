@@ -128,6 +128,30 @@ class ReminderWorkerTest {
         assertFalse(dotPostedEventually(false))
     }
 
+    private fun postedEventually(id: Int, expected: Boolean): Boolean {
+        fun posted() = notifications.activeNotifications.any { it.id == id }
+        val deadline = System.currentTimeMillis() + 3_000
+        while (posted() != expected && System.currentTimeMillis() < deadline) Thread.sleep(50)
+        return posted()
+    }
+
+    @Test
+    fun aReminderGoesAwayWhenItsInstallmentIsPaidInTheApp() {
+        ReminderPreferences(context).save(ReminderSettings(enabled = true, badge = false))
+        val late = runBlocking { lateDebt(5) }
+        val id = Notifier.notificationId(late.id, 1)
+        run()
+        assertTrue(postedEventually(id, true))
+        // The next run has nothing new to say about it, but it is still to pay: it stays.
+        run()
+        assertTrue(postedEventually(id, true))
+
+        runBlocking { context.container.repository.recordPayment(late.id, 1, 100.0, LocalDate.now()) }
+        run()
+
+        assertFalse(postedEventually(id, false))
+    }
+
     @Test
     fun withTheLockOnNoNameOrAmountIsShown() {
         runBlocking { lateDebt(5) }

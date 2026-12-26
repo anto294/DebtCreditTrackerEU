@@ -5,7 +5,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationManagerCompat
 import com.drsprojects.monitoraggiocreditidebiti.container
-import com.drsprojects.monitoraggiocreditidebiti.domain.Amortization
+import com.drsprojects.monitoraggiocreditidebiti.domain.Analytics
 import com.drsprojects.monitoraggiocreditidebiti.security.LockPreferences
 import com.drsprojects.monitoraggiocreditidebiti.widget.NextDueWidget
 import kotlinx.coroutines.CoroutineScope
@@ -13,7 +13,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
-/** Notification action: records the full installment with today's date. Not exported. */
+/**
+ * Notification action: records the full installment with today's date, if it is still to settle. Not exported.
+ */
 class MarkPaidReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -25,9 +27,11 @@ class MarkPaidReceiver : BroadcastReceiver() {
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 val container = context.container
+                // Paid meanwhile from the app: the amount and the date typed there must not be overwritten.
                 val installment = container.dao.positionOnce(positionId)
                     ?.takeUnless { it.archived }
-                    ?.let { Amortization.schedule(it).getOrNull(number - 1) }
+                    ?.let { Analytics.openInstallments(it, container.dao.paymentsFor(positionId)) }
+                    ?.firstOrNull { it.number == number }
                 if (installment != null) {
                     container.repository.recordPayment(positionId, number, installment.amount, LocalDate.now())
                 }

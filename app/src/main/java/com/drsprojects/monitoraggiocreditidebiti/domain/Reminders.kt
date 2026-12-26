@@ -18,6 +18,20 @@ data class Reminder(
 object Reminders {
 
     /**
+     * The installments a reminder can be about: open, of a loan with reminders on, and due within the longest lead
+     * time. Unlike [due] it does not depend on the day: a reminder already shown stays true while it is in here.
+     */
+    fun toSettle(positions: List<Position>, payments: List<Payment>, today: LocalDate): List<DueItem> {
+        val byPosition = payments.groupBy { it.positionId }
+        val limit = today.plusDays(Position.REMINDER_LEADS.max().toLong())
+        return positions.filter { !it.archived && !it.remindersOff }.flatMap { position ->
+            Analytics.openInstallments(position, byPosition[position.id].orEmpty())
+                .takeWhile { !it.dueDate.isAfter(limit) }
+                .map { DueItem(position, it) }
+        }
+    }
+
+    /**
      * At most one reminder per stage of each open installment: during the lead period, on the due date and,
      * once overdue, every [overdueEvery] days (0 = never) until it is settled.
      */

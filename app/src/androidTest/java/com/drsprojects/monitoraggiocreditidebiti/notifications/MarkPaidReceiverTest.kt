@@ -80,6 +80,18 @@ class MarkPaidReceiverTest {
     }
 
     @Test
+    fun aPaymentAlreadyRecordedInTheAppIsNotOverwritten() = runBlocking {
+        val typed = LocalDate.now().minusDays(3)
+        context.container.repository.recordPayment(position!!.id, 1, 120.0, typed)
+
+        send()
+        delay(2_000)
+
+        assertEquals(120.0, firstPayment()!!.amount, 1e-9)
+        assertEquals(typed, firstPayment()!!.paidOn)
+    }
+
+    @Test
     fun withTheLockOnTheActionDoesNothing() = runBlocking {
         LockPreferences(context).enabled = true
 

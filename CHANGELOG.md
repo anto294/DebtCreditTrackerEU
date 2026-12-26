@@ -26,6 +26,9 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 - After a partial payment the notification, the widget, the upcoming due dates and the message sent to
   the borrower still asked for the whole installment: they now show what is left. If the installment
   gets lower than what was already paid (new rate, extra payment), it counts as settled.
+- The reminder of an installment paid from the app stayed among the notifications, and its "Mark as paid"
+  replaced the amount and the date typed by the user. The reminders of what is settled, archived,
+  deleted or renewed now go away, and the button never changes a payment already recorded.
 
 ## [1.6.0] - 2026-12-15
 

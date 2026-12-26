@@ -1,6 +1,7 @@
 package com.drsprojects.monitoraggiocreditidebiti.notifications
 
 import android.content.Context
+import androidx.core.app.NotificationManagerCompat
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
@@ -41,6 +42,7 @@ open class ReminderWorker(context: Context, parameters: WorkerParameters) : Coro
         // One read of each table for the whole run.
         val positions = dao.positionsOnce()
         val payments = dao.paymentsOnce()
+        var current = emptySet<Int>()
         if (settings.enabled) {
             val reminders = Reminders.due(positions, payments, today, settings.leadDays, settings.overdueEvery)
             val shown = preferences.shownKeys()
@@ -50,7 +52,12 @@ open class ReminderWorker(context: Context, parameters: WorkerParameters) : Coro
             // Only current keys are kept, so the list does not grow forever.
             preferences.markShown(reminders.map { it.key }.toSet() + renewals.map { it.key })
             showMonthlyNotices(preferences, positions, payments, dao.incomesOnce(), today)
+            // An installment is reminded in some days only, but its notification stays true until it is settled.
+            current = Reminders.toSettle(positions, payments, today)
+                .map { (position, installment) -> Notifier.notificationId(position.id, installment.number) }
+                .toSet() + renewals.map { it.key.hashCode() }
         }
+        Notifier.removeOutdated(applicationContext, current)
         // The dot on the app icon follows the notification: it is posted while something is due or late.
         val pending = Pending.summarize(positions, payments, today)
         if (settings.badge && !pending.isEmpty) {
@@ -137,13 +144,13 @@ open class ReminderWorker(context: Context, parameters: WorkerParameters) : Coro
             )
         }
 
-        /** Starts the daily check when [active] (reminders or dot on), stops it and clears the dot otherwise. */
+        /** Starts the daily check when [active] (reminders or dot on), otherwise stops it and clears what it posted. */
         fun schedule(context: Context, active: Boolean) {
             val manager = WorkManager.getInstance(context)
             if (!active) {
                 manager.cancelUniqueWork(PERIODIC)
                 manager.cancelUniqueWork(IMMEDIATE)
-                Notifier.clearPending(context)
+                NotificationManagerCompat.from(context).cancelAll()
                 return
             }
             enqueueDaily(manager, ExistingPeriodicWorkPolicy.UPDATE)

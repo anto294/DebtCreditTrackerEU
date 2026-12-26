@@ -50,6 +50,19 @@ class RemindersTest {
     }
 
     @Test
+    fun aReminderStaysTrueUntilItsInstallmentIsSettled() {
+        fun open(today: LocalDate, payments: List<Payment> = emptyList(), of: Position = position) =
+            Reminders.toSettle(listOf(of), payments, today).map { it.installment.number }
+        // Late, with the repetitions off: nothing new to notify, but the notification of the due date is still true.
+        assertTrue(keys(LocalDate.of(2025, 2, 12), overdueEvery = 0).isEmpty())
+        assertEquals(listOf(1), open(LocalDate.of(2025, 2, 12)))
+        assertTrue(open(LocalDate.of(2025, 2, 12), listOf(paid(1))).isEmpty())
+        assertEquals(listOf(1, 2), open(LocalDate.of(2025, 3, 3))) // the second one is due in 7 days
+        assertTrue(open(LocalDate.of(2025, 2, 12), of = position.copy(archived = true)).isEmpty())
+        assertTrue(open(LocalDate.of(2025, 2, 12), of = position.copy(reminderMask = 0)).isEmpty())
+    }
+
+    @Test
     fun nothingOutsideTheWindowOrWhenPaid() {
         assertTrue(keys(LocalDate.of(2025, 2, 6)).isEmpty())
         assertTrue(keys(LocalDate.of(2025, 2, 10), listOf(paid(1))).isEmpty())

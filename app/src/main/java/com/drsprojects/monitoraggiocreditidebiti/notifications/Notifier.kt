@@ -114,6 +114,7 @@ object Notifier {
     const val DIGEST_ID = 9001
     const val LOAD_ALERT_ID = 9002
     internal const val PENDING_ID = 9003
+    private val SUMMARY_IDS = setOf(DIGEST_ID, LOAD_ALERT_ID, PENDING_ID)
 
     /**
      * Quiet notification that keeps the dot on the app icon. Its color goes from amber to deep red as the
@@ -157,6 +158,18 @@ object Notifier {
 
     fun clearPending(context: Context) {
         NotificationManagerCompat.from(context).cancel(PENDING_ID)
+    }
+
+    /**
+     * Removes the reminders that are no longer true: the installment was paid from the app, the loan was archived
+     * or deleted, the subscription has renewed. [current] holds the IDs of the ones to keep.
+     */
+    fun removeOutdated(context: Context, current: Set<Int>) {
+        val manager = context.getSystemService(NotificationManager::class.java)
+        manager.activeNotifications
+            // One with a tag is not ours: the system adds it to group the notifications of the app.
+            .filter { it.tag == null && it.id !in current && it.id !in SUMMARY_IDS }
+            .forEach { manager.cancel(it.id) }
     }
 
     /** The channels are created once per process: creating them again changes nothing. */
