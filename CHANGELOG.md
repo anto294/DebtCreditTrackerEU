@@ -21,6 +21,8 @@ GitHub release, so every release needs an entry here before its tag is pushed.
   error of an earlier attempt, shows that it is working, and "Cancel" stops a restore already started.
 - Restoring a backup deleted every attached document without saying it. The ones of the debts and credits
   that are also in the file are now kept, and the confirmation says what happens to the others.
+- Tapping a notification or the widget while the app was open put a second copy of it on top of the
+  first, asking again to unlock and leaving two of them to close. The open app now comes back as it was.
 
 ## [1.6.0] - 2026-12-15
 

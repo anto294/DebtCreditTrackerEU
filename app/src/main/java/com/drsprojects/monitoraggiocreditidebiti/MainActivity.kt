@@ -1,5 +1,7 @@
 package com.drsprojects.monitoraggiocreditidebiti
 
+import android.content.Context
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.view.WindowManager
@@ -93,6 +95,17 @@ class MainActivity : AppCompatActivity() {
                 Color.argb(0x80, 0x1B, 0x1B, 0x1B),
             ) { dark },
         )
+    }
+
+    companion object {
+        /**
+         * Opens the app from a notification or from the widget. It is the intent of the launcher, so that an app
+         * already open comes back as it was: with the component alone Android put a second copy on top of it.
+         */
+        fun openIntent(context: Context): Intent =
+            Intent(context, MainActivity::class.java)
+                .setAction(Intent.ACTION_MAIN)
+                .addCategory(Intent.CATEGORY_LAUNCHER)
     }
 }
 

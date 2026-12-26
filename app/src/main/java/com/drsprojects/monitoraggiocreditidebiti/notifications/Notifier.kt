@@ -56,7 +56,7 @@ object Notifier {
         val open = PendingIntent.getActivity(
             context,
             id,
-            Intent(context, MainActivity::class.java),
+            MainActivity.openIntent(context),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val settle = PendingIntent.getBroadcast(
@@ -95,7 +95,7 @@ object Notifier {
         val open = PendingIntent.getActivity(
             context,
             id,
-            Intent(context, MainActivity::class.java),
+            MainActivity.openIntent(context),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         // Summaries carry names and amounts: with the app lock on they say nothing (see [show]).
@@ -126,7 +126,7 @@ object Notifier {
         val open = PendingIntent.getActivity(
             context,
             PENDING_ID,
-            Intent(context, MainActivity::class.java),
+            MainActivity.openIntent(context),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val text = if (pending.oldestDaysLate == 0) {

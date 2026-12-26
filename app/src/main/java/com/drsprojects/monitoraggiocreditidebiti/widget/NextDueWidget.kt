@@ -5,7 +5,6 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
-import android.content.Intent
 import android.view.View
 import android.widget.RemoteViews
 import com.drsprojects.monitoraggiocreditidebiti.MainActivity
@@ -66,7 +65,7 @@ object NextDueWidget {
         views.setOnClickPendingIntent(
             R.id.widget_root,
             PendingIntent.getActivity(
-                app, 0, Intent(app, MainActivity::class.java),
+                app, 0, MainActivity.openIntent(app),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             ),
         )
