@@ -32,6 +32,8 @@ private class FakeDao(private val inTransaction: () -> Boolean = { true }) : Led
     override fun observePositions(): Flow<List<Position>> = flowOf(positions.values.toList())
     override fun observePosition(id: Long): Flow<Position?> = flowOf(positions[id])
     override fun observePayments(): Flow<List<Payment>> = flowOf(payments.values.filterNot { it.voided })
+    override fun observeRecordedInstallments(positionId: Long): Flow<List<Int>> =
+        flowOf(payments.keys.filter { it.first == positionId }.map { it.second })
     override suspend fun positionsOnce() = positions.values.toList()
     override suspend fun positionOnce(id: Long) = positions[id]
     override suspend fun paymentsFor(positionId: Long) = payments.values.filter { it.positionId == positionId }

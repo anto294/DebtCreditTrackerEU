@@ -187,9 +187,9 @@ object Amortization {
         return dueUnrecorded(position, existing, today).filter { it.installmentNumber > dueBefore }
     }
 
-    /** Number of installments due no later than [today]. */
-    fun dueCount(position: Position, today: LocalDate): Int =
-        schedule(position).count { !it.dueDate.isAfter(today) }
+    /** Number of installments due no later than [today], leaving out the [recorded] ones. */
+    fun dueCount(position: Position, today: LocalDate, recorded: Collection<Int> = emptySet()): Int =
+        schedule(position).count { !it.dueDate.isAfter(today) && it.number !in recorded }
 
     private fun dueUnrecorded(position: Position, existing: List<Payment>, today: LocalDate): List<Payment> {
         val recorded = existing.map { it.installmentNumber }.toSet()

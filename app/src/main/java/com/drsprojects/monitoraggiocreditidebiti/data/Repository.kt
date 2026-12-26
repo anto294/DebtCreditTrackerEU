@@ -21,6 +21,8 @@ class LedgerRepository(
 
     fun observePosition(id: Long): Flow<Position?> = dao.observePosition(id)
 
+    fun observeRecordedInstallments(positionId: Long): Flow<List<Int>> = dao.observeRecordedInstallments(positionId)
+
     val incomes: Flow<List<Income>> = dao.observeIncomes()
 
     /** Inserts if id == 0, otherwise updates. */

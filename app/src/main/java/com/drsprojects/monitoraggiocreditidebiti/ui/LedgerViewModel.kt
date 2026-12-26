@@ -115,6 +115,9 @@ class LedgerViewModel(
 
     fun observePosition(id: Long): Flow<Position?> = repository.observePosition(id)
 
+    /** Installments the automatic recording leaves alone: the ones with any record, voided ones included. */
+    fun observeRecordedInstallments(id: Long): Flow<List<Int>> = repository.observeRecordedInstallments(id)
+
     /** Inserts if id == 0, otherwise updates. Closes the form: see [LedgerEvent.SAVED]. */
     fun save(position: Position) = write(LedgerEvent.SAVED) { repository.save(position) }
 

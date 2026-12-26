@@ -95,6 +95,10 @@ fun FormScreen(
         if (id == 0L) flowOf<Position?>(null) else vm.observePosition(id)
     }.collectAsStateWithLifecycle(initialValue = null)
 
+    val recorded by remember(id) {
+        if (id == 0L) flowOf(emptyList()) else vm.observeRecordedInstallments(id)
+    }.collectAsStateWithLifecycle(initialValue = emptyList())
+
     val positions by vm.positions.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val counterpartyPrefs = remember { CounterpartyPreferences(context) }
@@ -120,6 +124,7 @@ fun FormScreen(
                 vm.save(position)
             },
             onBack = onDone,
+            recorded = recorded,
             knownCounterparties = knownCounterparties,
             onForgetCounterparty = {
                 counterpartyPrefs.hide(it)
@@ -136,6 +141,7 @@ internal fun FormContent(
     existing: Position?,
     onSave: (Position) -> Unit,
     onBack: () -> Unit,
+    recorded: List<Int> = emptyList(),
     knownCounterparties: List<String> = emptyList(),
     onForgetCounterparty: (String) -> Unit = {},
 ) {
@@ -461,17 +467,7 @@ internal fun FormContent(
                 } else {
                     0
                 }
-                if (pastDueCount > 0) {
-                    Text(
-                        pluralStringResource(
-                            if (isDebt) R.plurals.past_installments_paid else R.plurals.past_installments_received,
-                            pastDueCount,
-                            pastDueCount,
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
+                SettledOnSaveNotice(pastDueCount, isDebt)
                 OutlinedTextField(
                     value = notes,
                     onValueChange = { notes = it },
@@ -489,6 +485,13 @@ internal fun FormContent(
                     onCheckedChange = { autoPay = it },
                     tag = "auto-pay",
                 )
+                // Turned on for an entry that already exists, it settles at once the installments that are late.
+                val lateCount = if (existing != null && !existing.autoPay && autoPay && draft != null) {
+                    Amortization.dueCount(draft, LocalDate.now(), recorded)
+                } else {
+                    0
+                }
+                SettledOnSaveNotice(lateCount, isDebt)
             }
 
             if (step == 3) FormSection(stringResource(R.string.reminder)) {
@@ -527,6 +530,22 @@ internal fun FormContent(
     if (showSchedule && draft != null) {
         ScheduleDialog(position = draft, onClose = { showSchedule = false })
     }
+}
+
+/** Says how many past installments saving the form marks as paid (or received). */
+@Composable
+private fun SettledOnSaveNotice(count: Int, isDebt: Boolean) {
+    if (count == 0) return
+    Text(
+        pluralStringResource(
+            if (isDebt) R.plurals.past_installments_paid else R.plurals.past_installments_received,
+            count,
+            count,
+        ),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.testTag("settled-on-save"),
+    )
 }
 
 /** Pill with a bouncing arrow telling the user that more fields are below. */

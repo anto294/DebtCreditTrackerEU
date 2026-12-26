@@ -48,6 +48,10 @@ interface LedgerDao {
     @Query("SELECT * FROM payments WHERE voided = 0")
     fun observePayments(): Flow<List<Payment>>
 
+    /** Installments of a position with any record, voided ones included. */
+    @Query("SELECT installmentNumber FROM payments WHERE positionId = :positionId")
+    fun observeRecordedInstallments(positionId: Long): Flow<List<Int>>
+
     @Query("SELECT * FROM positions")
     suspend fun positionsOnce(): List<Position>
 

@@ -5,6 +5,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.hasScrollAction
@@ -162,6 +163,21 @@ class ScreensTest {
         rule.onNodeWithTag("counterparty").performScrollTo().performClick()
         rule.onNodeWithTag("forget-Alpha Bank").performClick()
         assertEquals("Alpha Bank", forgotten)
+    }
+
+    @Test
+    fun turningOnAutomaticRecordingSaysThatItSettlesWhatIsLate() {
+        val first = LocalDate.now().minusMonths(2).minusDays(3)
+        val late = mortgage.copy(startDate = first.minusMonths(1), firstDueDate = first) // three installments are due
+        rule.setContent {
+            FormContent(type = PositionType.DEBT, existing = late, onSave = {}, onBack = {}, recorded = listOf(1))
+        }
+        repeat(3) { rule.onNodeWithTag("step-next").performClick() }
+        rule.onNodeWithTag("settled-on-save").assertDoesNotExist()
+
+        rule.onNodeWithTag("auto-pay").performClick()
+
+        rule.onNodeWithTag("settled-on-save").performScrollTo().assertTextContains("2", substring = true)
     }
 
     @Test
