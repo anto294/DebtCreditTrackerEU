@@ -18,11 +18,8 @@ permissions:
 jobs:
   analyze:
     name: Analyze Kotlin
-    # Code scanning needs a public repository (or GitHub Advanced Security). The CodeQL Kotlin
-    # extractor also lags behind the Kotlin compiler (it rejected 2.5.0 at the time of writing),
-    # so a failure here is informational and does not block the CI.
+    # Code scanning needs a public repository (or GitHub Advanced Security).
     if: ${{ !github.event.repository.private }}
-    continue-on-error: true
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
@@ -39,7 +36,23 @@ jobs:
         with:
           languages: java-kotlin
           build-mode: manual
-          queries: security-and-quality
+          # Security only: detekt and lint look after the quality, and the quality queries, made for Java, stumble on
+          # the code that the Kotlin compiler generates. The two excluded report choices explained in
+          # docs/ARCHITECTURE.md: the Android backup and an app lock that is not tied to a key.
+          config: |
+            queries:
+              - uses: security-extended
+            query-filters:
+              - exclude:
+                  id: java/android/backup-enabled
+              - exclude:
+                  id: java/android/insecure-local-authentication
+      # CodeQL reads the code while it is compiled, and it learns a new Kotlin only months after its release: with the
+      # version of the app it reads nothing. For the analysis alone the same code is compiled with the newest one it
+      # knows (https://codeql.github.com/docs/codeql-overview/supported-languages-and-frameworks/). To be removed
+      # when that reaches the version in libs.versions.toml.
+      - name: Compile with a Kotlin that CodeQL can read
+        run: sed -i 's/^kotlin = .*/kotlin = "2.4.20"/' gradle/libs.versions.toml
       - name: Build
         run: ./gradlew assembleDebug --no-build-cache
       - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
