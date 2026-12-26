@@ -30,9 +30,16 @@ Single-module app (`:app`), package `com.drsprojects.monitoraggiocreditidebiti`.
   iterations) derives an AES-256-GCM key; from envelope version 2 the header is GCM associated data.
   A wrong password fails the GCM tag check; version 1 files (200 000 iterations) can still be read.
   The importer refuses files over 20 MB and numbers that would break the schedule.
+  Restoring keeps the attached documents, which are not in the file, of the positions it brings back.
+- **Android backup** (Google account, new phone): `LedgerBackupAgent` applies the choice of the user. It
+  needs `android:fullBackupOnly`, or Android asks for key/value backups and copies nothing. Over the quota
+  of Google the documents are left out, because the whole copy would be refused.
+- **Daily check**: a periodic work whose next run is set to nine in the morning after every run; left to
+  itself WorkManager counts 24 hours from the last one, and every delay stays.
 - **No network permission.** There is no server; see [PRIVACY.md](PRIVACY.md).
 - **Dependencies**: `AppContainer` (created by `LedgerApplication`) holds the database, the DAO and the repository. The ViewModel gets the repository from a factory, and the reminder worker, the notification receiver and the widget read it from the same container, so there is one instance per process. It is hand-written on purpose; a DI framework would replace only this class.
-- **Language**: `AppCompatDelegate.setApplicationLocales`, so the choice also works below Android 13.
+- **Language**: `AppCompatDelegate.setApplicationLocales`, so the choice also works below Android 13. There
+  only the activities follow it: notifications and widget take their texts from `Context.inAppLanguage()`.
 - **Strings**: American English base in `values/`, British English in `values-en-rGB/` (only the strings
   that are spelled differently, such as "instalment" and "colour"), then `values-de/`, `values-es/`,
   `values-fr/`, `values-it/` and `values-pt-rBR/`; code and keys are English. A new language also goes in

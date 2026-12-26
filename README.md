@@ -61,8 +61,9 @@ Requires JDK 17+ (Android Studio's bundled JBR works).
 ```
 
 CI runs wrapper validation, lint, unit tests, release build, instrumented tests on API 30 and 34,
-CodeQL and dependency review. Pushing a `vX.Y.Z` tag builds a GitHub release with APK, AAB, R8 mapping
-and checksums. Publishing to Google Play is described in [docs/PUBLISHING.md](docs/PUBLISHING.md).
+CodeQL and dependency review. Pushing a `vX.Y.Z` tag builds a GitHub release with APK, AAB and checksums
+(the R8 mapping stays private: it is inside the AAB and in the artifacts of the run). Publishing to
+Google Play is described in [docs/PUBLISHING.md](docs/PUBLISHING.md).
 
 ## Install
 

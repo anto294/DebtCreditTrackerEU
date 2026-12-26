@@ -55,7 +55,7 @@ jobs:
           cp app/build/outputs/apk/release/*.apk dist/
           cp app/build/outputs/bundle/release/*.aab dist/
           cd dist && sha256sum * > SHA256SUMS.txt
-      # The R8 mapping de-obfuscates the app: it is kept private (upload it to the Play Console), not published.
+      # The R8 mapping de-obfuscates the app: it is not published here. Google Play gets it inside the bundle.
       - name: Keep the R8 mapping as a private artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

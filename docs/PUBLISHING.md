@@ -10,7 +10,8 @@ Notes based on the current code. Play policies change: verify in Play Console.
 - [ ] Create the upload key and enable Play App Signing. `-PdebugSigning` is for local testing only.
 - [ ] Build the bundle: `./gradlew bundleRelease`.
 - [ ] Choose the final `applicationId` (it cannot change after publishing).
-- [ ] Prepare the store listing (en, it), screenshots and the 512x512 icon.
+- [ ] Copy the store listing from `fastlane/metadata/android/<language>/`: title, descriptions, release
+      notes (`changelogs/<versionCode>.txt`), feature graphic and screenshots. The 512x512 icon is apart.
 - [ ] Fill in the financial features declaration: the app does not offer or broker loans, it only
       records data entered by the user.
 - [ ] Content rating and target audience.
@@ -18,12 +19,16 @@ Notes based on the current code. Play policies change: verify in Play Console.
 ## Data safety (draft)
 - No `INTERNET` permission, no analytics or ads SDKs: the developer collects and shares no data.
 - `android:allowBackup="true"`: system backup may include the database. The user decides: the setting
-  "Back up to my Google account" (on by default) is applied by `LedgerBackupAgent`, which skips the
-  upload to the cloud when it is off; the phone-to-phone transfer is never blocked. The app lock
-  setting is always excluded (`res/xml/data_extraction_rules.xml`, `backup_rules.xml`).
-- Exported files are not encrypted and are created only on user request.
+  "Back up to my Google account" (off by default) is applied by `LedgerBackupAgent`, which skips the
+  upload to the cloud when it is off; the phone-to-phone transfer is never blocked (from Android 9). The
+  app lock setting is always excluded (`res/xml/data_extraction_rules.xml`, `backup_rules.xml`).
+- Exported files are created only on user request. Backups are encrypted when the user sets a password;
+  schedules (PDF, CSV) never are.
 
 ## Before every release
 - [ ] `testDebugUnitTest` and `connectedDebugAndroidTest` (the latter uninstalls the app from the test device).
 - [ ] Try the release build: startup, saving, settings, notifications, backup and restore, lock.
 - [ ] Try an update over the previous version to verify database migrations.
+- [ ] When the backup rules or the agent change, try a real copy and restore: `adb shell bmgr transport
+      com.android.localtransport/.LocalTransport`, `bmgr backupnow <applicationId>`, clear the app data,
+      `bmgr restore 1 <applicationId>`. The tests cannot see whether Android asks the agent for the files.
