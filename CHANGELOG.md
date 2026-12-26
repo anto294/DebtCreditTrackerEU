@@ -14,6 +14,10 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 - With more than 25 MB of documents Google refuses the whole copy of an app: the documents are now left
   out, so that debts, credits and payments are saved anyway. Opening a document that is not on the phone
   says so.
+- A backup exported with a password could be written without it: it happened when the phone was rotated,
+  or the app was closed by Android, while choosing where to save the file. The password is now kept, or
+  asked again. **Export again the backups you protected with a password and check that the app asks for
+  it when you restore them.**
 
 ## [1.6.0] - 2026-12-15
 

@@ -8,9 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -18,7 +16,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -27,24 +24,29 @@ import androidx.compose.ui.unit.dp
 import com.drsprojects.monitoraggiocreditidebiti.R
 import java.time.LocalDate
 
-/** Export and restore of all data in a file chosen by the user. */
+/**
+ * Export and restore of all data in a file chosen by the user. The export asks for the password first
+ * ([onExportPassword]) and then for the file ([onExport], null if the user gave up). [exportDestination] is a
+ * file already chosen whose password was lost with the process: it is asked again.
+ */
 @Composable
 fun BackupSection(
     message: UiMessage?,
-    onExport: (Uri, CharArray) -> Unit,
+    onExportPassword: (CharArray) -> Unit,
+    onExport: (Uri?) -> Unit,
     onImport: (Uri) -> Unit,
+    exportDestination: Uri? = null,
+    onCancelExport: () -> Unit = {},
     passwordRequest: Uri? = null,
     onPassword: (Uri, CharArray) -> Unit = { _, _ -> },
     onCancelPassword: () -> Unit = {},
 ) {
     var pendingImport by rememberSaveable { mutableStateOf<Uri?>(null) }
     var askExportPassword by rememberSaveable { mutableStateOf(false) }
-    // Password chosen for the export, kept until the user has picked where to save the file.
-    var exportPassword by remember { mutableStateOf(CharArray(0)) }
-    val create = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) {
-        if (it != null) onExport(it, exportPassword)
-        exportPassword = CharArray(0)
-    }
+    val create = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json"),
+        onExport,
+    )
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { pendingImport = it }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -69,12 +71,20 @@ fun BackupSection(
         }
     }
 
-    if (askExportPassword) {
+    if (exportDestination != null) {
+        ExportPasswordDialog(
+            onDismiss = onCancelExport,
+            onConfirm = { password ->
+                onExportPassword(password)
+                onExport(exportDestination)
+            },
+        )
+    } else if (askExportPassword) {
         ExportPasswordDialog(
             onDismiss = { askExportPassword = false },
             onConfirm = { password ->
                 askExportPassword = false
-                exportPassword = password
+                onExportPassword(password)
                 create.launch("payments-backup-${LocalDate.now()}.json")
             },
         )

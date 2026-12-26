@@ -2,6 +2,7 @@ package com.drsprojects.monitoraggiocreditidebiti.ui
 
 import android.app.Application
 import android.net.Uri
+import android.provider.DocumentsContract
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -36,8 +37,50 @@ class BackupViewModel(
     /** Outcome of the last backup operation. */
     val backupMessage: StateFlow<UiMessage?> = _backupMessage.asStateFlow()
 
+    // The password of the export in progress, while the user picks where to save the file. It is kept here and not
+    // in the screen, which a rotation builds again: the password was lost and the file written in the clear.
+    // It is never part of the saved state, because Android writes that to disk.
+    private var exportPassword: CharArray? = null
+
+    private val _exportDestination = MutableStateFlow<Uri?>(null)
+
+    /** A file already chosen whose password is no longer known: it has to be asked again. */
+    val exportDestination: StateFlow<Uri?> = _exportDestination.asStateFlow()
+
+    /** First step of the export: the password, empty for a file that is not encrypted. */
+    fun chooseExportPassword(password: CharArray) {
+        exportPassword?.fill('\u0000')
+        exportPassword = password
+    }
+
+    /** Second step: the file chosen by the user, null if they gave up. */
+    fun exportTo(destination: Uri?) {
+        val password = exportPassword
+        exportPassword = null
+        when {
+            destination == null -> password?.fill('\u0000')
+            // The process was closed while the file was being chosen: never assume that there was no password.
+            password == null -> _exportDestination.value = destination
+            else -> {
+                _exportDestination.value = null
+                exportBackup(destination, password)
+            }
+        }
+    }
+
+    /** The user does not want to type the password again: the file just created stays empty, so it is removed. */
+    fun cancelExport() {
+        val destination = _exportDestination.value ?: return
+        _exportDestination.value = null
+        viewModelScope.launch(Dispatchers.IO) {
+            runCatchingCancellable {
+                DocumentsContract.deleteDocument(getApplication<Application>().contentResolver, destination)
+            }
+        }
+    }
+
     /** @param password if not empty the file is encrypted with it; it is wiped when done. */
-    fun exportBackup(destination: Uri, password: CharArray = CharArray(0)) {
+    private fun exportBackup(destination: Uri, password: CharArray) {
         viewModelScope.launch {
             _backupMessage.value = runCatchingCancellable {
                 val plain = repository.exportBackup(Format.currencyCode)
