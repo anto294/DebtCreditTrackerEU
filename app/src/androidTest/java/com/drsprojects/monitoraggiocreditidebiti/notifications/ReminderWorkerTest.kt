@@ -18,6 +18,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -44,6 +45,8 @@ class ReminderWorkerTest {
 
     @Before
     fun clean() {
+        // On a phone with its own loans the results would depend on them.
+        assumeTrue("The app has data", runBlocking { dao.positionsOnce() }.isEmpty())
         LockPreferences(context).enabled = false
         notifications.cancelAll()
     }

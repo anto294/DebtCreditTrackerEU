@@ -17,6 +17,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -32,6 +33,8 @@ class NextDueWidgetTest {
 
     @Before
     fun setUp() {
+        // On a phone with its own loans the first row could be another one.
+        assumeTrue("The app has data", runBlocking { dao.positionsOnce() }.isEmpty())
         LockPreferences(context).enabled = false
     }
 

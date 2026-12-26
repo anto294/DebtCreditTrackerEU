@@ -24,6 +24,8 @@ import com.drsprojects.monitoraggiocreditidebiti.domain.Reminders
 import com.drsprojects.monitoraggiocreditidebiti.domain.SubscriptionReminder
 import com.drsprojects.monitoraggiocreditidebiti.domain.Subscriptions
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.time.LocalDate
 import java.time.ZonedDateTime
 import java.util.concurrent.TimeUnit
@@ -34,7 +36,13 @@ open class ReminderWorker(context: Context, parameters: WorkerParameters) : Coro
     /** What the notifications are written with: in the language chosen for the app. */
     private val texts by lazy { applicationContext.inAppLanguage() }
 
-    override suspend fun doWork(): Result {
+    /**
+     * One run at a time: the daily check and the one after the app is left can start together, and the slower one
+     * would post again, from data read before, a reminder that the other has just removed.
+     */
+    override suspend fun doWork(): Result = oneAtATime.withLock { check() }
+
+    private suspend fun check(): Result {
         val preferences = ReminderPreferences(applicationContext)
         val settings = preferences.load()
         if (settings.isActive) keepTheMorningHour()
@@ -143,6 +151,7 @@ open class ReminderWorker(context: Context, parameters: WorkerParameters) : Coro
     companion object {
         private const val PERIODIC = "reminders"
         private const val IMMEDIATE = "reminders-immediate"
+        private val oneAtATime = Mutex()
 
         /** Hour of the day (local time) at which the daily check runs. */
         const val MORNING_HOUR = 9
