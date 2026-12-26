@@ -7,6 +7,16 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 
 ## [Unreleased]
 
+### Security
+- A backup exported with a password could be written without it: it happened when the phone was rotated,
+  or the app was closed by Android, while choosing where to save the file. The password is now kept, or
+  asked again. **If you protected a backup with a password, export it again.**
+
+### Changed
+- Turning on "Record installments automatically" for an existing entry says how many late installments it
+  marks as paid.
+- The Bulgarian lev is no longer offered among the currencies: Bulgaria has used the euro since 2026.
+
 ### Fixed
 - The copy to the Google account and the transfer to a new phone saved nothing: a flag was missing, and
   Android never asked the app for its files. With the setting on the data is now copied, and moving to
@@ -14,9 +24,6 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 - With more than 25 MB of documents Google refuses the whole copy of an app: the documents are now left
   out, so that debts, credits and payments are saved anyway. Opening a document that is not on the phone
   says so.
-- A backup exported with a password could be written without it: it happened when the phone was rotated,
-  or the app was closed by Android, while choosing where to save the file. The password is now kept, or
-  asked again. **If you protected a backup with a password, export it again.**
 - Restoring an encrypted backup: the request for the password no longer opens with the "wrong password"
   error of an earlier attempt, shows that it is working, and "Cancel" stops a restore already started.
 - Restoring a backup deleted every attached document without saying it. The ones of the debts and credits
@@ -51,6 +58,8 @@ GitHub release, so every release needs an entry here before its tag is pushed.
   "Installment purchase" in American English, "entro aprile 2031" in Italian.
 - A backup with impossible dates or amounts is refused instead of closing the app when it is shown.
 - The privacy policy mentions subscriptions, the dot on the app icon and the messages sent to a borrower.
+- Opening the app no longer shows for a moment "No debts yet" and a balance of zero.
+- A long name no longer ends off the page of the PDF schedule.
 
 ## [1.6.0] - 2026-12-15
 
