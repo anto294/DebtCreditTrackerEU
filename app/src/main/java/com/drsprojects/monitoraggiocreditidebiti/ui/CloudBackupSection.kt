@@ -31,7 +31,7 @@ fun CloudBackupSection(enabled: Boolean, onChange: (Boolean) -> Unit) {
         AlertDialog(
             onDismissRequest = { confirming = false },
             title = { Text(stringResource(R.string.cloud_backup_confirm_title)) },
-            text = { Text(stringResource(R.string.cloud_backup_confirm_text)) },
+            text = { DialogText(stringResource(R.string.cloud_backup_confirm_text)) },
             confirmButton = {
                 TextButton(
                     onClick = {

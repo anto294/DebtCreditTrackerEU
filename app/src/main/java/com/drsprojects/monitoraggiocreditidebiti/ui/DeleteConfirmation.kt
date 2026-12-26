@@ -1,5 +1,7 @@
 package com.drsprojects.monitoraggiocreditidebiti.ui
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -15,6 +17,12 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import com.drsprojects.monitoraggiocreditidebiti.R
 import kotlinx.coroutines.delay
+
+/** Text of a dialog. It scrolls: a long one, with large text or in landscape, was cut off at the end. */
+@Composable
+fun DialogText(text: String) {
+    Text(text, Modifier.verticalScroll(rememberScrollState()))
+}
 
 /** Seconds before the permanent deletion can be confirmed. */
 const val DELETE_DELAY_SECONDS = 5
@@ -43,7 +51,7 @@ fun ConfirmDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
-        text = { Text(text) },
+        text = { DialogText(text) },
         confirmButton = {
             TextButton(onClick = onConfirm, enabled = remaining == 0, modifier = Modifier.testTag(tag)) {
                 Text(if (remaining > 0) stringResource(R.string.action_in_seconds, confirmLabel, remaining) else confirmLabel)

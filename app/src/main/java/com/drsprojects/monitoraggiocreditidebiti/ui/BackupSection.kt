@@ -108,7 +108,7 @@ fun BackupSection(
         AlertDialog(
             onDismissRequest = { pendingImport = null },
             title = { Text(stringResource(R.string.restore_title)) },
-            text = { Text(stringResource(R.string.restore_text)) },
+            text = { DialogText(stringResource(R.string.restore_text)) },
             confirmButton = {
                 TextButton(onClick = {
                     pendingImport = null

@@ -37,6 +37,14 @@ GitHub release, so every release needs an entry here before its tag is pushed.
   the phone changed between light and dark theme its amounts kept the old color, hard to read.
 - Up to Android 12 the reminders looked on even when the notifications of the app were turned off in the
   system settings. The warning also goes away as soon as they are turned on again.
+- With large text, in landscape or with the keyboard open, the dialogs (payment, extra payment, new rate,
+  backup password, confirmations) were cut off, and the button of the lock screen could be out of reach:
+  now they scroll.
+- The app lock switch notices a screen lock set up in the system settings without leaving the page.
+- A new rate can only start from an installment that exists: after an extra payment that shortened the
+  schedule, one from a later installment did nothing.
+- Entries without a counterparty no longer end with a separator, and the notification icon no longer shows
+  the euro sign.
 
 ## [1.6.0] - 2026-12-15
 

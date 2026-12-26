@@ -3,6 +3,8 @@ package com.drsprojects.monitoraggiocreditidebiti.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LinearProgressIndicator
@@ -36,7 +38,10 @@ fun ExportPasswordDialog(onDismiss: () -> Unit, onConfirm: (CharArray) -> Unit) 
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.backup_password_title)) },
         text = {
-            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(
+                Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 Text(stringResource(R.string.backup_password_help), style = MaterialTheme.typography.bodyMedium)
                 OutlinedTextField(
                     value = password,
