@@ -5,8 +5,10 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
+import android.os.Build
 import android.view.View
 import android.widget.RemoteViews
+import androidx.annotation.ColorRes
 import com.drsprojects.monitoraggiocreditidebiti.MainActivity
 import com.drsprojects.monitoraggiocreditidebiti.R
 import com.drsprojects.monitoraggiocreditidebiti.container
@@ -61,6 +63,12 @@ object NextDueWidget {
     }
 
     suspend fun render(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        val views = views(context)
+        ids.forEach { manager.updateAppWidget(it, views) }
+    }
+
+    /** What the widget shows now. */
+    internal suspend fun views(context: Context): RemoteViews {
         val app = context.applicationContext
         val texts = app.inAppLanguage()
         val views = RemoteViews(app.packageName, R.layout.widget_next_due)
@@ -82,6 +90,8 @@ object NextDueWidget {
         } else {
             val dao = app.container.dao
             val today = LocalDate.now()
+            // Without it an installment recorded automatically looked overdue here until the app was opened.
+            app.container.repository.syncDueDates(today)
             val upcoming = Analytics.overview(dao.positionsOnce(), dao.paymentsOnce(), today, ROWS).upcoming
             if (upcoming.isEmpty()) {
                 showMessage(views, texts.getString(R.string.widget_empty))
@@ -97,14 +107,23 @@ object NextDueWidget {
                         if (overdue) texts.getString(R.string.widget_overdue, date) else date,
                     )
                     views.setTextViewText(amountIds[i], Format.money(item.remaining))
-                    views.setTextColor(
-                        amountIds[i],
-                        app.getColor(if (debt) R.color.widget_debt else R.color.widget_credit),
-                    )
+                    views.setAmountColor(app, amountIds[i], if (debt) R.color.widget_debt else R.color.widget_credit)
                 }
             }
         }
-        ids.forEach { manager.updateAppWidget(it, views) }
+        return views
+    }
+
+    /**
+     * From Android 12 the launcher picks the color itself, light or dark: a color already resolved stayed the one of
+     * the old theme, hard to read on the new background, until the next refresh.
+     */
+    private fun RemoteViews.setAmountColor(context: Context, viewId: Int, @ColorRes color: Int) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            setColor(viewId, "setTextColor", color)
+        } else {
+            setTextColor(viewId, context.getColor(color))
+        }
     }
 
     private fun showMessage(views: RemoteViews, text: String) {

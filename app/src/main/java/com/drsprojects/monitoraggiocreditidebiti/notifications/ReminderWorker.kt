@@ -38,13 +38,14 @@ open class ReminderWorker(context: Context, parameters: WorkerParameters) : Coro
         val preferences = ReminderPreferences(applicationContext)
         val settings = preferences.load()
         if (settings.isActive) keepTheMorningHour()
-        // The reminders and the dot on the icon are separate settings; both need the permission.
-        if (!settings.isActive || !Notifier.hasPermission(applicationContext)) return Result.success()
-
         val container = applicationContext.container
         val dao = container.dao
         val today = LocalDate.now()
+        // Before anything else: the automatic payments do not depend on the notifications being allowed.
         container.repository.syncDueDates(today)
+        // The reminders and the dot on the icon are separate settings; both need the permission.
+        if (!settings.isActive || !Notifier.hasPermission(applicationContext)) return Result.success()
+
         // One read of each table for the whole run.
         val positions = dao.positionsOnce()
         val payments = dao.paymentsOnce()

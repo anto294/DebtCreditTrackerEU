@@ -33,6 +33,8 @@ GitHub release, so every release needs an entry here before its tag is pushed.
   until the reminders came at any hour. It now goes back to nine after every run.
 - Up to Android 12, notifications and widget were in the language of the phone instead of the one chosen
   in the app. The title of the widget was so on every version.
+- The widget showed as overdue the installments recorded automatically, until the app was opened. After
+  the phone changed between light and dark theme its amounts kept the old color, hard to read.
 
 ## [1.6.0] - 2026-12-15
 
