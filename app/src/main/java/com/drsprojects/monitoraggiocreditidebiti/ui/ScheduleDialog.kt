@@ -89,7 +89,7 @@ fun ScheduleDialog(position: Position, onClose: () -> Unit) {
     }
 
     val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
-        if (uri != null) save(uri) { it.write(Csv.schedule(schedule, csvHeaders).toByteArray()) }
+        if (uri != null) save(uri) { it.write((Csv.UTF8_MARK + Csv.schedule(schedule, csvHeaders)).toByteArray()) }
     }
 
     val exportPdf = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->

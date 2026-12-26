@@ -12,6 +12,9 @@ object Csv {
     /** The eight columns, in order: number, due date, amount, principal, interest, fees, balance, nominal rate. */
     const val COLUMNS = 8
 
+    /** Written at the start of the file: without it Excel does not recognize UTF-8 and breaks the accents. */
+    const val UTF8_MARK = "\uFEFF"
+
     fun schedule(
         installments: List<Installment>,
         headers: List<String>,

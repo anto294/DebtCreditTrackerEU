@@ -133,6 +133,11 @@ class BackupTest {
     }
 
     @Test
+    fun theFileStartsWithTheMarkThatTellsExcelItIsUtf8() {
+        assertEquals(listOf(0xEF, 0xBB, 0xBF), Csv.UTF8_MARK.toByteArray().map { it.toInt() and 0xFF })
+    }
+
+    @Test
     fun aHeaderWithTheSeparatorIsQuoted() {
         val headers = List(Csv.COLUMNS) { "a;b" }
         assertEquals(true, Csv.schedule(emptyList(), headers, Locale.ITALY).startsWith("\"a;b\";\"a;b\""))
