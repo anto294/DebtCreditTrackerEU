@@ -198,7 +198,10 @@ object Backup {
             )
         }
         require(
-            payments.all { it.positionId in ids && it.installmentNumber >= 1 && it.amount.inRange(0.0, Double.MAX_VALUE) },
+            payments.all {
+                it.positionId in ids && it.installmentNumber >= 1 && it.amount.inRange(0.0, Double.MAX_VALUE) &&
+                    it.paidOn.year in YEARS
+            },
         ) { "Invalid payments" }
         // Backups made before incomes existed have no "incomes" key.
         val incomes = root.optJSONArray("incomes")?.objects().orEmpty().map { o ->

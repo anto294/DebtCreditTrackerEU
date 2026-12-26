@@ -87,8 +87,10 @@ class BackupTest {
                 Backup.import(Backup.export(listOf(invalid), emptyList()))
             }
         }
-        assertThrows(IllegalArgumentException::class.java) {
-            Backup.import(Backup.export(listOf(position), listOf(payment.copy(amount = -1.0))))
+        listOf(payment.copy(amount = -1.0), payment.copy(paidOn = LocalDate.of(1789, 7, 14))).forEach { invalid ->
+            assertThrows(invalid.toString(), IllegalArgumentException::class.java) {
+                Backup.import(Backup.export(listOf(position), listOf(invalid)))
+            }
         }
     }
 
