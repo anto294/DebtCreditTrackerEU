@@ -50,8 +50,8 @@ data object SettingsRoute
 fun AppNavigation(vm: LedgerViewModel, settings: SettingsViewModel) {
     val navController = rememberNavController()
     val backup: BackupViewModel = viewModel(factory = BackupViewModel.Factory)
-    val positions by vm.positions.collectAsStateWithLifecycle()
-    val payments by vm.payments.collectAsStateWithLifecycle()
+    val loadedPositions by vm.positions.collectAsStateWithLifecycle()
+    val loadedPayments by vm.payments.collectAsStateWithLifecycle()
     val theme by settings.theme.collectAsStateWithLifecycle()
     val today by vm.today.collectAsStateWithLifecycle()
 
@@ -69,6 +69,11 @@ fun AppNavigation(vm: LedgerViewModel, settings: SettingsViewModel) {
             }
         }
     }
+
+    // Nothing is drawn before the first read of the database, a moment after the start: the list said "no debts" and
+    // a balance of zero to whoever has them.
+    val positions = loadedPositions ?: return
+    val payments = loadedPayments ?: return
 
     // Closes a screen only if it is still the current one: a double tap does not empty the stack.
     fun close(entry: NavBackStackEntry) {

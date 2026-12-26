@@ -1,5 +1,7 @@
 <resources>
     <style name="Theme.MonitoraggioCreditiDebiti" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- What is seen while the app starts: the background of its own theme, not the one of Material. -->
+        <item name="android:windowBackground">@color/app_background</item>
         <!-- Transparent system bars for edge-to-edge. -->
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:statusBarColor">@android:color/transparent</item>

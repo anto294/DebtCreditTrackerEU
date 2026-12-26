@@ -75,11 +75,13 @@ class LedgerViewModel(
         }
     }
 
-    val positions: StateFlow<List<Position>> = repository.positions
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    /** Null until the database is read for the first time: an empty list would say that there are no debts. */
+    val positions: StateFlow<List<Position>?> = repository.positions
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    val payments: StateFlow<List<Payment>> = repository.payments
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    /** Null until the database is read for the first time, as [positions]. */
+    val payments: StateFlow<List<Payment>?> = repository.payments
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     val incomes: StateFlow<List<Income>> = repository.incomes
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())

@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- The same as LightBackground and DarkBackground in Theme.kt. -->
+    <color name="app_background">#FFF8FAF9</color>
+
     <!-- Home screen widget, light theme: dark text on a light card. -->
     <color name="widget_background">#F2FFFFFF</color>
     <color name="widget_text">#FF1B1B1F</color>

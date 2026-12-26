@@ -100,7 +100,7 @@ fun FormScreen(
     val counterpartyPrefs = remember { CounterpartyPreferences(context) }
     var hiddenNames by remember { mutableStateOf(counterpartyPrefs.hidden()) }
     val knownCounterparties = remember(positions, hiddenNames) {
-        Counterparties.known(positions.map { it.counterparty })
+        Counterparties.known(positions.orEmpty().map { it.counterparty })
             .filter { Counterparties.key(it) !in hiddenNames }
     }
 
