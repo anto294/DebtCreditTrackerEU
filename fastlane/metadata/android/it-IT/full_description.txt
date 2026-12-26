@@ -33,7 +33,7 @@ PRIVACY E SICUREZZA
 PERSONALIZZAZIONE
 • Tema chiaro, scuro o di sistema, palette di colori e Material You.
 • Italiano, inglese (USA e Regno Unito), francese, tedesco, spagnolo e portoghese brasiliano.
-• Euro e altre valute europee (senza conversione).
+• Euro e altre valute europee, dollaro statunitense e real brasiliano (senza conversione).
 • Supporto a TalkBack.
 
 Open source (licenza MIT).

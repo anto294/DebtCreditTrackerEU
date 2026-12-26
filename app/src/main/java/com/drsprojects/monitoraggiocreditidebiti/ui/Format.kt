@@ -17,8 +17,8 @@ import java.util.Currency
 import java.util.Locale
 
 /**
- * Formatting and parsing of amounts and dates. Numbers follow the language of the phone (or the one chosen
- * for the app) and the currency chosen in the settings; dates are day first, as in the whole of Europe.
+ * Formatting and parsing of amounts and dates. Both follow the language of the phone (or the one chosen for the app),
+ * the amounts also the currency chosen in the settings.
  */
 object Format {
 
@@ -137,9 +137,11 @@ object Format {
      */
     fun parseAmount(text: String): Double? {
         val formats = formats()
-        // Currency symbols (€, CHF, £...) may be typed, and spaces may separate the groups.
-        var trimmed = text.trim().filterNot { Character.getType(it) == Character.CURRENCY_SYMBOL.toInt() }.trim()
-        trimmed = trimmed.filterNot(formats.ignored)
+        // The currency may be typed or pasted too: any sign (€, £, $) and the chosen one when it has letters (R$, CHF).
+        // Spaces may separate the groups.
+        val trimmed = text.replace(formats.currencySymbol, "")
+            .filterNot { Character.getType(it) == Character.CURRENCY_SYMBOL.toInt() || formats.ignored(it) }
+            .trim()
         val normalized = when {
             formats.grouped?.matches(trimmed) == true ->
                 trimmed.replace(formats.symbols.groupingSeparator.toString(), "")

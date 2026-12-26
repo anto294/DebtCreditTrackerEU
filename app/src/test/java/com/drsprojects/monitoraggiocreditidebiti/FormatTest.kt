@@ -1,12 +1,15 @@
 package com.drsprojects.monitoraggiocreditidebiti
 
+import com.drsprojects.monitoraggiocreditidebiti.ui.Currencies
 import com.drsprojects.monitoraggiocreditidebiti.ui.Format
 import org.junit.Assert.assertEquals
 import org.junit.After
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import java.time.LocalDate
+import java.util.Currency
 import java.util.Locale
 
 class FormatTest {
@@ -171,6 +174,26 @@ class FormatTest {
             Locale.setDefault(locale)
             val day = LocalDate.of(2031, 11, 28)
             assertEquals(locale.toString(), day, Format.parseDate(Format.date(day)))
+        }
+    }
+
+    @Test
+    fun anAmountIsReadWithItsCurrency() {
+        listOf(
+            "it-IT" to "EUR", "it-IT" to "USD", "en-US" to "USD", "pt-BR" to "BRL", "pt-BR" to "USD", "de-CH" to "CHF", "sv-SE" to "SEK",
+        ).forEach { (tag, code) ->
+            Locale.setDefault(Locale.forLanguageTag(tag))
+            Format.currencyCode = code
+            val shown = Format.money(1234.5)
+            assertEquals("$shown in $tag", 1234.5, Format.parseAmount(shown)!!, 1e-9)
+        }
+    }
+
+    @Test
+    fun theCurrenciesCoverTheCountryOfEveryLanguage() {
+        listOf("de-DE", "en-US", "en-GB", "es-ES", "fr-FR", "it-IT", "pt-BR").forEach { tag ->
+            val code = Currency.getInstance(Locale.forLanguageTag(tag)).currencyCode
+            assertTrue("$code for $tag", code in Currencies.offered)
         }
     }
 

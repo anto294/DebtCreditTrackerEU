@@ -33,7 +33,7 @@ CONFIDENTIALITÉ ET SÉCURITÉ
 PERSONNALISATION
 • Thème clair, sombre ou du système, palettes de couleurs et Material You.
 • Français, anglais (américain et britannique), italien, allemand, espagnol et portugais du Brésil.
-• Euro, franc suisse et autres devises européennes (sans conversion).
+• Euro, franc suisse et autres devises européennes, dollar américain et réal brésilien (sans conversion).
 • Compatible avec TalkBack.
 
 Logiciel libre (licence MIT).
