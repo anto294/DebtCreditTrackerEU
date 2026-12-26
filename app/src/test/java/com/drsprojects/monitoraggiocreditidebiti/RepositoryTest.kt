@@ -7,8 +7,13 @@ import com.drsprojects.monitoraggiocreditidebiti.data.LedgerRepository
 import com.drsprojects.monitoraggiocreditidebiti.data.Payment
 import com.drsprojects.monitoraggiocreditidebiti.data.Position
 import com.drsprojects.monitoraggiocreditidebiti.data.PositionType
+import com.drsprojects.monitoraggiocreditidebiti.data.Prepayment
+import com.drsprojects.monitoraggiocreditidebiti.data.PrepaymentEffect
+import com.drsprojects.monitoraggiocreditidebiti.data.RateChange
 import com.drsprojects.monitoraggiocreditidebiti.data.Subscription
 import com.drsprojects.monitoraggiocreditidebiti.data.Transactor
+import com.drsprojects.monitoraggiocreditidebiti.domain.Amortization
+import com.drsprojects.monitoraggiocreditidebiti.domain.Analytics
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
@@ -16,6 +21,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
+import kotlin.random.Random
 
 /** In-memory DAO for testing the repository without an emulator. */
 private class FakeDao(private val inTransaction: () -> Boolean = { true }) : LedgerDao {
@@ -258,5 +264,53 @@ class RepositoryTest {
         repo.save(dao.positions.getValue(1).copy(startDate = LocalDate.of(2025, 3, 1)), today)
 
         assertEquals(listOf(1), recordedInstallments())
+    }
+
+    /** One thing the user can do with the position from the screens; returns the installment they recorded, if any. */
+    private suspend fun act(random: Random): Int? {
+        val current = dao.positions.getValue(1)
+        val number = random.nextInt(1, current.termMonths + 1)
+        when (random.nextInt(7)) {
+            0 -> repo.recordPayment(1, number, random.nextInt(1, 150_00) / 100.0, today.minusDays(random.nextLong(60)))
+            1 -> repo.voidPayment(1, number)
+            2 -> repo.save(current.copy(autoPay = !current.autoPay), today)
+            3 -> repo.save(current.copy(termMonths = random.nextInt(1, 25)), today)
+            4 -> repo.save(current.copy(startDate = today.minusMonths(random.nextLong(12))), today)
+            5 -> repo.save(current.copy(rateChanges = listOf(RateChange(number, random.nextInt(20).toDouble()))), today)
+            else -> {
+                val repayable = Amortization.repayable(current, dao.paymentsFor(1), today)
+                val amount = Amortization.toCents(repayable.amount * random.nextDouble())
+                val extra = Prepayment(today, amount, PrepaymentEffect.entries.random(random), repayable.fromInstallment)
+                // Entered, or deleted if there is one already.
+                repo.save(current.copy(prepayments = listOf(extra).filter { it.amount > 0 && current.prepayments.isEmpty() }), today)
+            }
+        }
+        return number.takeIf { dao.payments[1L to it]?.automatic == false }
+    }
+
+    @Test
+    fun whateverIsDoneTheRecordsOfTheUserStayAndNothingIsRecordedAheadOfTime() = runBlocking {
+        val random = Random(20261226)
+        repeat(300) {
+            dao.positions.clear()
+            dao.payments.clear()
+            repo.save(position(today.minusMonths(random.nextLong(12))).copy(id = 1, autoPay = random.nextBoolean()), today)
+            val mine = mutableMapOf<Int, Payment>()
+            repeat(15) {
+                act(random)?.let { number -> mine[number] = dao.payments.getValue(1L to number) }
+
+                val position = dao.positions.getValue(1)
+                val payments = dao.paymentsFor(1)
+                val summary = Amortization.summarize(position, payments, today)
+                mine.forEach { (number, record) -> assertEquals(record, dao.payments[1L to number]) }
+                assertTrue(payments.filter { it.automatic }.all { it.installmentNumber <= Amortization.dueCount(position, today) })
+                assertTrue("$summary", summary.balance in 0.0..position.principal)
+                // Nothing left to pay means that every installment is settled, and the other way round.
+                assertEquals("$summary", summary.isClosed, Analytics.openInstallments(position, payments).isEmpty())
+                // Saving again without changing anything does nothing.
+                repo.save(position, today)
+                assertEquals(payments, dao.paymentsFor(1))
+            }
+        }
     }
 }

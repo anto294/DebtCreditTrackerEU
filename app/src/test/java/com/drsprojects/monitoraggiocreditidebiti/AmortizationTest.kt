@@ -179,15 +179,19 @@ class AmortizationTest {
     }
 
     @Test
-    fun aPartialPaymentThatCoversTheNewInstallmentSettlesIt() {
+    fun aPartialPaymentSettlesTheInstallmentAsLongAsItCoversIt() {
         val enough = payment(1, amount = 60.0).copy(partial = true)
         val notEnough = payment(2, amount = 40.0).copy(partial = true)
-        val after = position(principal = 600.0) // installments of 50 instead of 100
+        val today = LocalDate.of(2025, 4, 15)
+        val lowered = position(principal = 600.0) // installments of 50 instead of 100
 
-        val result = Amortization.reconcile(after, listOf(enough, notEnough), LocalDate.of(2025, 4, 15))
+        val summary = Amortization.summarize(lowered, listOf(enough, notEnough), today)
+        assertEquals(1, summary.paidCount)
+        assertEquals(2, summary.nextInstallment!!.number)
 
-        assertEquals(listOf(enough.copy(partial = false)), result.toUpdate)
-        assertTrue(result.toDelete.isEmpty())
+        // The records stay as they are, so undoing the change opens the installment again.
+        assertTrue(Amortization.reconcile(lowered, listOf(enough, notEnough), today).toUpdate.isEmpty())
+        assertEquals(0, Amortization.summarize(position(), listOf(enough, notEnough), today).paidCount)
     }
 
     @Test

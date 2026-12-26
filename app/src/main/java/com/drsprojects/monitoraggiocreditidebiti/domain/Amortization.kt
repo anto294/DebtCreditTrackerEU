@@ -216,6 +216,13 @@ object Amortization {
     /** True if the amount does not cover the installment. */
     fun isPartial(amount: Double, installment: Installment): Boolean = toCents(amount) < installment.amount
 
+    /**
+     * True if the [record] settles the installment: paid in full, or in part with an amount that covers it now, because
+     * a new rate or an extra payment has lowered it. Never stored: the installment opens again if that change is undone.
+     */
+    fun isSettled(installment: Installment, record: Payment?): Boolean =
+        record != null && !record.voided && !(record.partial && isPartial(record.amount, installment))
+
     /** True if data affecting amounts or due dates changed. */
     fun scheduleChanged(before: Position, after: Position): Boolean =
         before.principal != after.principal ||
@@ -229,8 +236,7 @@ object Amortization {
 
     /**
      * Realigns only automatic payments to the new schedule: updates amount and date, deletes those
-     * no longer due or beyond the term. Amounts and dates entered by the user and voided installments are left
-     * unchanged, but a partial payment that covers the new, lower installment settles it.
+     * no longer due or beyond the term. User payments and voided installments are left unchanged.
      */
     fun reconcile(position: Position, existing: List<Payment>, today: LocalDate): Reconciliation {
         val installments = schedule(position).associateBy { it.number }
@@ -245,17 +251,13 @@ object Amortization {
                 if (updated != payment) toUpdate += updated
             }
         }
-        existing.filter { it.partial && !it.voided }.forEach { payment ->
-            val installment = installments[payment.installmentNumber]
-            if (installment != null && !isPartial(payment.amount, installment)) toUpdate += payment.copy(partial = false)
-        }
         return Reconciliation(toUpdate, toDelete)
     }
 
     fun summarize(position: Position, payments: List<Payment>, today: LocalDate): PositionSummary {
         val installments = schedule(position)
         val recorded = payments.filterNot { it.voided }.associateBy { it.installmentNumber }
-        val (paid, open) = installments.partition { recorded[it.number]?.partial == false }
+        val (paid, open) = installments.partition { isSettled(it, recorded[it.number]) }
         return PositionSummary(
             currentInstallment = (open.firstOrNull() ?: installments.lastOrNull())?.amount ?: 0.0,
             paidCount = paid.size,
@@ -283,11 +285,12 @@ object Amortization {
      */
     fun repayable(position: Position, payments: List<Payment>, date: LocalDate): Repayable {
         val recorded = payments.filterNot { it.voided }.associateBy { it.installmentNumber }
-        val paidByThen = recorded.values.filter { !it.partial && !it.paidOn.isAfter(date) }.maxOfOrNull { it.installmentNumber } ?: 0
-        val changed = schedule(position).filter { it.dueDate.isAfter(date) && it.number > paidByThen }
+        val (settled, open) = schedule(position).partition { isSettled(it, recorded[it.number]) }
+        val paidByThen = settled.lastOrNull { !recorded.getValue(it.number).paidOn.isAfter(date) }?.number ?: 0
+        fun changes(installment: Installment) = installment.dueDate.isAfter(date) && installment.number > paidByThen
         return Repayable(
-            amount = principalLeft(changed.filter { recorded[it.number]?.partial != false }, recorded),
-            fromInstallment = changed.firstOrNull()?.number ?: 1,
+            amount = principalLeft(open.filter(::changes), recorded),
+            fromInstallment = schedule(position).firstOrNull(::changes)?.number ?: 1,
         )
     }
 }

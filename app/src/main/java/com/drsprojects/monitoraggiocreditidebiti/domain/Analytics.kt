@@ -135,10 +135,10 @@ object Analytics {
         return List(months) { MonthFlow(first.plusMonths(it.toLong()), pay[it], receive[it]) }
     }
 
-    /** Installments without a full payment. */
+    /** Installments still to settle, in part or in full. */
     fun openInstallments(position: Position, payments: List<Payment>): List<Installment> {
-        val settled = payments.filter { !it.voided && !it.partial }.map { it.installmentNumber }.toSet()
-        return Amortization.schedule(position).filter { it.number !in settled }
+        val recorded = payments.associateBy { it.installmentNumber }
+        return Amortization.schedule(position).filterNot { Amortization.isSettled(it, recorded[it.number]) }
     }
 
     /** What is left to settle an installment, after any partial payment. */

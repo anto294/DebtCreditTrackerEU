@@ -152,7 +152,7 @@ fun DetailScreen(
             }
             // Paid installments newest first, open ones in due date order.
             val (paid, open) = remember(schedule, paymentsByNumber) {
-                schedule.partition { paymentsByNumber[it.number]?.partial == false }
+                schedule.partition { Amortization.isSettled(it, paymentsByNumber[it.number]) }
             }
             val wording = Wording(position.type)
 
