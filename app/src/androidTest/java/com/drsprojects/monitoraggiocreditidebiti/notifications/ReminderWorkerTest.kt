@@ -102,6 +102,7 @@ class ReminderWorkerTest {
         run()
 
         // Only the dot: no reminder about the installment itself.
+        assertTrue(dotPostedEventually(true))
         assertEquals(listOf(Notifier.PENDING_ID), notifications.activeNotifications.map { it.id })
     }
 

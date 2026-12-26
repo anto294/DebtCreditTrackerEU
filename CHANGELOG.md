@@ -29,6 +29,8 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 - The reminder of an installment paid from the app stayed among the notifications, and its "Mark as paid"
   replaced the amount and the date typed by the user. The reminders of what is settled, archived,
   deleted or renewed now go away, and the button never changes a payment already recorded.
+- The daily check moved later for good every time the phone was off or asleep at nine in the morning,
+  until the reminders came at any hour. It now goes back to nine after every run.
 
 ## [1.6.0] - 2026-12-15
 

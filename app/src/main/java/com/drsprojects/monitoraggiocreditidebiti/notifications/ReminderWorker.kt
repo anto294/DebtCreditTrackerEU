@@ -7,6 +7,7 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.drsprojects.monitoraggiocreditidebiti.R
@@ -21,9 +22,9 @@ import com.drsprojects.monitoraggiocreditidebiti.domain.Pending
 import com.drsprojects.monitoraggiocreditidebiti.domain.Reminders
 import com.drsprojects.monitoraggiocreditidebiti.domain.SubscriptionReminder
 import com.drsprojects.monitoraggiocreditidebiti.domain.Subscriptions
-import java.time.Duration
+import kotlinx.coroutines.flow.first
 import java.time.LocalDate
-import java.time.LocalDateTime
+import java.time.ZonedDateTime
 import java.util.concurrent.TimeUnit
 
 /** Periodic check: records automatic payments and notifies upcoming due dates. */
@@ -32,6 +33,7 @@ open class ReminderWorker(context: Context, parameters: WorkerParameters) : Coro
     override suspend fun doWork(): Result {
         val preferences = ReminderPreferences(applicationContext)
         val settings = preferences.load()
+        if (settings.isActive) keepTheMorningHour()
         // The reminders and the dot on the icon are separate settings; both need the permission.
         if (!settings.isActive || !Notifier.hasPermission(applicationContext)) return Result.success()
 
@@ -66,6 +68,18 @@ open class ReminderWorker(context: Context, parameters: WorkerParameters) : Coro
             Notifier.clearPending(applicationContext)
         }
         return Result.success()
+    }
+
+    /**
+     * WorkManager repeats a daily work 24 hours after its last run, however late that was: a phone turned off one
+     * morning moved the check to the afternoon for good. After each daily run the next one goes back to the morning.
+     */
+    private suspend fun keepTheMorningHour() {
+        val manager = WorkManager.getInstance(applicationContext)
+        // Not from a run after the app was left, nor for a check the user has just turned off.
+        val daily = manager.getWorkInfosForUniqueWorkFlow(PERIODIC).first()
+            .any { it.id == id && it.state == WorkInfo.State.RUNNING }
+        if (daily) enqueueDaily(manager, ExistingPeriodicWorkPolicy.UPDATE)
     }
 
     private fun showRenewal(renewal: SubscriptionReminder) {
@@ -129,10 +143,10 @@ open class ReminderWorker(context: Context, parameters: WorkerParameters) : Coro
         /** Hour of the day (local time) at which the daily check runs. */
         const val MORNING_HOUR = 9
 
-        /** Time until the next [MORNING_HOUR]; a full day if it is exactly that hour now. */
-        internal fun delayUntilMorning(now: LocalDateTime): Duration {
-            val today = now.toLocalDate().atTime(MORNING_HOUR, 0)
-            return Duration.between(now, if (today.isAfter(now)) today else today.plusDays(1))
+        /** The next [MORNING_HOUR] of the clock on the wall, also across a change of daylight saving time. */
+        internal fun nextMorning(now: ZonedDateTime): ZonedDateTime {
+            val today = now.toLocalDate().atTime(MORNING_HOUR, 0).atZone(now.zone)
+            return if (today.isAfter(now)) today else now.toLocalDate().plusDays(1).atTime(MORNING_HOUR, 0).atZone(now.zone)
         }
 
         /** Runs the check now, e.g. after the data changed, so the icon dot is up to date. */
@@ -173,7 +187,7 @@ open class ReminderWorker(context: Context, parameters: WorkerParameters) : Coro
                 PERIODIC,
                 policy,
                 PeriodicWorkRequestBuilder<ReminderWorker>(24, TimeUnit.HOURS)
-                    .setInitialDelay(delayUntilMorning(LocalDateTime.now()).toMillis(), TimeUnit.MILLISECONDS)
+                    .setNextScheduleTimeOverride(nextMorning(ZonedDateTime.now()).toInstant().toEpochMilli())
                     .build(),
             )
         }
