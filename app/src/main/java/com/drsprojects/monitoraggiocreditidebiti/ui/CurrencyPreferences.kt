@@ -6,11 +6,12 @@ import java.util.Currency
 
 /**
  * Currencies offered in the settings: the ones of the European countries. Amounts are never converted between
- * them: the choice only decides the symbol and the format, so it is one currency for the whole ledger.
+ * them: the choice only decides the symbol and the format, so it is one currency for the whole ledger. The lev is
+ * not here: Bulgaria has used the euro since 2026 (who had chosen it keeps it).
  */
 object Currencies {
     val offered = listOf(
-        "EUR", "CHF", "GBP", "SEK", "NOK", "DKK", "PLN", "CZK", "HUF", "RON", "BGN", "ISK",
+        "EUR", "CHF", "GBP", "SEK", "NOK", "DKK", "PLN", "CZK", "HUF", "RON", "ISK",
     )
 
     fun isValid(code: String): Boolean = runCatching { Currency.getInstance(code) }.isSuccess
