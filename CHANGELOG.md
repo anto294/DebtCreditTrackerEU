@@ -13,8 +13,8 @@ GitHub release, so every release needs an entry here before its tag is pushed.
   asked again. **If you protected a backup with a password, export it again.**
 
 ### Changed
-- Turning on "Record installments automatically" for an existing entry says how many late installments it
-  marks as paid.
+- Turning on "Record installments automatically" for an existing entry, or moving its due dates into the
+  past, says how many installments it marks as paid.
 - The Bulgarian lev is no longer offered among the currencies: Bulgaria has used the euro since 2026.
 
 ### Fixed
@@ -48,6 +48,8 @@ GitHub release, so every release needs an entry here before its tag is pushed.
   backup password, confirmations) were cut off, and the button of the lock screen could be out of reach:
   now they scroll.
 - The app lock switch notices a screen lock set up in the system settings without leaving the page.
+- Editing a loan created before version 1.2.0 could move its installments to an earlier day: from the 31st
+  to the 28th, for example, when the first one fell in February. The due dates now stay as they are.
 - A new rate can only start from an installment that exists: after an extra payment that shortened the
   schedule, one from a later installment did nothing.
 - Entries without a counterparty no longer end with a separator, and the notification icon no longer shows
