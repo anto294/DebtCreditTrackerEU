@@ -2,24 +2,24 @@
     <string name="privacy_controller_contact">O desenvolvedor não coleta nem recebe seus dados. Para dúvidas sobre privacidade, escreva para info@drsprojects.app.</string>
 
     <string name="privacy_title">Política de privacidade</string>
-    <string name="privacy_last_updated">Última atualização: 6 de dezembro de 2026</string>
+    <string name="privacy_last_updated">Última atualização: 26 de dezembro de 2026</string>
 
     <string name="privacy_controller">Contato</string>
 
     <string name="privacy_data">Quais dados o app trata</string>
-    <string name="privacy_data_text">Os dados que você informa: nomes e valores de empréstimos, contrapartes (inclusive nomes de pessoas), sua renda mensal, taxas, datas, pagamentos e anotações, documentos que você anexa (copiados para o armazenamento privado do app), além das suas preferências (tema, lembretes, bloqueio).</string>
+    <string name="privacy_data_text">Os dados que você informa: nomes e valores de empréstimos, contrapartes (inclusive nomes de pessoas), sua renda mensal, assinaturas, taxas, datas, pagamentos e anotações, documentos que você anexa (copiados para o armazenamento privado do app), além das suas preferências (tema, lembretes, bloqueio).</string>
 
     <string name="privacy_storage">Onde os dados ficam</string>
     <string name="privacy_storage_text">Eles ficam no seu dispositivo, no armazenamento privado do app. O app não tem permissão de acesso à Internet, não tem contas, publicidade nem análises e não envia nenhum dado ao desenvolvedor.</string>
 
     <string name="privacy_off_device">Quando os dados podem sair do dispositivo</string>
-    <string name="privacy_off_device_text">Os dados do app só são copiados para sua conta do Google se você ativar “Backup na minha conta do Google” nas Configurações do app e confirmar; isso vem desativado por padrão, e uma cópia já salva permanece lá até o Google substituí-la ou excluí-la. Quando você troca de celular, o Android pode transferir os dados do app para o novo aparelho; isso é gerenciado nas configurações do Android. Quando você exporta um backup ou uma tabela, o arquivo vai para onde você escolher. Um backup pode ser criptografado com uma senha definida por você; caso contrário, e no caso das tabelas, o conteúdo não é criptografado.</string>
+    <string name="privacy_off_device_text">Os dados do app só são copiados para sua conta do Google se você ativar “Backup na minha conta do Google” nas Configurações do app e confirmar; isso vem desativado por padrão, e uma cópia já salva permanece lá até o Google substituí-la ou excluí-la. Quando você troca de celular, o Android pode transferir os dados do app para o novo aparelho; isso é gerenciado nas configurações do Android. Quando você exporta um backup ou uma tabela, o arquivo vai para onde você escolher. Uma mensagem de lembrete é enviada pelo app que você escolher. Um backup pode ser criptografado com uma senha definida por você; caso contrário, e no caso das tabelas, o conteúdo não é criptografado.</string>
 
     <string name="privacy_third_parties">Pessoas cujos nomes você informa</string>
     <string name="privacy_third_parties_text">Se você registra empréstimos com outras pessoas, informe só os dados necessários e trate-os de acordo com a lei aplicável.</string>
 
     <string name="privacy_permissions">Permissões</string>
-    <string name="privacy_permissions_text">Notificações: para os lembretes de vencimento, só se você ativá-los.\nBiometria ou bloqueio de tela: para o bloqueio do app, que só recebe o resultado da autenticação, nunca digitais nem imagens do rosto.\nOutras permissões técnicas (execução após a reinicialização do aparelho, estado da rede, execução em segundo plano) são exigidas pela biblioteca que agenda as verificações periódicas.</string>
+    <string name="privacy_permissions_text">Notificações: para os lembretes de vencimento e o ponto no ícone do app. Você pode desativá-los nas Configurações do app.\nBiometria ou bloqueio de tela: para o bloqueio do app, que só recebe o resultado da autenticação, nunca digitais nem imagens do rosto.\nOutras permissões técnicas (execução após a reinicialização do aparelho, estado da rede, execução em segundo plano) são exigidas pela biblioteca que agenda as verificações periódicas.</string>
 
     <string name="privacy_retention">Retenção e exclusão</string>
     <string name="privacy_retention_text">Os dados são mantidos até você excluí-los. Você pode excluir registros individuais, limpar os dados do app nas configurações do Android ou desinstalar o app. Cópias no backup do Android e arquivos exportados devem ser excluídos separadamente.</string>

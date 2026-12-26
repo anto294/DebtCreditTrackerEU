@@ -50,6 +50,7 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 - Wording: "1 month" instead of "1 months", "marzo de 2031" in Spanish and "março de 2031" in Portuguese,
   "Installment purchase" in American English, "entro aprile 2031" in Italian.
 - A backup with impossible dates or amounts is refused instead of closing the app when it is shown.
+- The privacy policy mentions subscriptions, the dot on the app icon and the messages sent to a borrower.
 
 ## [1.6.0] - 2026-12-15
 

@@ -2,24 +2,24 @@
     <string name="privacy_controller_contact">The developer does not collect or receive your data. For privacy questions write to info@drsprojects.app.</string>
 
     <string name="privacy_title">Privacy policy</string>
-    <string name="privacy_last_updated">Last updated: December 6, 2026</string>
+    <string name="privacy_last_updated">Last updated: December 26, 2026</string>
 
     <string name="privacy_controller">Contact</string>
 
     <string name="privacy_data">What data the app processes</string>
-    <string name="privacy_data_text">The data you enter: names and amounts of loans, counterparties (including people’s names), your monthly income, rates, dates, payments and notes, documents you attach (copied into the app’s private storage), plus your preferences (theme, reminders, lock).</string>
+    <string name="privacy_data_text">The data you enter: names and amounts of loans, counterparties (including people’s names), your monthly income, subscriptions, rates, dates, payments and notes, documents you attach (copied into the app’s private storage), plus your preferences (theme, reminders, lock).</string>
 
     <string name="privacy_storage">Where the data is kept</string>
     <string name="privacy_storage_text">It stays on your device, in the app’s private storage. The app has no Internet access permission, no accounts, advertising or analytics, and sends no data to the developer.</string>
 
     <string name="privacy_off_device">When data may leave the device</string>
-    <string name="privacy_off_device_text">App data is copied to your Google account only if you turn on "Back up to my Google account" in the app Settings and confirm; it is off by default, and a copy already saved stays there until Google replaces or deletes it. When you move to a new phone, Android may transfer the app data to it; that is managed in Android settings. When you export a backup or a schedule, the file goes where you choose. A backup can be encrypted with a password you set; otherwise, and for schedules, the content is not encrypted.</string>
+    <string name="privacy_off_device_text">App data is copied to your Google account only if you turn on "Back up to my Google account" in the app Settings and confirm; it is off by default, and a copy already saved stays there until Google replaces or deletes it. When you move to a new phone, Android may transfer the app data to it; that is managed in Android settings. When you export a backup or a schedule, the file goes where you choose. A reminder message is sent by the app you choose. A backup can be encrypted with a password you set; otherwise, and for schedules, the content is not encrypted.</string>
 
     <string name="privacy_third_parties">People whose names you enter</string>
     <string name="privacy_third_parties_text">If you record loans with other people, enter only the data you need and handle it in line with applicable law.</string>
 
     <string name="privacy_permissions">Permissions</string>
-    <string name="privacy_permissions_text">Notifications: for due date reminders, only if you turn them on.\nBiometrics or screen lock: for the app lock, which only receives the authentication result, never fingerprints or face images.\nOther technical permissions (restart after reboot, network state, background execution) are required by the library that schedules periodic checks.</string>
+    <string name="privacy_permissions_text">Notifications: for due date reminders and the dot on the app icon. You can turn them off in the app Settings.\nBiometrics or screen lock: for the app lock, which only receives the authentication result, never fingerprints or face images.\nOther technical permissions (restart after reboot, network state, background execution) are required by the library that schedules periodic checks.</string>
 
     <string name="privacy_retention">Retention and deletion</string>
     <string name="privacy_retention_text">Data is kept until you delete it. You can delete single entries, clear the app data in Android settings or uninstall the app. Copies in Android backup and exported files must be deleted separately.</string>

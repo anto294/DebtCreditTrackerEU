@@ -4,24 +4,24 @@
     <string name="privacy_controller_contact">Lo sviluppatore non raccoglie né riceve i tuoi dati. Per domande sulla privacy scrivi a info@drsprojects.app.</string>
 
     <string name="privacy_title">Informativa sulla privacy</string>
-    <string name="privacy_last_updated">Ultimo aggiornamento: 6 dicembre 2026</string>
+    <string name="privacy_last_updated">Ultimo aggiornamento: 26 dicembre 2026</string>
 
     <string name="privacy_controller">Contatti</string>
 
     <string name="privacy_data">Quali dati tratta l’app</string>
-    <string name="privacy_data_text">I dati che inserisci: nomi e importi di finanziamenti e prestiti, controparti (anche nomi di persone), entrate mensili, tassi, date, pagamenti e note, i documenti che alleghi (copiati nell\'archivio privato dell\'app), oltre alle preferenze (tema, promemoria, blocco).</string>
+    <string name="privacy_data_text">I dati che inserisci: nomi e importi di finanziamenti e prestiti, controparti (anche nomi di persone), entrate mensili, abbonamenti, tassi, date, pagamenti e note, i documenti che alleghi (copiati nell\'archivio privato dell\'app), oltre alle preferenze (tema, promemoria, blocco).</string>
 
     <string name="privacy_storage">Dove stanno i dati</string>
     <string name="privacy_storage_text">Restano sul tuo dispositivo, nello spazio privato dell’app. L’app non ha il permesso di accesso a Internet, non ha account, pubblicità o strumenti di analisi, e non invia dati allo sviluppatore.</string>
 
     <string name="privacy_off_device">Quando i dati possono lasciare il dispositivo</string>
-    <string name="privacy_off_device_text">I dati dell’app sono copiati nel tuo account Google solo se attivi “Backup nel mio account Google” dalle Impostazioni dell’app e confermi; è disattivato di default, e una copia già salvata resta lì finché Google non la sostituisce o la elimina. Quando passi a un nuovo telefono, Android può trasferirvi i dati dell’app; questo si gestisce dalle impostazioni di Android. Quando esporti un backup o un piano, il file va dove lo scegli tu. Un backup può essere cifrato con una password che imposti tu; altrimenti, e per i piani, il contenuto non è cifrato.</string>
+    <string name="privacy_off_device_text">I dati dell’app sono copiati nel tuo account Google solo se attivi “Backup nel mio account Google” dalle Impostazioni dell’app e confermi; è disattivato di default, e una copia già salvata resta lì finché Google non la sostituisce o la elimina. Quando passi a un nuovo telefono, Android può trasferirvi i dati dell’app; questo si gestisce dalle impostazioni di Android. Quando esporti un backup o un piano, il file va dove lo scegli tu. Un messaggio di promemoria parte dall’app che scegli tu. Un backup può essere cifrato con una password che imposti tu; altrimenti, e per i piani, il contenuto non è cifrato.</string>
 
     <string name="privacy_third_parties">Persone di cui inserisci il nome</string>
     <string name="privacy_third_parties_text">Se registri prestiti con altre persone, inserisci solo i dati necessari e trattali nel rispetto della normativa applicabile.</string>
 
     <string name="privacy_permissions">Permessi</string>
-    <string name="privacy_permissions_text">Notifiche: per i promemoria delle scadenze, solo se li attivi.\nBiometria o blocco schermo: per il blocco dell’app, che riceve solo l’esito dell’autenticazione, mai impronte o immagini del volto.\nAltri permessi tecnici (riattivazione dopo il riavvio, stato della rete, esecuzione in background) sono richiesti dalla libreria che pianifica i controlli periodici.</string>
+    <string name="privacy_permissions_text">Notifiche: per i promemoria delle scadenze e il pallino sull’icona dell’app. Puoi disattivarli nelle Impostazioni dell’app.\nBiometria o blocco schermo: per il blocco dell’app, che riceve solo l’esito dell’autenticazione, mai impronte o immagini del volto.\nAltri permessi tecnici (riattivazione dopo il riavvio, stato della rete, esecuzione in background) sono richiesti dalla libreria che pianifica i controlli periodici.</string>
 
     <string name="privacy_retention">Conservazione e cancellazione</string>
     <string name="privacy_retention_text">I dati restano finché non li elimini. Puoi cancellare le singole voci, cancellare i dati dell’app dalle impostazioni di Android o disinstallarla. Le copie nel backup di Android e i file esportati vanno eliminati separatamente.</string>

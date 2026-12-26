@@ -3,6 +3,6 @@
     <string name="cloud_backup">Copia en mi cuenta de Google</string>
     <string name="cloud_backup_description">Desactivado de forma predeterminada. Si lo activas, Android puede copiar los datos de la app, incluidos nombres, importes y los documentos adjuntos, en tu cuenta de Google. Al desactivarlo se detienen las copias nuevas; una ya guardada se queda hasta que Google la sustituya o la elimine. El cambio a un teléfono nuevo no se ve afectado.</string>
     <string name="cloud_backup_confirm_title">¿Copiar los datos en Google?</string>
-    <string name="cloud_backup_confirm_text">Android podrá copiar los datos de esta app en tu cuenta de Google: nombres, importes, notas y adjuntos. Los guarda Google en tu cuenta, no la app, y no se envía nada al desarrollador. Puedes desactivarlo cuando quieras, pero una copia ya guardada se queda allí hasta que Google la sustituya o la elimine. Los ajustes del bloqueo de la app nunca se copian.</string>
+    <string name="cloud_backup_confirm_text">Android podrá copiar los datos de esta app en tu cuenta de Google: nombres, importes, notas y adjuntos. Los guarda Google en tu cuenta, no la app, y no se envía nada al desarrollador. Puedes desactivarlo cuando quieras, pero una copia ya guardada se queda allí hasta que Google la sustituya o la elimine. Google admite hasta 25 MB: por encima de ese límite, los documentos no se copian. Los ajustes del bloqueo de la app nunca se copian.</string>
     <string name="cloud_backup_confirm">Activar</string>
 </resources>
