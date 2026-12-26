@@ -16,8 +16,9 @@ GitHub release, so every release needs an entry here before its tag is pushed.
   says so.
 - A backup exported with a password could be written without it: it happened when the phone was rotated,
   or the app was closed by Android, while choosing where to save the file. The password is now kept, or
-  asked again. **Export again the backups you protected with a password and check that the app asks for
-  it when you restore them.**
+  asked again. **If you protected a backup with a password, export it again.**
+- Restoring an encrypted backup: the request for the password no longer opens with the "wrong password"
+  error of an earlier attempt, shows that it is working, and "Cancel" stops a restore already started.
 
 ## [1.6.0] - 2026-12-15
 

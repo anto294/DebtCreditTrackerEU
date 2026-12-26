@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -80,39 +81,49 @@ fun ExportPasswordDialog(onDismiss: () -> Unit, onConfirm: (CharArray) -> Unit) 
     )
 }
 
-/** Asks for the password of an encrypted backup. */
+/** Asks for the password of an encrypted backup; [busy] while the one just typed is being tried. */
 @Composable
-fun ImportPasswordDialog(wrongPassword: Boolean, onDismiss: () -> Unit, onConfirm: (CharArray) -> Unit) {
+fun ImportPasswordDialog(
+    wrongPassword: Boolean,
+    onDismiss: () -> Unit,
+    onConfirm: (CharArray) -> Unit,
+    busy: Boolean = false,
+) {
     var password by remember { mutableStateOf("") }
     // The error refers to the last submitted password: hide it as soon as the user edits the field.
     var edited by remember { mutableStateOf(false) }
-    val showError = wrongPassword && !edited
+    val showError = wrongPassword && !edited && !busy
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.backup_password_needed)) },
         text = {
-            OutlinedTextField(
-                value = password,
-                onValueChange = {
-                    password = it
-                    edited = true
-                },
-                label = { Text(stringResource(R.string.backup_password)) },
-                singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                isError = showError,
-                supportingText = if (showError) {
-                    { Text(stringResource(R.string.backup_wrong_password)) }
-                } else {
-                    null
-                },
-                modifier = Modifier.fillMaxWidth().testTag("backup-import-password"),
-            )
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = password,
+                    onValueChange = {
+                        password = it
+                        edited = true
+                    },
+                    label = { Text(stringResource(R.string.backup_password)) },
+                    singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    isError = showError,
+                    supportingText = if (showError) {
+                        { Text(stringResource(R.string.backup_wrong_password)) }
+                    } else {
+                        null
+                    },
+                    modifier = Modifier.fillMaxWidth().testTag("backup-import-password"),
+                )
+                // Turning the password into a key takes seconds on a slow phone: show that it is working.
+                if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+            }
         },
         confirmButton = {
             TextButton(
-                enabled = password.isNotEmpty(),
+                enabled = password.isNotEmpty() && !busy,
+                modifier = Modifier.testTag("backup-import-confirm"),
                 onClick = {
                     edited = false
                     onConfirm(password.toCharArray())

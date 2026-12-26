@@ -189,6 +189,7 @@ fun AppNavigation(vm: LedgerViewModel, settings: SettingsViewModel) {
                     CloudBackupSection(cloudBackup, onChange = settings::setCloudBackup)
                     val passwordRequest by backup.passwordRequest.collectAsStateWithLifecycle()
                     val exportDestination by backup.exportDestination.collectAsStateWithLifecycle()
+                    val backupBusy by backup.busy.collectAsStateWithLifecycle()
                     BackupSection(
                         message = backupMessage,
                         onExportPassword = backup::chooseExportPassword,
@@ -199,6 +200,7 @@ fun AppNavigation(vm: LedgerViewModel, settings: SettingsViewModel) {
                         passwordRequest = passwordRequest,
                         onPassword = backup::importBackup,
                         onCancelPassword = backup::cancelPasswordRequest,
+                        busy = backupBusy,
                     )
                 },
             )

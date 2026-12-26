@@ -10,6 +10,8 @@ import com.drsprojects.monitoraggiocreditidebiti.data.AppDatabase
 import com.drsprojects.monitoraggiocreditidebiti.data.Backup
 import com.drsprojects.monitoraggiocreditidebiti.data.BackupCrypto
 import com.drsprojects.monitoraggiocreditidebiti.data.LedgerRepository
+import com.drsprojects.monitoraggiocreditidebiti.data.Position
+import com.drsprojects.monitoraggiocreditidebiti.data.PositionType
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -22,6 +24,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
+import java.time.LocalDate
 
 /** Export and restore of a file, with and without a password, on an in-memory database. */
 @RunWith(AndroidJUnit4::class)
@@ -81,6 +84,69 @@ class BackupViewModelTest {
         waitForMessage(R.string.backup_saved)
         assertNull(vm.exportDestination.value)
         assertTrue(BackupCrypto.isEncrypted(file.readText()))
+    }
+
+    /** A backup with one debt called [name], encrypted with "correct horse". */
+    private fun encryptedBackupOf(name: String) {
+        val text = Backup.export(listOf(debt(name).copy(id = 1)), emptyList())
+        file.writeText(BackupCrypto.encrypt(text, "correct horse".toCharArray()))
+    }
+
+    private fun debt(name: String) = Position(
+        type = PositionType.DEBT,
+        name = name,
+        counterparty = "Bank",
+        principal = 1200.0,
+        annualRate = 0.0,
+        termMonths = 12,
+        startDate = LocalDate.now(),
+    )
+
+    private fun names() = runBlocking { db.dao().positionsOnce() }.map { it.name }
+
+    private fun waitUntilIdle() = runBlocking { withTimeout(20_000) { vm.busy.first { !it } } }
+
+    @Test
+    fun anEncryptedFileIsRestoredWithItsPassword() {
+        encryptedBackupOf("From the file")
+
+        vm.importBackup(Uri.fromFile(file))
+        waitUntilIdle()
+        assertEquals(Uri.fromFile(file), vm.passwordRequest.value)
+
+        vm.importBackup(Uri.fromFile(file), "correct horse".toCharArray())
+        waitForMessage(R.string.restore_succeeded)
+        assertNull(vm.passwordRequest.value)
+        assertEquals(listOf("From the file"), names())
+    }
+
+    @Test
+    fun aNewFileDoesNotStartWithTheErrorOfTheOneBefore() {
+        encryptedBackupOf("From the file")
+        vm.importBackup(Uri.fromFile(file), "wrong password".toCharArray())
+        waitForMessage(R.string.backup_wrong_password)
+        vm.cancelPasswordRequest()
+
+        vm.importBackup(Uri.fromFile(file))
+        waitUntilIdle()
+
+        assertEquals(Uri.fromFile(file), vm.passwordRequest.value)
+        assertNull(vm.backupMessage.value)
+    }
+
+    @Test
+    fun cancellingWhileTheFileIsDecryptedChangesNothing() {
+        runBlocking { db.dao().save(debt("Already here")) }
+        encryptedBackupOf("From the file")
+        vm.importBackup(Uri.fromFile(file))
+        waitUntilIdle()
+
+        vm.importBackup(Uri.fromFile(file), "correct horse".toCharArray())
+        vm.cancelPasswordRequest()
+        waitUntilIdle()
+        Thread.sleep(2_000) // the time the restore would have needed
+
+        assertEquals(listOf("Already here"), names())
     }
 
     @Test

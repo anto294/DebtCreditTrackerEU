@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
 import androidx.compose.ui.platform.testTag
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -40,6 +41,7 @@ fun BackupSection(
     passwordRequest: Uri? = null,
     onPassword: (Uri, CharArray) -> Unit = { _, _ -> },
     onCancelPassword: () -> Unit = {},
+    busy: Boolean = false,
 ) {
     var pendingImport by rememberSaveable { mutableStateOf<Uri?>(null) }
     var askExportPassword by rememberSaveable { mutableStateOf(false) }
@@ -55,13 +57,16 @@ fun BackupSection(
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilledTonalButton(
                 onClick = { askExportPassword = true },
+                enabled = !busy,
                 modifier = Modifier.weight(1f).testTag("export-backup"),
             ) { Text(stringResource(R.string.export_data)) }
             FilledTonalButton(
                 onClick = { pick.launch(arrayOf("application/json", "application/octet-stream", "text/plain")) },
+                enabled = !busy,
                 modifier = Modifier.weight(1f),
             ) { Text(stringResource(R.string.import_data)) }
         }
+        if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
         if (message != null) {
             Text(
                 stringResource(message.textRes, message.number),
@@ -92,6 +97,7 @@ fun BackupSection(
     if (passwordRequest != null) {
         ImportPasswordDialog(
             wrongPassword = message?.textRes == R.string.backup_wrong_password,
+            busy = busy,
             onDismiss = onCancelPassword,
             onConfirm = { onPassword(passwordRequest, it) },
         )

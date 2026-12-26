@@ -17,6 +17,7 @@ import com.drsprojects.monitoraggiocreditidebiti.data.LedgerRepository
 import com.drsprojects.monitoraggiocreditidebiti.data.WrongPasswordException
 import com.drsprojects.monitoraggiocreditidebiti.data.runCatchingCancellable
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -36,6 +37,26 @@ class BackupViewModel(
 
     /** Outcome of the last backup operation. */
     val backupMessage: StateFlow<UiMessage?> = _backupMessage.asStateFlow()
+
+    private val _busy = MutableStateFlow(false)
+
+    /** True while a file is written or read: turning a password into a key takes seconds on a slow phone. */
+    val busy: StateFlow<Boolean> = _busy.asStateFlow()
+
+    private var job: Job? = null
+
+    /** Runs one operation at a time: a second tap while the first one is running is ignored. */
+    private fun work(block: suspend () -> Unit) {
+        if (_busy.value) return
+        _busy.value = true
+        job = viewModelScope.launch {
+            try {
+                block()
+            } finally {
+                _busy.value = false
+            }
+        }
+    }
 
     // The password of the export in progress, while the user picks where to save the file. It is kept here and not
     // in the screen, which a rotation builds again: the password was lost and the file written in the clear.
@@ -80,17 +101,20 @@ class BackupViewModel(
     }
 
     /** @param password if not empty the file is encrypted with it; it is wiped when done. */
-    private fun exportBackup(destination: Uri, password: CharArray) {
-        viewModelScope.launch {
+    private fun exportBackup(destination: Uri, password: CharArray) = work {
+        try {
             _backupMessage.value = runCatchingCancellable {
-                val plain = repository.exportBackup(Format.currencyCode)
+                val currency = Format.currencyCode
                 withContext(Dispatchers.IO) {
+                    val plain = repository.exportBackup(currency)
                     val text = if (password.isEmpty()) plain else BackupCrypto.encrypt(plain, password)
                     val resolver = getApplication<Application>().contentResolver
                     checkNotNull(resolver.openOutputStream(destination, "wt")).use { it.write(text.toByteArray()) }
                 }
                 UiMessage(R.string.backup_saved)
-            }.also { password.fill('\u0000') }.getOrElse { UiMessage(R.string.backup_failed) }
+            }.getOrElse { UiMessage(R.string.backup_failed) }
+        } finally {
+            password.fill('\u0000')
         }
     }
 
@@ -99,50 +123,57 @@ class BackupViewModel(
     /** File waiting for the password of an encrypted backup. */
     val passwordRequest: StateFlow<Uri?> = _passwordRequest.asStateFlow()
 
+    /** Also stops a file that is being decrypted: after "Cancel" the data must not be replaced. */
     fun cancelPasswordRequest() {
         _passwordRequest.value = null
+        job?.cancel()
     }
 
     /**
      * @param password needed only if the file is encrypted: if missing it is requested through
      * [passwordRequest]. It is wiped when done.
      */
-    fun importBackup(source: Uri, password: CharArray? = null) {
-        viewModelScope.launch {
-            val outcome = runCatchingCancellable {
-                val raw = withContext(Dispatchers.IO) {
-                    val resolver = getApplication<Application>().contentResolver
-                    checkNotNull(resolver.openInputStream(source)).use(Backup::read)
+    fun importBackup(source: Uri, password: CharArray? = null) = work {
+        // A new file: the outcome of an earlier one says nothing about it. A "wrong password" left there was
+        // shown in the new request before the user had typed anything.
+        if (password == null) _backupMessage.value = null
+        try {
+            runCatchingCancellable { restore(source, password) }
+                .onSuccess { message -> if (message != null) _backupMessage.value = message }
+                .onFailure {
+                    // A wrong password keeps the request open so that the user can try again.
+                    val wrongPassword = it is WrongPasswordException
+                    if (!wrongPassword) _passwordRequest.value = null
+                    _backupMessage.value =
+                        UiMessage(if (wrongPassword) R.string.backup_wrong_password else R.string.restore_failed)
                 }
-                val text = if (BackupCrypto.isEncrypted(raw)) {
-                    if (password == null) {
-                        _passwordRequest.value = source
-                        return@launch
-                    }
-                    withContext(Dispatchers.Default) { BackupCrypto.decrypt(raw, password) }
-                } else {
-                    raw
-                }
-                _passwordRequest.value = null
-                val restored = repository.importBackup(text)
-                // The amounts of the file are in its currency (the euro for the backups made before the choice existed).
-                if (restored.currency != Format.currencyCode) settings.applyCurrency(restored.currency)
-                val count = restored.positions.size
-                // Restoring replaces every position: files of the old ones are no longer reachable.
-                withContext(Dispatchers.IO) { attachmentFiles.purgeExcept(emptySet()) }
-                UiMessage(R.string.restore_succeeded, count)
-            }
+        } finally {
             password?.fill('\u0000')
-            _backupMessage.value = outcome.getOrElse {
-                // A wrong password keeps the request open so that the user can try again.
-                if (it is WrongPasswordException) {
-                    UiMessage(R.string.backup_wrong_password)
-                } else {
-                    _passwordRequest.value = null
-                    UiMessage(R.string.restore_failed)
-                }
+        }
+    }
+
+    /** Replaces the data with the file; null when it needs a password, which is then requested. */
+    private suspend fun restore(source: Uri, password: CharArray?): UiMessage? {
+        val raw = withContext(Dispatchers.IO) {
+            checkNotNull(getApplication<Application>().contentResolver.openInputStream(source)).use(Backup::read)
+        }
+        // Reading the JSON of a long ledger and deriving the key are slow: never on the main thread.
+        val encrypted = withContext(Dispatchers.Default) { BackupCrypto.isEncrypted(raw) }
+        val text = when {
+            !encrypted -> raw
+            password != null -> withContext(Dispatchers.Default) { BackupCrypto.decrypt(raw, password) }
+            else -> {
+                _passwordRequest.value = source
+                return null
             }
         }
+        _passwordRequest.value = null
+        val restored = withContext(Dispatchers.Default) { repository.importBackup(text) }
+        // The amounts of the file are in its currency (the euro for the backups made before the choice existed).
+        if (restored.currency != Format.currencyCode) settings.applyCurrency(restored.currency)
+        // Restoring replaces every position: files of the old ones are no longer reachable.
+        withContext(Dispatchers.IO) { attachmentFiles.purgeExcept(emptySet()) }
+        return UiMessage(R.string.restore_succeeded, restored.positions.size)
     }
 
     companion object {
