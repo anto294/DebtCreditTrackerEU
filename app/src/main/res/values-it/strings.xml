@@ -285,7 +285,7 @@
     <string name="backup_wrong_password">Password errata, oppure file danneggiato.</string>
     <string name="import_data">Importa</string>
     <string name="restore_title">Ripristinare il backup?</string>
-    <string name="restore_text">Tutti i dati presenti nell’app saranno sostituiti da quelli del file.</string>
+    <string name="restore_text">Tutti i dati presenti nell’app saranno sostituiti da quelli del file. I documenti allegati restano solo per le posizioni presenti anche nel file.</string>
     <string name="replace">Sostituisci</string>
     <string name="backup_saved">Backup salvato.</string>
     <string name="backup_failed">Salvataggio non riuscito.</string>

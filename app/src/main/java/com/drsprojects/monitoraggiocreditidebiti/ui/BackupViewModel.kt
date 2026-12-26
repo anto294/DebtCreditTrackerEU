@@ -171,8 +171,8 @@ class BackupViewModel(
         val restored = withContext(Dispatchers.Default) { repository.importBackup(text) }
         // The amounts of the file are in its currency (the euro for the backups made before the choice existed).
         if (restored.currency != Format.currencyCode) settings.applyCurrency(restored.currency)
-        // Restoring replaces every position: files of the old ones are no longer reachable.
-        withContext(Dispatchers.IO) { attachmentFiles.purgeExcept(emptySet()) }
+        // The documents of the loans that are not in the file are gone: their files are no longer reachable.
+        withContext(Dispatchers.IO) { attachmentFiles.purgeExcept(repository.documentFiles()) }
         return UiMessage(R.string.restore_succeeded, restored.positions.size)
     }
 

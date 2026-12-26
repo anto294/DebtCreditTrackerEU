@@ -282,7 +282,7 @@
     <string name="backup_wrong_password">Contraseña incorrecta o archivo dañado.</string>
     <string name="import_data">Importar</string>
     <string name="restore_title">¿Restaurar la copia?</string>
-    <string name="restore_text">Todos los datos de la app se sustituirán por el contenido del archivo.</string>
+    <string name="restore_text">Todos los datos de la app se sustituirán por el contenido del archivo. Los documentos adjuntos solo se conservan en las entradas que también están en el archivo.</string>
     <string name="replace">Sustituir</string>
     <string name="backup_saved">Copia guardada.</string>
     <string name="backup_failed">No se ha podido guardar.</string>

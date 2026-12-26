@@ -282,7 +282,7 @@
     <string name="backup_wrong_password">Senha incorreta ou arquivo danificado.</string>
     <string name="import_data">Importar</string>
     <string name="restore_title">Restaurar o backup?</string>
-    <string name="restore_text">Todos os dados do app serão substituídos pelo conteúdo do arquivo.</string>
+    <string name="restore_text">Todos os dados do app serão substituídos pelo conteúdo do arquivo. Os documentos anexados só são mantidos nos registros que também estão no arquivo.</string>
     <string name="replace">Substituir</string>
     <string name="backup_saved">Backup salvo.</string>
     <string name="backup_failed">Não foi possível salvar.</string>

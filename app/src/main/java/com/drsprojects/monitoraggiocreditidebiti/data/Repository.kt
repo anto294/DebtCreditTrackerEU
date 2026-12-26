@@ -85,15 +85,38 @@ class LedgerRepository(
         currency,
     )
 
-    /** Replaces all the data with the backup. Returns what was restored, so the caller can apply the rest. */
+    /**
+     * Replaces all the data with the backup. Returns what was restored, so the caller can apply the rest.
+     * The documents are not in the file: the ones of the loans it brings back are kept.
+     */
     suspend fun importBackup(text: String): Backup.Content {
         val content = Backup.import(text)
         transactor.run {
+            val documents = documentsOf(content.positions)
             dao.replaceData(content.positions, content.payments, content.incomes, content.subscriptions)
+            documents.forEach { dao.saveAttachment(it) }
             syncDueDates()
         }
         return content
     }
+
+    /**
+     * The documents attached to the loans that are also in [restored]. The ID alone is not enough: in a file made on
+     * another phone it can belong to a different loan, so the name or the start date must match too (either may
+     * have been edited after the backup).
+     */
+    private suspend fun documentsOf(restored: List<Position>): List<Attachment> {
+        val current = dao.positionsOnce().associateBy { it.id }
+        val kept = restored.filter { position ->
+            current[position.id]?.let {
+                it.type == position.type && (it.name == position.name || it.startDate == position.startDate)
+            } == true
+        }.map { it.id }.toSet()
+        return dao.attachmentsOnce().filter { it.positionId in kept }
+    }
+
+    /** Names of the stored files that belong to a document: all the others can be deleted. */
+    suspend fun documentFiles(): Set<String> = dao.attachmentsOnce().map { it.fileName }.toSet()
 
     suspend fun archive(position: Position) {
         dao.save(position.copy(archived = true))

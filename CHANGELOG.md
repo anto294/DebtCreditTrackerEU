@@ -19,6 +19,8 @@ GitHub release, so every release needs an entry here before its tag is pushed.
   asked again. **If you protected a backup with a password, export it again.**
 - Restoring an encrypted backup: the request for the password no longer opens with the "wrong password"
   error of an earlier attempt, shows that it is working, and "Cancel" stops a restore already started.
+- Restoring a backup deleted every attached document without saying it. The ones of the debts and credits
+  that are also in the file are now kept, and the confirmation says what happens to the others.
 
 ## [1.6.0] - 2026-12-15
 

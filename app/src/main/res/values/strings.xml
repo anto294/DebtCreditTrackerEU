@@ -276,7 +276,7 @@
     <string name="backup_wrong_password">Wrong password, or the file is damaged.</string>
     <string name="import_data">Import</string>
     <string name="restore_title">Restore the backup?</string>
-    <string name="restore_text">All data in the app will be replaced by the file contents.</string>
+    <string name="restore_text">All data in the app will be replaced by the file contents. Attached documents are kept only for the entries that are also in the file.</string>
     <string name="replace">Replace</string>
     <string name="backup_saved">Backup saved.</string>
     <string name="backup_failed">Could not save.</string>

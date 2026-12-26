@@ -276,7 +276,7 @@
     <string name="backup_wrong_password">Falsches Passwort oder beschädigte Datei.</string>
     <string name="import_data">Importieren</string>
     <string name="restore_title">Sicherung wiederherstellen?</string>
-    <string name="restore_text">Alle Daten in der App werden durch den Inhalt der Datei ersetzt.</string>
+    <string name="restore_text">Alle Daten in der App werden durch den Inhalt der Datei ersetzt. Angehängte Dokumente bleiben nur bei Einträgen erhalten, die auch in der Datei stehen.</string>
     <string name="replace">Ersetzen</string>
     <string name="backup_saved">Sicherung gespeichert.</string>
     <string name="backup_failed">Speichern fehlgeschlagen.</string>

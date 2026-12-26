@@ -191,6 +191,35 @@ class RepositoryDatabaseTest {
     }
 
     @Test
+    fun restoringABackupKeepsTheDocumentsOfTheLoansItBringsBack() = runBlocking {
+        fun document(id: Long, file: String) =
+            Attachment(positionId = id, name = "$file.pdf", mimeType = "application/pdf", fileName = file)
+        val kept = db.dao().save(position(automatico = false))
+        val renamed = db.dao().save(position(automatico = false).copy(name = "Before"))
+        val backup = repo.exportBackup()
+        val later = db.dao().save(position(automatico = false).copy(name = "Added after the backup"))
+        db.dao().save(db.dao().positionOnce(renamed)!!.copy(name = "After"))
+        listOf(kept to "a", renamed to "b", later to "c").forEach { (id, file) -> repo.addAttachment(document(id, file)) }
+
+        repo.importBackup(backup)
+
+        assertEquals(setOf("a", "b"), repo.documentFiles())
+        assertEquals(listOf("a.pdf"), repo.attachmentsFor(kept).map { it.name })
+    }
+
+    @Test
+    fun theDocumentsOfAnotherLoanWithTheSameIdAreNotKept() = runBlocking {
+        val id = db.dao().save(position(automatico = false))
+        repo.addAttachment(Attachment(positionId = id, name = "a.pdf", mimeType = "application/pdf", fileName = "a"))
+        // A file made on another phone, where the same ID is a different loan.
+        val other = position(automatico = false, startDate = LocalDate.of(2020, 5, 5)).copy(id = id, name = "Other loan")
+
+        repo.importBackup(Backup.export(listOf(other), emptyList()))
+
+        assertTrue(repo.documentFiles().isEmpty())
+    }
+
+    @Test
     fun deletingPositionAlsoDeletesPayments() = runBlocking {
         repo.save(position(automatico = true), today = LocalDate.of(2025, 4, 15))
         val p = db.dao().positionsOnce().single()

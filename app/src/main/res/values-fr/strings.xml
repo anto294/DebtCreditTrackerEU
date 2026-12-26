@@ -282,7 +282,7 @@
     <string name="backup_wrong_password">Mot de passe incorrect, ou fichier endommagé.</string>
     <string name="import_data">Importer</string>
     <string name="restore_title">Restaurer la sauvegarde ?</string>
-    <string name="restore_text">Toutes les données de l’application seront remplacées par le contenu du fichier.</string>
+    <string name="restore_text">Toutes les données de l’application seront remplacées par le contenu du fichier. Les documents joints ne sont conservés que pour les entrées présentes aussi dans le fichier.</string>
     <string name="replace">Remplacer</string>
     <string name="backup_saved">Sauvegarde enregistrée.</string>
     <string name="backup_failed">Échec de l’enregistrement.</string>
