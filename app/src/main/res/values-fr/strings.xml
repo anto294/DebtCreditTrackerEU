@@ -169,7 +169,7 @@
     <string name="pay">Payer</string>
     <string name="collect">Recevoir</string>
     <string name="outstanding">Restant dû</string>
-    <string name="installments_of">%1$d échéances sur %2$d · %3$s</string>
+    <string name="installments_of">%1$d échéances sur %2$d</string>
     <string name="data">Données</string>
     <string name="data_summary">Échéance %1$s · Taux %2$s %%</string>
     <string name="show_data">Afficher les données</string>

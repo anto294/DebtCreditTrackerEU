@@ -372,7 +372,7 @@ private fun PositionCard(position: Position, summary: PositionSummary, today: Lo
                         Column {
                             Text(position.name, style = MaterialTheme.typography.titleMedium)
                             Text(
-                                "${stringResource(position.category.labelRes)} · ${position.counterparty}",
+                                joinParts(stringResource(position.category.labelRes), position.counterparty),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = colors.onSurfaceVariant,
                             )

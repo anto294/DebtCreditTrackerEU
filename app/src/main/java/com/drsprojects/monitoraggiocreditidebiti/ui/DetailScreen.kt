@@ -373,7 +373,10 @@ private fun ProgressText(position: Position, summary: PositionSummary, today: Lo
         Text(stringResource(R.string.outstanding), style = MaterialTheme.typography.labelLarge, color = colors.onPrimary)
         AmountText(Format.money(summary.balance), MaterialTheme.typography.headlineMedium, colors.onPrimary)
         Text(
-            stringResource(R.string.installments_of, summary.paidCount, summary.totalCount, position.counterparty),
+            joinParts(
+                stringResource(R.string.installments_of, summary.paidCount, summary.totalCount),
+                position.counterparty,
+            ),
             style = MaterialTheme.typography.bodyMedium,
             color = colors.onPrimary,
         )

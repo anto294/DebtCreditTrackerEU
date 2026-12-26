@@ -164,7 +164,7 @@
     <string name="pay">Pay</string>
     <string name="collect">Receive</string>
     <string name="outstanding">Outstanding</string>
-    <string name="installments_of">%1$d of %2$d installments · %3$s</string>
+    <string name="installments_of">%1$d of %2$d installments</string>
     <string name="data">Data</string>
     <string name="data_summary">Installment %1$s · Rate %2$s%%</string>
     <string name="show_data">Show data</string>

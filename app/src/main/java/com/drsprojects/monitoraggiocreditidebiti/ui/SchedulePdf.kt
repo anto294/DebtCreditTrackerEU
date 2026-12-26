@@ -72,7 +72,7 @@ object SchedulePdf {
                     canvas.drawText(position.name, MARGIN, y, title)
                     y += 16f
                     canvas.drawText(
-                        "${context.getString(position.category.labelRes)} · ${position.counterparty}",
+                        joinParts(context.getString(position.category.labelRes), position.counterparty),
                         MARGIN, y, text,
                     )
                     y += 14f

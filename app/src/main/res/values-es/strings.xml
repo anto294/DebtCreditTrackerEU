@@ -169,7 +169,7 @@
     <string name="pay">Pagar</string>
     <string name="collect">Cobrar</string>
     <string name="outstanding">Pendiente</string>
-    <string name="installments_of">%1$d de %2$d cuotas · %3$s</string>
+    <string name="installments_of">%1$d de %2$d cuotas</string>
     <string name="data">Datos</string>
     <string name="data_summary">Cuota %1$s · Tipo %2$s %%</string>
     <string name="show_data">Mostrar datos</string>

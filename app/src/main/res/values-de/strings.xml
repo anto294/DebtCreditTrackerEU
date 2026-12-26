@@ -164,7 +164,7 @@
     <string name="pay">Zahlen</string>
     <string name="collect">Erhalten</string>
     <string name="outstanding">Restbetrag</string>
-    <string name="installments_of">%1$d von %2$d Raten · %3$s</string>
+    <string name="installments_of">%1$d von %2$d Raten</string>
     <string name="data">Daten</string>
     <string name="data_summary">Rate %1$s · Zins %2$s %%</string>
     <string name="show_data">Daten anzeigen</string>

@@ -35,7 +35,7 @@
     <string name="total_installments">Total instalments: %1$s</string>
     <string name="fill_form_for_estimate">Enter amount, rate and term to see the instalment.</string>
     <string name="calculation_note">Annuity amortisation (constant instalment). The APRC includes only the fees entered.</string>
-    <string name="installments_of">%1$d of %2$d instalments · %3$s</string>
+    <string name="installments_of">%1$d of %2$d instalments</string>
     <string name="data_summary">Instalment %1$s · Rate %2$s%%</string>
     <string name="monthly_installment">Monthly instalment</string>
     <string name="first_installment">First instalment</string>

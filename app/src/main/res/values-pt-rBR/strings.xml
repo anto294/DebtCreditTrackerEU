@@ -169,7 +169,7 @@
     <string name="pay">Pagar</string>
     <string name="collect">Receber</string>
     <string name="outstanding">Saldo devedor</string>
-    <string name="installments_of">%1$d de %2$d parcelas · %3$s</string>
+    <string name="installments_of">%1$d de %2$d parcelas</string>
     <string name="data">Dados</string>
     <string name="data_summary">Parcela %1$s · Taxa %2$s%%</string>
     <string name="show_data">Mostrar dados</string>

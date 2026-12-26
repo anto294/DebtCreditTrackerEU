@@ -170,7 +170,7 @@
     <string name="pay">Paga</string>
     <string name="collect">Incassa</string>
     <string name="outstanding">Residuo</string>
-    <string name="installments_of">%1$d di %2$d rate · %3$s</string>
+    <string name="installments_of">%1$d di %2$d rate</string>
     <string name="data">Dati</string>
     <string name="data_summary">Rata %1$s · TAN %2$s%%</string>
     <string name="show_data">Mostra i dati</string>
