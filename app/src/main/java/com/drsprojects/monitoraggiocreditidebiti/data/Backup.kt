@@ -22,6 +22,13 @@ object Backup {
 
     /** Highest nominal annual rate (in percent) accepted from a file. */
     private const val MAX_RATE = 1000.0
+
+    /** Highest amount, typed or read from a file: beyond it the sums would lose the cents and then overflow. */
+    const val MAX_AMOUNT = 1_000_000_000_000.0
+
+    /** The years the calendar of the app can show: opening it on another one would close the app. */
+    private val YEARS = 1900..2100
+
     /** Reads a backup file, refusing the ones bigger than [maxBytes]. @throws IllegalArgumentException if too big. */
     fun read(input: InputStream, maxBytes: Int = MAX_BYTES): String {
         val output = ByteArrayOutputStream()
@@ -161,18 +168,20 @@ object Backup {
             )
         }
         positions.forEach {
-            require(it.id > 0 && it.principal > 0 && it.principal.isFinite() && it.termMonths in 1..Term.MAX_MONTHS) {
+            require(it.id > 0 && it.principal > 0 && it.principal <= MAX_AMOUNT && it.termMonths in 1..Term.MAX_MONTHS) {
                 "Invalid position: ${it.name}"
             }
+            val dates = listOfNotNull(it.startDate, it.firstDueDate) + it.prepayments.map { prepayment -> prepayment.date }
+            require(dates.all { date -> date.year in YEARS }) { "Invalid date: ${it.name}" }
             // The schedule is computed from these numbers: a NaN or an absurd value would break every screen.
             require(
                 it.annualRate.inRange(0.0, MAX_RATE) &&
-                    it.upfrontFees.inRange(0.0, Double.MAX_VALUE) &&
-                    it.installmentFee.inRange(0.0, Double.MAX_VALUE) &&
+                    it.upfrontFees.inRange(0.0, MAX_AMOUNT) &&
+                    it.installmentFee.inRange(0.0, MAX_AMOUNT) &&
                     it.rateChanges.all { change ->
                         change.fromInstallment >= 1 && change.annualRate.inRange(0.0, MAX_RATE)
                     } &&
-                    it.prepayments.all { prepayment -> prepayment.amount.isFinite() && prepayment.amount > 0 },
+                    it.prepayments.all { prepayment -> prepayment.amount > 0 && prepayment.amount <= MAX_AMOUNT },
             ) { "Invalid position: ${it.name}" }
         }
         val ids = positions.map { it.id }.toSet()
@@ -195,7 +204,7 @@ object Backup {
         val incomes = root.optJSONArray("incomes")?.objects().orEmpty().map { o ->
             Income(name = o.getString("name"), monthlyAmount = o.getDouble("monthlyAmount"))
         }
-        require(incomes.all { it.monthlyAmount > 0 && it.monthlyAmount.isFinite() }) { "Invalid incomes" }
+        require(incomes.all { it.monthlyAmount > 0 && it.monthlyAmount <= MAX_AMOUNT }) { "Invalid incomes" }
         // Backups made before subscriptions existed have no "subscriptions" key.
         val subscriptions = root.optJSONArray("subscriptions")?.objects().orEmpty().map { o ->
             Subscription(
@@ -207,9 +216,11 @@ object Backup {
                 notes = o.optString("notes"),
             )
         }
-        require(subscriptions.all { it.amount >= 0 && it.amount.isFinite() && it.periodCount in 1..MAX_PERIOD_COUNT }) {
-            "Invalid subscriptions"
-        }
+        require(
+            subscriptions.all {
+                it.amount.inRange(0.0, MAX_AMOUNT) && it.periodCount in 1..MAX_PERIOD_COUNT && it.renewalDate.year in YEARS
+            },
+        ) { "Invalid subscriptions" }
         // Backups made before the currency could be chosen are in euro.
         val currency = root.optString("currency", DEFAULT_CURRENCY)
         Currency.getInstance(currency) // throws IllegalArgumentException for an unknown code
