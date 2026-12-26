@@ -83,6 +83,7 @@
     <string name="attachments_note">I file vengono copiati nell\'app e non fanno parte del backup JSON.</string>
     <string name="attachment_failed">Impossibile aggiungere il file.</string>
     <string name="attachment_no_app">Nessuna app può aprire questo file.</string>
+    <string name="attachment_missing">Il file non è più su questo telefono. Aggiungilo di nuovo.</string>
     <string name="attachment_remove">Rimuovi documento</string>
     <string name="attachment_remove_text">Rimuovere \"%1$s\" dall\'app? Il file originale non viene toccato.</string>
     <string name="send_reminder">Invia un messaggio di promemoria</string>

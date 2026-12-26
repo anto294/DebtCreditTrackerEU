@@ -80,6 +80,7 @@
     <string name="attachments_note">Os arquivos são copiados para o app e não fazem parte do backup JSON.</string>
     <string name="attachment_failed">Não foi possível adicionar o arquivo.</string>
     <string name="attachment_no_app">Nenhum app consegue abrir este arquivo.</string>
+    <string name="attachment_missing">Este arquivo não está mais neste celular. Adicione-o de novo.</string>
     <string name="attachment_remove">Remover documento</string>
     <string name="attachment_remove_text">Remover “%1$s” do app? O arquivo original não é alterado.</string>
     <string name="send_reminder">Enviar uma mensagem de lembrete</string>

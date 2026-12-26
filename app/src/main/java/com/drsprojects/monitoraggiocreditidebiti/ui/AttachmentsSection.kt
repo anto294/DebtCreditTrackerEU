@@ -1,6 +1,8 @@
 package com.drsprojects.monitoraggiocreditidebiti.ui
 
 import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -39,6 +41,21 @@ import androidx.compose.ui.unit.dp
 import com.drsprojects.monitoraggiocreditidebiti.R
 import com.drsprojects.monitoraggiocreditidebiti.data.Attachment
 import com.drsprojects.monitoraggiocreditidebiti.data.Position
+
+/** Shows a document, or says why it cannot: it is not on this phone, or no app opens it. */
+private fun open(context: Context, document: Intent?) {
+    val problem = if (document == null) {
+        R.string.attachment_missing
+    } else {
+        try {
+            context.startActivity(document)
+            return
+        } catch (_: ActivityNotFoundException) {
+            R.string.attachment_no_app
+        }
+    }
+    Toast.makeText(context, problem, Toast.LENGTH_LONG).show()
+}
 
 /** Documents of a position (contract, receipts): added from the device, opened with any app. */
 @Composable
@@ -96,11 +113,7 @@ fun AttachmentsCard(position: Position, vm: LedgerViewModel) {
                         modifier = Modifier
                             .weight(1f)
                             .clickable(onClickLabel = stringResource(R.string.open_file), role = Role.Button) {
-                                try {
-                                    context.startActivity(vm.viewIntent(attachment))
-                                } catch (_: ActivityNotFoundException) {
-                                    Toast.makeText(context, R.string.attachment_no_app, Toast.LENGTH_LONG).show()
-                                }
+                                open(context, vm.viewIntent(attachment))
                             }
                             .padding(vertical = 8.dp),
                     )

@@ -7,6 +7,14 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 
 ## [Unreleased]
 
+### Fixed
+- The copy to the Google account and the transfer to a new phone saved nothing: a flag was missing, and
+  Android never asked the app for its files. With the setting on the data is now copied, and moving to
+  a new phone brings it along whatever the setting (from Android 9).
+- With more than 25 MB of documents Google refuses the whole copy of an app: the documents are now left
+  out, so that debts, credits and payments are saved anyway. Opening a document that is not on the phone
+  says so.
+
 ## [1.6.0] - 2026-12-15
 
 ### Added
