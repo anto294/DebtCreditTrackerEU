@@ -4,6 +4,8 @@ import android.content.Context
 import android.graphics.Paint
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
+import android.text.TextPaint
+import android.text.TextUtils
 import com.drsprojects.monitoraggiocreditidebiti.R
 import com.drsprojects.monitoraggiocreditidebiti.data.Position
 import com.drsprojects.monitoraggiocreditidebiti.domain.Installment
@@ -24,9 +26,9 @@ object SchedulePdf {
         aprc: Double?,
         output: OutputStream,
     ) {
-        val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 9f }
+        val text = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 9f }
         val bold = Paint(text).apply { typeface = Typeface.DEFAULT_BOLD }
-        val title = Paint(bold).apply { textSize = 15f }
+        val title = TextPaint(bold).apply { textSize = 15f }
         val small = Paint(text).apply { textSize = 8f; color = 0xFF555555.toInt() }
         val line = Paint().apply { color = 0xFFBBBBBB.toInt(); strokeWidth = 0.5f }
 
@@ -69,10 +71,10 @@ object SchedulePdf {
                 val canvas = page.canvas
                 var y = MARGIN + 12f
                 if (pageNumber == 1) {
-                    canvas.drawText(position.name, MARGIN, y, title)
+                    canvas.drawText(fit(position.name, title), MARGIN, y, title)
                     y += 16f
                     canvas.drawText(
-                        joinParts(context.getString(position.category.labelRes), position.counterparty),
+                        fit(joinParts(context.getString(position.category.labelRes), position.counterparty), text),
                         MARGIN, y, text,
                     )
                     y += 14f
@@ -114,4 +116,8 @@ object SchedulePdf {
             document.close()
         }
     }
+
+    /** The part of a text that fits between the margins, with an ellipsis: a long name ended off the paper. */
+    private fun fit(text: String, paint: TextPaint): String =
+        TextUtils.ellipsize(text, paint, PAGE_WIDTH - 2 * MARGIN, TextUtils.TruncateAt.END).toString()
 }
