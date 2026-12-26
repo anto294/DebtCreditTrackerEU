@@ -1,0 +1,6 @@
+• Sauvegarde Google (si activée) et nouveau téléphone : vos données sont désormais copiées. Avant, rien ne l’était.
+• Réexportez les sauvegardes protégées par mot de passe : parfois, le fichier ne l’était pas.
+• Après un paiement partiel ou anticipé, notifications, widget et restant dû affichent le bon montant.
+• Les rappels reviennent à 9 h, dans la langue de l’application.
+• Nouvelles devises : dollar américain et réal brésilien.
+• Quitter un formulaire non enregistré demande confirmation.

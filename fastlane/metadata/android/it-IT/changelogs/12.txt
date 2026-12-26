@@ -1,0 +1,6 @@
+• Backup su Google (se attivo) e passaggio a un nuovo telefono: ora i dati vengono copiati davvero. Prima non veniva salvato nulla.
+• Riesporta i backup protetti da password: in certi casi il file ne restava privo.
+• Dopo un acconto o un versamento extra, notifiche, widget e residuo mostrano l'importo giusto.
+• I promemoria tornano alle 9 e nella lingua dell'app.
+• Nuove valute: dollaro statunitense e real brasiliano.
+• Uscendo da un modulo non salvato, l'app chiede conferma.

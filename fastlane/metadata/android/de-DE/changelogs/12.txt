@@ -1,0 +1,6 @@
+• Google-Sicherung (falls aktiviert) und Telefonwechsel kopieren deine Daten jetzt wirklich. Vorher wurde nichts gespeichert.
+• Exportiere passwortgeschützte Sicherungen neu: Manchmal blieb die Datei ungeschützt.
+• Nach einer Teilzahlung oder Sondertilgung stimmen Benachrichtigungen, Widget und Restbetrag.
+• Erinnerungen kommen wieder um 9 Uhr und in der Sprache der App.
+• Neue Währungen: US-Dollar und brasilianischer Real.
+• Beim Verlassen ungespeicherter Formulare fragt die App nach.
