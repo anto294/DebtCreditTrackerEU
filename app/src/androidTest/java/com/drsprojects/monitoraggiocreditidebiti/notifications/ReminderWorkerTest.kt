@@ -48,6 +48,10 @@ class ReminderWorkerTest {
         // On a phone with its own loans the results would depend on them.
         assumeTrue("The app has data", runBlocking { dao.positionsOnce() }.isEmpty())
         LockPreferences(context).enabled = false
+        // Another test may have left a check on its way, and by default the dot is on. With the settings off it posts
+        // nothing, and one already started is over when this run is: they go one at a time.
+        ReminderPreferences(context).save(ReminderSettings(enabled = false, badge = false))
+        run()
         notifications.cancelAll()
         waitUntil { shownIds().isEmpty() }
         assertEquals("Left by another test", emptyList<Int>(), shownIds())
