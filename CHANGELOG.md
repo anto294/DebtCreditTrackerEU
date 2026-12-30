@@ -10,6 +10,8 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 ### Fixed
 - On Android 7, with the light theme, the navigation buttons could not be seen in the schedule, in "About" and in
   the privacy policy: they were white on white.
+- With the phone in landscape and the camera cutout on one side, the buttons at the bottom of the form line up
+  with its fields.
 
 ## [1.7.0] - 2026-12-26
 
