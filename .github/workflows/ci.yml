@@ -111,8 +111,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The oldest and the newest Android too: some defects only show there. 37.0 is text, as a number it would be 37.
-        api-level: [24, 30, 34, "37.0"]
+        # Not Android 7 (24): its emulator loses adb answers now and then, and the run hangs or ends without any test.
+        # 37.0 is text: as a number it would be 37.
+        api-level: [30, 34, "37.0"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0

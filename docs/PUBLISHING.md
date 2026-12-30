@@ -26,6 +26,8 @@ Notes based on the current code. Play policies change: verify in Play Console.
 
 ## Before every release
 - [ ] `testDebugUnitTest` and `connectedDebugAndroidTest` (the latter uninstalls the app from the test device).
+      Also on an Android 7 emulator, which the CI leaves out because it is not reliable there: check in the
+      report that the tests ran, and repeat the run if there are none or if it hangs.
 - [ ] Try the release build: startup, saving, settings, notifications, backup and restore, lock.
 - [ ] Try an update over the previous version to verify database migrations.
 - [ ] When the backup rules or the agent change, try a real copy and restore: `adb shell bmgr transport
