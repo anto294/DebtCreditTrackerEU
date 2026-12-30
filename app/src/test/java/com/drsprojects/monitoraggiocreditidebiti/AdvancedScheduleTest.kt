@@ -177,6 +177,21 @@ class AdvancedScheduleTest {
         assertTrue(with > without + 1.0)
     }
 
+    /** The search for the rate stopped just below zero, which was shown as "-0.00%". */
+    @Test
+    fun theAprcOfALoanWithoutInterestAndFeesIsZero() {
+        listOf(
+            base,
+            base.copy(principal = 1_000.0, termMonths = 3),
+            base.copy(principal = 599.99, termMonths = 7),
+            // All repaid on the day it is received: any rate would do.
+            base.copy(termMonths = 1, firstDueDate = base.startDate),
+        ).forEach {
+            val aprc = Amortization.aprc(it)!!
+            assertTrue("${it.principal} in ${it.termMonths} installments: $aprc", aprc in 0.0..1e-6)
+        }
+    }
+
     @Test
     fun listsAreStoredAndReadBack() {
         val converters = Converters()

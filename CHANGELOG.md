@@ -15,6 +15,7 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 - With the phone in landscape and the keyboard open, the dialogs to write in (payment, extra payment, new rate,
   income, subscription, backup password) went under the status bar and the keyboard, or left no room to see what
   was being written. They now stay between the two, and scroll.
+- The APRC of a loan without interest and fees was shown as "-0.00%": it is "0.00%".
 
 ## [1.7.0] - 2026-12-26
 

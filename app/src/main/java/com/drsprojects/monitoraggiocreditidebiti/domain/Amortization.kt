@@ -168,7 +168,8 @@ object Amortization {
             val middle = (low + high) / 2
             if (difference(middle) > 0) low = middle else high = middle
         }
-        return (low + high) / 2 * 100
+        // Never negative, as rates and fees are not: without them the search stops just below zero.
+        return ((low + high) / 2 * 100).coerceAtLeast(0.0)
     }
 
     /**
