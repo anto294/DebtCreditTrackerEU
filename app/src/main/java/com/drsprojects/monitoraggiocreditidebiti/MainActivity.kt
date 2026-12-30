@@ -2,6 +2,8 @@ package com.drsprojects.monitoraggiocreditidebiti
 
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
+import android.content.res.Resources
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
@@ -49,12 +51,11 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         // Set before the first frame: the screenshot in the recent apps must never show the data.
         if (LockPreferences(this).enabled) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        enableEdgeToEdge()
+        applySystemBars()
         setContent {
             val themeSettings by settings.theme.collectAsStateWithLifecycle()
             val dark = themeSettings.mode.isDark(isSystemInDarkTheme())
-            // System bar icons follow app theme instead of phone theme.
-            LaunchedEffect(dark) { applySystemBars(dark) }
+            LaunchedEffect(dark) { applySystemBars() }
             val lockActive by settings.lockEnabled.collectAsStateWithLifecycle()
             // With lock active, content is hidden in screenshots and recent apps.
             LaunchedEffect(lockActive) {
@@ -104,14 +105,25 @@ class MainActivity : AppCompatActivity() {
         if (settings.reminders.value.isActive) ReminderWorker.runNow(applicationContext)
     }
 
-    private fun applySystemBars(dark: Boolean) {
+    /**
+     * System bar icons follow app theme instead of phone theme. The library repeats the first of these calls whenever
+     * the configuration changes and the activity stays: the theme is asked every time, or the bars would go back to
+     * the one of that first call, with dark icons on a dark background.
+     */
+    private fun applySystemBars() {
         enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark },
+            statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT, ::isDark),
             navigationBarStyle = SystemBarStyle.auto(
                 Color.argb(0xE6, 0xFF, 0xFF, 0xFF),
                 Color.argb(0x80, 0x1B, 0x1B, 0x1B),
-            ) { dark },
+                ::isDark,
+            ),
         )
+    }
+
+    private fun isDark(resources: Resources): Boolean {
+        val night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        return settings.theme.value.mode.isDark(systemDark = night == Configuration.UI_MODE_NIGHT_YES)
     }
 
     companion object {

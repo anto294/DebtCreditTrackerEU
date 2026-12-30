@@ -18,6 +18,8 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 - The APRC of a loan without interest and fees was shown as "-0.00%": it is "0.00%".
 - On Android 7 and 8, turning the phone while the list was open put the cursor in the search field by itself: the
   list scrolled to it and the keyboard opened.
+- With a theme different from the one of the phone, now and then the system bars went back to the colors of the
+  phone: the time and the icons could not be read, dark on dark.
 
 ## [1.7.0] - 2026-12-26
 
