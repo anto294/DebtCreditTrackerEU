@@ -37,3 +37,16 @@ Notes based on the current code. Play policies change: verify in Play Console.
       signed in to a Google account, `bmgr transport com.google.android.gms/.backup.BackupTransportService`,
       `bmgr backupnow <applicationId>`, uninstall the app and install it again. Try also turning the setting
       off after a copy.
+
+## Play Console warnings that stay
+Checked in December 2026 on version 1.7.0; none of them blocks a release.
+- **Deprecated APIs for edge-to-edge**: the calls come from `androidx.activity` (`enableEdgeToEdge`),
+  `androidx.core` and Compose, none from this app; they go away when those libraries drop them. The two bar
+  colors in `themes.xml` are deprecated too, but before Android 15 the app would start with a purple and a
+  black bar without them.
+- **Missing native debug symbols**: the only native library is `libandroidx.graphics.path.so`, which Compose
+  brings in (`ui-graphics`). Google publishes it already stripped, so `ndk.debugSymbolLevel` adds nothing to
+  the bundle: it was tried, with the NDK installed.
+- **Edge-to-edge may not display for all users**: a request to check the insets, which other developers get
+  even after calling `enableEdgeToEdge`. The screens were checked on Android 7, 11 and 17: light and dark, both
+  orientations, with a cutout, the keyboard and the dialogs.
