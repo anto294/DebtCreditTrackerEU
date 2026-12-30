@@ -49,6 +49,8 @@ class ReminderWorkerTest {
         assumeTrue("The app has data", runBlocking { dao.positionsOnce() }.isEmpty())
         LockPreferences(context).enabled = false
         notifications.cancelAll()
+        waitUntil { shownIds().isEmpty() }
+        assertEquals("Left by another test", emptyList<Int>(), shownIds())
     }
 
     @After
@@ -78,14 +80,20 @@ class ReminderWorkerTest {
         TestListenableWorkerBuilder<ReminderWorker>(context).build().doWork()
     }
 
-    private fun dotPosted() = notifications.activeNotifications.any { it.id == Notifier.PENDING_ID }
+    private fun shownIds(): List<Int> = notifications.activeNotifications.map { it.id }
 
     /** Posting and cancelling are handled asynchronously by the system on some API levels. */
-    private fun dotPostedEventually(expected: Boolean): Boolean {
+    private fun waitUntil(condition: () -> Boolean) {
         val deadline = System.currentTimeMillis() + 3_000
-        while (dotPosted() != expected && System.currentTimeMillis() < deadline) Thread.sleep(50)
-        return dotPosted()
+        while (!condition() && System.currentTimeMillis() < deadline) Thread.sleep(50)
     }
+
+    private fun postedEventually(id: Int, expected: Boolean): Boolean {
+        waitUntil { (id in shownIds()) == expected }
+        return id in shownIds()
+    }
+
+    private fun dotPostedEventually(expected: Boolean): Boolean = postedEventually(Notifier.PENDING_ID, expected)
 
     @Test
     fun theIconDotIsPostedWhileAnInstallmentIsLate() {
@@ -106,7 +114,7 @@ class ReminderWorkerTest {
 
         // Only the dot: no reminder about the installment itself.
         assertTrue(dotPostedEventually(true))
-        assertEquals(listOf(Notifier.PENDING_ID), notifications.activeNotifications.map { it.id })
+        assertEquals(listOf(Notifier.PENDING_ID), shownIds())
     }
 
     @Test
@@ -116,7 +124,7 @@ class ReminderWorkerTest {
 
         run()
 
-        assertTrue(notifications.activeNotifications.isEmpty())
+        assertEquals(emptyList<Int>(), shownIds())
     }
 
     @Test
@@ -130,13 +138,6 @@ class ReminderWorkerTest {
         run()
 
         assertFalse(dotPostedEventually(false))
-    }
-
-    private fun postedEventually(id: Int, expected: Boolean): Boolean {
-        fun posted() = notifications.activeNotifications.any { it.id == id }
-        val deadline = System.currentTimeMillis() + 3_000
-        while (posted() != expected && System.currentTimeMillis() < deadline) Thread.sleep(50)
-        return posted()
     }
 
     @Test
