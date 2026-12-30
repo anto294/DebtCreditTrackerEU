@@ -1,22 +1,20 @@
-# Google Play checklist
+# Google Play guide
 
+The app is on Google Play as `com.drsprojects.myinstalments`, an `applicationId` that can no longer change.
 Notes based on the current code. Play policies change: verify in Play Console.
 
-## To do
-- [ ] Review `docs/PRIVACY.md` and the in-app policy (contact and "no data collected" statement are filled in;
-      update the date on every change), publish it at a web address and link it in Play Console.
-      Free option: GitHub repository Settings > Pages > deploy from branch `main`, folder `/docs`; the
-      policy is then served at `https://anto294.github.io/DebtCreditTrackerEU/PRIVACY`.
-- [ ] Create the upload key and enable Play App Signing. `-PdebugSigning` is for local testing only.
-- [ ] Build the bundle: `./gradlew bundleRelease`.
-- [ ] Choose the final `applicationId` (it cannot change after publishing).
-- [ ] Copy the store listing from `fastlane/metadata/android/<language>/`: title, descriptions, release
-      notes (`changelogs/<versionCode>.txt`), feature graphic and screenshots. The 512x512 icon is apart.
-- [ ] Fill in the financial features declaration: the app does not offer or broker loans, it only
-      records data entered by the user.
-- [ ] Content rating and target audience.
+## What to keep up to date
+- **Privacy policy**: `docs/PRIVACY.md` is served by GitHub Pages (branch `main`, folder `/docs`) at
+  `https://anto294.github.io/DebtCreditTrackerEU/PRIVACY`. A change goes in the in-app policy too, with the date.
+- **Store listing**: title, descriptions, feature graphic and screenshots are in
+  `fastlane/metadata/android/<language>/`, to be copied to Play Console. The 512x512 icon is apart.
+- **Declarations**: review the data safety form, the financial features (the app does not offer or broker
+  loans, it only records data entered by the user), the content rating and the target audience when a new
+  feature changes the answers.
+- **Signing key**: every release needs it, and the secrets of GitHub cannot be read back: keep a copy of the
+  key and of its password elsewhere. `-PdebugSigning` is for local testing only.
 
-## Data safety (draft)
+## Data safety
 - No `INTERNET` permission, no analytics or ads SDKs: the developer collects and shares no data.
 - `android:allowBackup="true"`: system backup may include the database. The user decides: the setting
   "Back up to my Google account" (off by default) is applied by `LedgerBackupAgent`, which uploads nothing
@@ -37,6 +35,10 @@ Notes based on the current code. Play policies change: verify in Play Console.
       signed in to a Google account, `bmgr transport com.google.android.gms/.backup.BackupTransportService`,
       `bmgr backupnow <applicationId>`, uninstall the app and install it again. Try also turning the setting
       off after a copy.
+- [ ] Raise `versionCode` and `versionName`, and give the version its section in `CHANGELOG.md`.
+- [ ] Write the release notes of every language in `fastlane/metadata/android/<language>/changelogs/<versionCode>.txt`.
+- [ ] Push, wait for a green CI and push the tag `vX.Y.Z`: the workflow signs the files and publishes them on
+      GitHub. Upload the `.aab` of that release to Play Console, with the notes.
 
 ## Play Console warnings that stay
 Checked in December 2026 on version 1.7.0; none of them blocks a release.
