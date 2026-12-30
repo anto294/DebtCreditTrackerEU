@@ -12,6 +12,9 @@ GitHub release, so every release needs an entry here before its tag is pushed.
   the privacy policy: they were white on white.
 - With the phone in landscape and the camera cutout on one side, the buttons at the bottom of the form line up
   with its fields.
+- With the phone in landscape and the keyboard open, the dialogs to write in (payment, extra payment, new rate,
+  income, subscription, backup password) went under the status bar and the keyboard, or left no room to see what
+  was being written. They now stay between the two, and scroll.
 
 ## [1.7.0] - 2026-12-26
 

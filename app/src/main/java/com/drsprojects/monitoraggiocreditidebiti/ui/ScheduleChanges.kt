@@ -6,13 +6,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
@@ -176,31 +173,29 @@ private fun RateChangeDialog(
     val from = fromText.trim().toIntOrNull()?.takeIf { it in earliest..lastInstallment }
     val rate = Format.parseRate(rateText)
 
-    AlertDialog(
+    FormDialog(
+        title = stringResource(R.string.new_rate),
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.new_rate)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = fromText,
-                    onValueChange = { fromText = it },
-                    label = { Text(stringResource(R.string.from_installment)) },
-                    isError = from == null,
-                    supportingText = { Text(stringResource(R.string.rate_change_from_hint, earliest, lastInstallment)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                )
-                OutlinedTextField(
-                    value = rateText,
-                    onValueChange = { rateText = it },
-                    label = { Text(stringResource(R.string.annual_nominal_rate)) },
-                    isError = rateText.isNotBlank() && rate == null,
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    modifier = Modifier.testTag("new-rate"),
-                )
-                Text(stringResource(R.string.recalculation_note), style = MaterialTheme.typography.bodySmall)
-            }
+        fields = {
+            OutlinedTextField(
+                value = fromText,
+                onValueChange = { fromText = it },
+                label = { Text(stringResource(R.string.from_installment)) },
+                isError = from == null,
+                supportingText = { Text(stringResource(R.string.rate_change_from_hint, earliest, lastInstallment)) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            )
+            OutlinedTextField(
+                value = rateText,
+                onValueChange = { rateText = it },
+                label = { Text(stringResource(R.string.annual_nominal_rate)) },
+                isError = rateText.isNotBlank() && rate == null,
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                modifier = Modifier.testTag("new-rate"),
+            )
+            Text(stringResource(R.string.recalculation_note), style = MaterialTheme.typography.bodySmall)
         },
         confirmButton = {
             TextButton(
@@ -236,88 +231,85 @@ private fun PrepaymentDialog(
     }
     val outcome = remember(position, prepayment) { prepayment?.let { Simulation.prepayment(position, it) } }
 
-    AlertDialog(
+    FormDialog(
+        title = stringResource(R.string.extra_payment),
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.extra_payment)) },
-        text = {
-            // Scrolls: with the keyboard open, large text or in landscape the effect and the outcome were cut off.
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = amountText,
-                    onValueChange = { amountText = it },
-                    label = { Text(stringResource(R.string.principal_repaid, Format.currencySymbol())) },
-                    supportingText = {
-                        // The installments already due are paid as they are, not with the extra payment.
-                        val withoutDue = repayable.amount < balance
-                        val label = if (withoutDue) R.string.outstanding_besides_due else R.string.outstanding_value
-                        Text(stringResource(label, Format.money(repayable.amount)))
-                    },
-                    isError = amountText.isNotBlank() && amount == null,
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    modifier = Modifier.testTag("repaid-amount"),
-                )
-                TextButton(
-                    onClick = { amountText = Format.amountInput(repayable.amount) },
-                    enabled = repayable.amount > 0,
-                    modifier = Modifier.testTag("repay-in-full"),
-                ) {
-                    Text(stringResource(R.string.payoff))
-                }
-                DateField(
-                    date = date,
-                    onDateChange = { dateEpochDay = it.toEpochDay() },
-                    label = stringResource(R.string.extra_payment_date),
-                    tag = "repayment-date",
-                )
-                if (!dateValid) {
-                    Text(
-                        stringResource(R.string.extra_payment_date_error),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error,
-                    )
-                }
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().segmentRow()) {
-                    PrepaymentEffect.entries.forEachIndexed { index, option ->
-                        SegmentedButton(
-                            selected = effect == option,
-                            onClick = { effect = option },
-                            shape = SegmentedButtonDefaults.itemShape(index, PrepaymentEffect.entries.size),
-                            modifier = Modifier.segment(),
-                            label = { Text(stringResource(option.labelRes)) },
-                        )
-                    }
-                }
-                if (outcome != null) {
-                    Text(
-                        buildString {
-                            append(stringResource(R.string.simulation_interest_saved, Format.money(outcome.interestSaved)))
-                            if (outcome.installmentsSaved > 0) {
-                                append('\n')
-                                append(
-                                    pluralStringResource(
-                                        R.plurals.simulation_installments_saved,
-                                        outcome.installmentsSaved,
-                                        outcome.installmentsSaved,
-                                    ),
-                                )
-                            }
-                            outcome.newInstallment?.takeIf { effect == PrepaymentEffect.REDUCE_PAYMENT }?.let {
-                                append('\n')
-                                append(stringResource(R.string.simulation_new_installment, Format.money(it)))
-                            }
-                            outcome.newEndDate?.let {
-                                append('\n')
-                                append(stringResource(R.string.simulation_new_end, Format.date(it)))
-                            }
-                        },
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.testTag("simulation"),
-                    )
-                }
-                Text(stringResource(R.string.prepayment_penalties), style = MaterialTheme.typography.bodySmall)
+        fields = {
+            OutlinedTextField(
+                value = amountText,
+                onValueChange = { amountText = it },
+                label = { Text(stringResource(R.string.principal_repaid, Format.currencySymbol())) },
+                supportingText = {
+                    // The installments already due are paid as they are, not with the extra payment.
+                    val withoutDue = repayable.amount < balance
+                    val label = if (withoutDue) R.string.outstanding_besides_due else R.string.outstanding_value
+                    Text(stringResource(label, Format.money(repayable.amount)))
+                },
+                isError = amountText.isNotBlank() && amount == null,
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                modifier = Modifier.testTag("repaid-amount"),
+            )
+            TextButton(
+                onClick = { amountText = Format.amountInput(repayable.amount) },
+                enabled = repayable.amount > 0,
+                modifier = Modifier.testTag("repay-in-full"),
+            ) {
+                Text(stringResource(R.string.payoff))
             }
+            DateField(
+                date = date,
+                onDateChange = { dateEpochDay = it.toEpochDay() },
+                label = stringResource(R.string.extra_payment_date),
+                tag = "repayment-date",
+            )
+            if (!dateValid) {
+                Text(
+                    stringResource(R.string.extra_payment_date_error),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().segmentRow()) {
+                PrepaymentEffect.entries.forEachIndexed { index, option ->
+                    SegmentedButton(
+                        selected = effect == option,
+                        onClick = { effect = option },
+                        shape = SegmentedButtonDefaults.itemShape(index, PrepaymentEffect.entries.size),
+                        modifier = Modifier.segment(),
+                        label = { Text(stringResource(option.labelRes)) },
+                    )
+                }
+            }
+            if (outcome != null) {
+                Text(
+                    buildString {
+                        append(stringResource(R.string.simulation_interest_saved, Format.money(outcome.interestSaved)))
+                        if (outcome.installmentsSaved > 0) {
+                            append('\n')
+                            append(
+                                pluralStringResource(
+                                    R.plurals.simulation_installments_saved,
+                                    outcome.installmentsSaved,
+                                    outcome.installmentsSaved,
+                                ),
+                            )
+                        }
+                        outcome.newInstallment?.takeIf { effect == PrepaymentEffect.REDUCE_PAYMENT }?.let {
+                            append('\n')
+                            append(stringResource(R.string.simulation_new_installment, Format.money(it)))
+                        }
+                        outcome.newEndDate?.let {
+                            append('\n')
+                            append(stringResource(R.string.simulation_new_end, Format.date(it)))
+                        }
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.testTag("simulation"),
+                )
+            }
+            Text(stringResource(R.string.prepayment_penalties), style = MaterialTheme.typography.bodySmall)
         },
         confirmButton = {
             TextButton(

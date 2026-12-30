@@ -7,13 +7,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -244,71 +241,69 @@ private fun SubscriptionDialog(
     val count = countText.toIntOrNull()?.takeIf { it in 1..Backup.MAX_PERIOD_COUNT }
     val valid = name.isNotBlank() && amount != null && count != null
 
-    AlertDialog(
+    FormDialog(
+        title = stringResource(if (isNew) R.string.subscription_new else R.string.subscription_edit),
         onDismissRequest = onClose,
-        title = { Text(stringResource(if (isNew) R.string.subscription_new else R.string.subscription_edit)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it },
-                    label = { Text(stringResource(R.string.subscription_name)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth().testTag("subscription-name"),
-                )
-                OutlinedTextField(
-                    value = amountText,
-                    onValueChange = { amountText = it },
-                    label = { Text(stringResource(R.string.subscription_amount, Format.currencySymbol())) },
-                    singleLine = true,
-                    isError = amountText.isNotBlank() && amount == null,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    modifier = Modifier.fillMaxWidth().testTag("subscription-amount"),
-                )
-                OutlinedTextField(
-                    value = countText,
-                    onValueChange = { countText = it.filter(Char::isDigit).take(3) },
-                    label = { Text(stringResource(R.string.subscription_every)) },
-                    singleLine = true,
-                    isError = count == null,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.fillMaxWidth().testTag("subscription-count"),
-                )
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().segmentRow()) {
-                    BillingUnit.entries.forEachIndexed { index, option ->
-                        SegmentedButton(
-                            selected = unit == option,
-                            onClick = { unit = option },
-                            shape = SegmentedButtonDefaults.itemShape(index, BillingUnit.entries.size),
-                            modifier = Modifier.segment().testTag("subscription-unit-${option.name}"),
-                        ) {
-                            Text(
-                                stringResource(
-                                    when (option) {
-                                        BillingUnit.WEEK -> R.string.period_unit_week
-                                        BillingUnit.MONTH -> R.string.period_unit_month
-                                        BillingUnit.YEAR -> R.string.period_unit_year
-                                    },
-                                ),
-                            )
-                        }
+        fields = {
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it },
+                label = { Text(stringResource(R.string.subscription_name)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth().testTag("subscription-name"),
+            )
+            OutlinedTextField(
+                value = amountText,
+                onValueChange = { amountText = it },
+                label = { Text(stringResource(R.string.subscription_amount, Format.currencySymbol())) },
+                singleLine = true,
+                isError = amountText.isNotBlank() && amount == null,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                modifier = Modifier.fillMaxWidth().testTag("subscription-amount"),
+            )
+            OutlinedTextField(
+                value = countText,
+                onValueChange = { countText = it.filter(Char::isDigit).take(3) },
+                label = { Text(stringResource(R.string.subscription_every)) },
+                singleLine = true,
+                isError = count == null,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.fillMaxWidth().testTag("subscription-count"),
+            )
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().segmentRow()) {
+                BillingUnit.entries.forEachIndexed { index, option ->
+                    SegmentedButton(
+                        selected = unit == option,
+                        onClick = { unit = option },
+                        shape = SegmentedButtonDefaults.itemShape(index, BillingUnit.entries.size),
+                        modifier = Modifier.segment().testTag("subscription-unit-${option.name}"),
+                    ) {
+                        Text(
+                            stringResource(
+                                when (option) {
+                                    BillingUnit.WEEK -> R.string.period_unit_week
+                                    BillingUnit.MONTH -> R.string.period_unit_month
+                                    BillingUnit.YEAR -> R.string.period_unit_year
+                                },
+                            ),
+                        )
                     }
                 }
-                DateField(
-                    date = LocalDate.ofEpochDay(renewalEpochDay),
-                    onDateChange = { renewalEpochDay = it.toEpochDay() },
-                    label = stringResource(R.string.subscription_renewal_date),
-                    tag = "subscription-date",
-                )
-                Text(
-                    stringResource(R.string.subscription_renewal_help),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                if (!isNew) {
-                    TextButton(onClick = onDelete, modifier = Modifier.testTag("subscription-delete")) {
-                        Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
-                    }
+            }
+            DateField(
+                date = LocalDate.ofEpochDay(renewalEpochDay),
+                onDateChange = { renewalEpochDay = it.toEpochDay() },
+                label = stringResource(R.string.subscription_renewal_date),
+                tag = "subscription-date",
+            )
+            Text(
+                stringResource(R.string.subscription_renewal_help),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (!isNew) {
+                TextButton(onClick = onDelete, modifier = Modifier.testTag("subscription-delete")) {
+                    Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
                 }
             }
         },

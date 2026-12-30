@@ -3,11 +3,13 @@ package com.drsprojects.monitoraggiocreditidebiti.ui
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -78,7 +80,8 @@ class SubscriptionsScreenTest {
         assertEquals(45.0, stored[0].amount, 0.0)
 
         rule.onNodeWithTag("subscription-1").performClick()
-        rule.onNodeWithTag("subscription-delete").performClick()
+        // Not a touch: while the keyboard opens, the button can scroll out of the dialog.
+        rule.onNodeWithTag("subscription-delete").performSemanticsAction(SemanticsActions.OnClick)
         // Deleting asks for confirmation: nothing is removed before it.
         assertEquals(1, stored.size)
         rule.onNodeWithTag("confirm-subscription").performClick()

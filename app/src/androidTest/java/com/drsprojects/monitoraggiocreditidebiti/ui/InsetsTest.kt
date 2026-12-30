@@ -1,10 +1,20 @@
 package com.drsprojects.monitoraggiocreditidebiti.ui
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.WindowInsets
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertLeftPositionInRootIsEqualTo
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.Insets
 import androidx.core.view.WindowInsetsCompat
@@ -15,7 +25,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** The room taken by the camera cutout. */
+/** The room taken by the camera cutout and by the keyboard. */
 @RunWith(AndroidJUnit4::class)
 class InsetsTest {
 
@@ -39,5 +49,25 @@ class InsetsTest {
         }
         rule.onNodeWithTag("step-next").assertLeftPositionInRootIsEqualTo(cutout + 16.dp)
     }
-}
 
+    /** The room left to a dialog by the keyboard, on a phone in landscape. */
+    @Test
+    fun theTitleAndTheButtonsOfADialogGiveWayToTheFieldBeingWritten() {
+        rule.setContent {
+            Box(Modifier.height(60.dp)) {
+                FormDialogContent(
+                    title = "Title",
+                    fields = { OutlinedTextField(value = "", onValueChange = {}, modifier = Modifier.testTag("field")) },
+                    confirmButton = { Text("Save") },
+                )
+            }
+        }
+        rule.onNodeWithTag("field").assertIsNotDisplayed()
+
+        rule.onNodeWithTag("field").performTextInput("1")
+
+        rule.onNodeWithTag("field").assertIsDisplayed()
+        rule.onNodeWithText("Title").assertIsNotDisplayed()
+        rule.onNodeWithText("Save").assertIsNotDisplayed()
+    }
+}

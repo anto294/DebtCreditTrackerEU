@@ -13,8 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -25,7 +23,6 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -627,29 +624,27 @@ internal fun PaymentDialog(
     val date = LocalDate.ofEpochDay(dateEpochDay)
     val amount = Format.parseAmount(amountText)
 
-    AlertDialog(
+    FormDialog(
+        title = stringResource(R.string.payment_title, installment.number, Format.date(installment.dueDate)),
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.payment_title, installment.number, Format.date(installment.dueDate))) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = amountText,
-                    onValueChange = { amountText = it },
-                    label = { Text(stringResource(R.string.amount_paid, Format.currencySymbol())) },
-                    supportingText = {
-                        if (amount != null && amount > 0 && amount < installment.amount) {
-                            Text(stringResource(R.string.partial_payment_notice))
-                        } else if (amount != null && amount > installment.amount) {
-                            Text(stringResource(R.string.excess_notice))
-                        }
-                    },
-                    singleLine = true,
-                    isError = amountText.isNotBlank() && amount == null,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    modifier = Modifier.fillMaxWidth().testTag("amount"),
-                )
-                DateField(date = date, onDateChange = { dateEpochDay = it.toEpochDay() }, label = stringResource(R.string.payment_date), tag = "date")
-            }
+        fields = {
+            OutlinedTextField(
+                value = amountText,
+                onValueChange = { amountText = it },
+                label = { Text(stringResource(R.string.amount_paid, Format.currencySymbol())) },
+                supportingText = {
+                    if (amount != null && amount > 0 && amount < installment.amount) {
+                        Text(stringResource(R.string.partial_payment_notice))
+                    } else if (amount != null && amount > installment.amount) {
+                        Text(stringResource(R.string.excess_notice))
+                    }
+                },
+                singleLine = true,
+                isError = amountText.isNotBlank() && amount == null,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                modifier = Modifier.fillMaxWidth().testTag("amount"),
+            )
+            DateField(date = date, onDateChange = { dateEpochDay = it.toEpochDay() }, label = stringResource(R.string.payment_date), tag = "date")
         },
         confirmButton = {
             TextButton(
