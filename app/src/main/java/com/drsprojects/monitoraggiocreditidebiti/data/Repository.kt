@@ -21,6 +21,9 @@ class LedgerRepository(
 
     fun observePosition(id: Long): Flow<Position?> = dao.observePosition(id)
 
+    /** Every record of a position, voided ones included: what [save] takes into account. */
+    fun observeRecords(positionId: Long): Flow<List<Payment>> = dao.observeRecords(positionId)
+
     val incomes: Flow<List<Income>> = dao.observeIncomes()
 
     /** Inserts if id == 0, otherwise updates. */
@@ -45,8 +48,6 @@ class LedgerRepository(
 
     fun observeAttachments(positionId: Long): Flow<List<Attachment>> = dao.observeAttachments(positionId)
 
-    suspend fun attachmentsFor(positionId: Long): List<Attachment> = dao.attachmentsFor(positionId)
-
     suspend fun addAttachment(attachment: Attachment) {
         dao.saveAttachment(attachment)
     }
@@ -66,12 +67,8 @@ class LedgerRepository(
                 val result = Amortization.reconcile(position, dao.paymentsFor(position.id), today)
                 result.toDelete.forEach { dao.deletePayment(position.id, it) }
                 dao.recordPayments(result.toUpdate)
-                if (previous.startDate != position.startDate ||
-                    previous.firstDueDate != position.firstDueDate
-                ) {
-                    val existing = dao.paymentsFor(position.id)
-                    dao.recordPayments(Amortization.assumedPastPayments(position, existing, today, previous))
-                }
+                val existing = dao.paymentsFor(position.id)
+                dao.recordPayments(Amortization.assumedPastPayments(position, existing, today, previous))
             }
             syncDueDates(today)
         }
@@ -85,15 +82,38 @@ class LedgerRepository(
         currency,
     )
 
-    /** Replaces all the data with the backup. Returns what was restored, so the caller can apply the rest. */
+    /**
+     * Replaces all the data with the backup. Returns what was restored, so the caller can apply the rest.
+     * The documents are not in the file: the ones of the loans it brings back are kept.
+     */
     suspend fun importBackup(text: String): Backup.Content {
         val content = Backup.import(text)
         transactor.run {
+            val documents = documentsOf(content.positions)
             dao.replaceData(content.positions, content.payments, content.incomes, content.subscriptions)
+            documents.forEach { dao.saveAttachment(it) }
             syncDueDates()
         }
         return content
     }
+
+    /**
+     * The documents attached to the loans that are also in [restored]. The ID alone is not enough: in a file made on
+     * another phone it can belong to a different loan, so the name or the start date must match too (either may
+     * have been edited after the backup).
+     */
+    private suspend fun documentsOf(restored: List<Position>): List<Attachment> {
+        val current = dao.positionsOnce().associateBy { it.id }
+        val kept = restored.filter { position ->
+            current[position.id]?.let {
+                it.type == position.type && (it.name == position.name || it.startDate == position.startDate)
+            } == true
+        }.map { it.id }.toSet()
+        return dao.attachmentsOnce().filter { it.positionId in kept }
+    }
+
+    /** Names of the stored files that belong to a document: all the others can be deleted. */
+    suspend fun documentFiles(): Set<String> = dao.attachmentsOnce().map { it.fileName }.toSet()
 
     suspend fun archive(position: Position) {
         dao.save(position.copy(archived = true))
@@ -106,12 +126,16 @@ class LedgerRepository(
         }
     }
 
-    suspend fun delete(position: Position) {
-        transactor.run {
-            if (dao.positionOnce(position.id)?.archived != true) return@run
-            dao.clearPayments(position.id)
-            dao.delete(position)
-        }
+    /**
+     * Deletes an archived position with its payments and documents. Returns the documents, whose files are left to
+     * remove: none when the position is not archived, because then nothing was deleted.
+     */
+    suspend fun delete(position: Position): List<Attachment> = transactor.run {
+        if (dao.positionOnce(position.id)?.archived != true) return@run emptyList()
+        val documents = dao.attachmentsFor(position.id)
+        dao.clearPayments(position.id)
+        dao.delete(position)
+        documents
     }
 
     suspend fun recordPayment(positionId: Long, installmentNumber: Int, amount: Double, date: LocalDate) {

@@ -67,7 +67,16 @@ enum class PrepaymentEffect { REDUCE_TERM, REDUCE_PAYMENT }
 data class RateChange(val fromInstallment: Int, val annualRate: Double)
 
 /** Extra repayment of principal, partial or in full. */
-data class Prepayment(val date: LocalDate, val amount: Double, val effect: PrepaymentEffect)
+data class Prepayment(
+    val date: LocalDate,
+    val amount: Double,
+    val effect: PrepaymentEffect,
+    /** The first installment it can change: the ones already paid that day stay as they were, even if due later. */
+    val fromInstallment: Int = 1,
+) {
+    /** Whether it comes before the installment [number], due on [dueDate], and so changes it. */
+    fun changes(number: Int, dueDate: LocalDate): Boolean = date < dueDate && fromInstallment <= number
+}
 
 /**
  * A loan taken (debt) or granted (credit).
@@ -229,7 +238,7 @@ class Converters {
 
     @TypeConverter
     fun prepaymentsToText(list: List<Prepayment>): String =
-        list.joinToString(";") { "${it.date.toEpochDay()}:${it.amount}:${it.effect.name}" }
+        list.joinToString(";") { "${it.date.toEpochDay()}:${it.amount}:${it.effect.name}:${it.fromInstallment}" }
 
     @TypeConverter
     fun textToPrepayments(text: String): List<Prepayment> =
@@ -239,6 +248,8 @@ class Converters {
                 LocalDate.ofEpochDay(parts[0].toLong()),
                 parts[1].toDouble(),
                 PrepaymentEffect.valueOf(parts[2]),
+                // Not there in what was saved up to version 1.6.0.
+                fromInstallment = parts.getOrNull(3)?.toInt() ?: 1,
             )
         }
 }

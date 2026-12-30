@@ -4,7 +4,6 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.performClick
@@ -75,8 +74,8 @@ class PaymentDialogTest {
 
     @Test
     fun paidInstallmentShowsRemoveAndPrefillsWithExistingValues() {
-        var rimosso = false
-        val esistente = Payment(
+        var removed = false
+        val existing = Payment(
             positionId = 1,
             installmentNumber = 3,
             paidOn = LocalDate.of(2025, 4, 2),
@@ -86,15 +85,15 @@ class PaymentDialogTest {
         rule.setContent {
             PaymentDialog(
                 installment = installment,
-                payment = esistente,
+                payment = existing,
                 onConfirm = { _, _ -> },
-                onRemove = { rimosso = true },
+                onRemove = { removed = true },
                 onDismiss = {},
             )
         }
 
         rule.onNodeWithTag("remove").performClick()
-        assertEquals(true, rimosso)
+        assertEquals(true, removed)
         rule.onNodeWithTag("amount").assertTextContains("410")
         rule.onNodeWithTag("date").assertTextContains(Format.date(java.time.LocalDate.of(2025, 4, 2)))
     }

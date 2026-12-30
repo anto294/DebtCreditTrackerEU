@@ -23,7 +23,6 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -67,6 +66,7 @@ import com.drsprojects.monitoraggiocreditidebiti.data.Payment
 import com.drsprojects.monitoraggiocreditidebiti.data.Position
 import com.drsprojects.monitoraggiocreditidebiti.data.PositionType
 import com.drsprojects.monitoraggiocreditidebiti.domain.Amortization
+import com.drsprojects.monitoraggiocreditidebiti.domain.Analytics
 import com.drsprojects.monitoraggiocreditidebiti.domain.Installment
 import com.drsprojects.monitoraggiocreditidebiti.domain.PositionSummary
 import androidx.compose.ui.graphics.Color
@@ -149,7 +149,7 @@ fun DetailScreen(
             }
             // Paid installments newest first, open ones in due date order.
             val (paid, open) = remember(schedule, paymentsByNumber) {
-                schedule.partition { paymentsByNumber[it.number]?.partial == false }
+                schedule.partition { Amortization.isSettled(it, paymentsByNumber[it.number]) }
             }
             val wording = Wording(position.type)
 
@@ -169,20 +169,23 @@ fun DetailScreen(
                 }
                 item { ProgressPanel(position, summary, today) }
                 item { PositionData(position, summary, onShowSchedule = { showSchedule = true }) }
-                item {
+                // Nothing to draw for a loan repaid before its first installment.
+                if (schedule.isNotEmpty()) item {
                     Card(
                         Modifier.fillMaxWidth().testTag("balance-chart"),
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
                     ) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(stringResource(R.string.chart_title_balance), style = MaterialTheme.typography.titleSmall)
-                            BalanceChart(position.principal, schedule, summary.paidCount)
+                            BalanceChart(position.principal, schedule, summary.paidCount, summary.balance)
                         }
                     }
                 }
                 item { AttachmentsCard(position, vm) }
                 if (!position.archived) {
-                    item { ScheduleChanges(position, summary, today, onSave = vm::updateSchedule) }
+                    item {
+                        ScheduleChanges(position, summary, paymentsByNumber.values.toList(), today, onSave = vm::updateSchedule)
+                    }
                     val next = open.firstOrNull()
                     if (position.type == PositionType.CREDIT && next != null) {
                         item {
@@ -190,7 +193,8 @@ fun DetailScreen(
                             val message = stringResource(
                                 R.string.reminder_message,
                                 position.counterparty.ifBlank { position.name },
-                                Format.money(next.amount),
+                                // Only what is left: a part may have been paid already.
+                                Format.money(Analytics.remaining(next, paymentsByNumber.values.toList())),
                                 Format.date(next.dueDate),
                                 position.name,
                             )
@@ -324,7 +328,6 @@ private class Wording(type: PositionType) {
 /** Colored panel with progress ring and outstanding balance. */
 @Composable
 private fun ProgressPanel(position: Position, summary: PositionSummary, today: LocalDate) {
-    val fraction = if (summary.totalCount == 0) 0f else summary.paidCount.toFloat() / summary.totalCount
     // With large text the amount no longer fits next to the ring: it goes under it.
     SideBySide(
         Modifier
@@ -336,7 +339,7 @@ private fun ProgressPanel(position: Position, summary: PositionSummary, today: L
         stackedSpacing = 16.dp,
         minStartFraction = 0f,
         wrapEnd = true,
-        start = { ProgressRing(fraction) },
+        start = { ProgressRing(summary.progress) },
         end = { ProgressText(position, summary, today) },
     )
 }
@@ -371,7 +374,10 @@ private fun ProgressText(position: Position, summary: PositionSummary, today: Lo
         Text(stringResource(R.string.outstanding), style = MaterialTheme.typography.labelLarge, color = colors.onPrimary)
         AmountText(Format.money(summary.balance), MaterialTheme.typography.headlineMedium, colors.onPrimary)
         Text(
-            stringResource(R.string.installments_of, summary.paidCount, summary.totalCount, position.counterparty),
+            joinParts(
+                stringResource(R.string.installments_of, summary.paidCount, summary.totalCount),
+                position.counterparty,
+            ),
             style = MaterialTheme.typography.bodyMedium,
             color = colors.onPrimary,
         )
@@ -444,7 +450,10 @@ private fun PositionData(position: Position, summary: PositionSummary, onShowSch
                 stringResource(R.string.nominal_rate),
                 stringResource(R.string.percentage, Format.numberInput(position.annualRate)),
             )
-            DataRow(stringResource(R.string.term), stringResource(R.string.months_count, position.termMonths))
+            DataRow(
+                stringResource(R.string.term),
+                pluralStringResource(R.plurals.months_count, position.termMonths, position.termMonths),
+            )
             DataRow(stringResource(R.string.disbursement_date), Format.date(position.startDate))
             DataRow(stringResource(R.string.monthly_installment), Format.money(summary.currentInstallment))
             DataRow(stringResource(R.string.total_interest), Format.money(summary.totalInterest))
@@ -615,29 +624,27 @@ internal fun PaymentDialog(
     val date = LocalDate.ofEpochDay(dateEpochDay)
     val amount = Format.parseAmount(amountText)
 
-    AlertDialog(
+    FormDialog(
+        title = stringResource(R.string.payment_title, installment.number, Format.date(installment.dueDate)),
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.payment_title, installment.number, Format.date(installment.dueDate))) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = amountText,
-                    onValueChange = { amountText = it },
-                    label = { Text(stringResource(R.string.amount_paid, Format.currencySymbol())) },
-                    supportingText = {
-                        if (amount != null && amount > 0 && amount < installment.amount) {
-                            Text(stringResource(R.string.partial_payment_notice))
-                        } else if (amount != null && amount > installment.amount) {
-                            Text(stringResource(R.string.excess_notice))
-                        }
-                    },
-                    singleLine = true,
-                    isError = amountText.isNotBlank() && amount == null,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    modifier = Modifier.fillMaxWidth().testTag("amount"),
-                )
-                DateField(date = date, onDateChange = { dateEpochDay = it.toEpochDay() }, label = stringResource(R.string.payment_date), tag = "date")
-            }
+        fields = {
+            OutlinedTextField(
+                value = amountText,
+                onValueChange = { amountText = it },
+                label = { Text(stringResource(R.string.amount_paid, Format.currencySymbol())) },
+                supportingText = {
+                    if (amount != null && amount > 0 && amount < installment.amount) {
+                        Text(stringResource(R.string.partial_payment_notice))
+                    } else if (amount != null && amount > installment.amount) {
+                        Text(stringResource(R.string.excess_notice))
+                    }
+                },
+                singleLine = true,
+                isError = amountText.isNotBlank() && amount == null,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                modifier = Modifier.fillMaxWidth().testTag("amount"),
+            )
+            DateField(date = date, onDateChange = { dateEpochDay = it.toEpochDay() }, label = stringResource(R.string.payment_date), tag = "date")
         },
         confirmButton = {
             TextButton(

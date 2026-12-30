@@ -19,6 +19,7 @@ import com.drsprojects.monitoraggiocreditidebiti.data.Subscription
 import com.drsprojects.monitoraggiocreditidebiti.data.runCatchingCancellable
 import com.drsprojects.monitoraggiocreditidebiti.domain.Installment
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -74,11 +75,13 @@ class LedgerViewModel(
         }
     }
 
-    val positions: StateFlow<List<Position>> = repository.positions
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    /** Null until the database is read for the first time: an empty list would say that there are no debts. */
+    val positions: StateFlow<List<Position>?> = repository.positions
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    val payments: StateFlow<List<Payment>> = repository.payments
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    /** Null until the database is read for the first time, as [positions]. */
+    val payments: StateFlow<List<Payment>?> = repository.payments
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     val incomes: StateFlow<List<Income>> = repository.incomes
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
@@ -112,6 +115,9 @@ class LedgerViewModel(
 
     fun observePosition(id: Long): Flow<Position?> = repository.observePosition(id)
 
+    /** Every record of a position, voided ones included: what [save] takes into account. */
+    fun observeRecords(id: Long): Flow<List<Payment>> = repository.observeRecords(id)
+
     /** Inserts if id == 0, otherwise updates. Closes the form: see [LedgerEvent.SAVED]. */
     fun save(position: Position) = write(LedgerEvent.SAVED) { repository.save(position) }
 
@@ -124,10 +130,9 @@ class LedgerViewModel(
 
     /** Only archived positions are deleted. Closes the detail screen when it was open: see [LedgerEvent.DELETED]. */
     fun delete(position: Position) = write(LedgerEvent.DELETED) {
-        val attachments = repository.attachmentsFor(position.id)
-        repository.delete(position)
         // The rows are removed with the position; the files are removed here.
-        withContext(Dispatchers.IO) { attachments.forEach(attachmentFiles::delete) }
+        val documents = repository.delete(position)
+        withContext(Dispatchers.IO) { documents.forEach(attachmentFiles::delete) }
     }
 
     // Attachments
@@ -147,21 +152,25 @@ class LedgerViewModel(
 
     fun addAttachment(position: Position, source: Uri) {
         viewModelScope.launch {
-            val outcome = runCatchingCancellable {
-                val copied = withContext(Dispatchers.IO) { attachmentFiles.copy(source) }
-                try {
-                    repository.addAttachment(
-                        Attachment(
-                            positionId = position.id,
-                            name = copied.name,
-                            mimeType = copied.mimeType,
-                            fileName = copied.fileName,
-                        ),
-                    )
-                } catch (e: Exception) {
-                    // The row was not written (the position may be gone): do not leave the file behind.
-                    withContext(Dispatchers.IO) { attachmentFiles.delete(copied.fileName) }
-                    throw e
+            // To the end even if the app is closed meanwhile: stopped halfway it would leave a copy of the file that
+            // no document refers to, and that nothing removes.
+            val outcome = withContext(NonCancellable) {
+                runCatchingCancellable {
+                    val copied = withContext(Dispatchers.IO) { attachmentFiles.copy(source) }
+                    try {
+                        repository.addAttachment(
+                            Attachment(
+                                positionId = position.id,
+                                name = copied.name,
+                                mimeType = copied.mimeType,
+                                fileName = copied.fileName,
+                            ),
+                        )
+                    } catch (e: Exception) {
+                        // The row was not written (the position may be gone): do not leave the file behind.
+                        withContext(Dispatchers.IO) { attachmentFiles.delete(copied.fileName) }
+                        throw e
+                    }
                 }
             }
             if (outcome.isFailure) _attachmentError.value = true

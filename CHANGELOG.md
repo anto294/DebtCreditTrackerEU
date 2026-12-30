@@ -7,6 +7,88 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 
 ## [Unreleased]
 
+### Fixed
+- On Android 7, with the light theme, the navigation buttons could not be seen in the schedule, in "About" and in
+  the privacy policy: they were white on white.
+- With the phone in landscape and the camera cutout on one side, the buttons at the bottom of the form line up
+  with its fields.
+- With the phone in landscape and the keyboard open, the dialogs to write in (payment, extra payment, new rate,
+  income, subscription, backup password) went under the status bar and the keyboard, or left no room to see what
+  was being written. They now stay between the two, and scroll.
+- The APRC of a loan without interest and fees was shown as "-0.00%": it is "0.00%".
+
+## [1.7.0] - 2026-12-26
+
+### Security
+- A backup exported with a password could be written without it: it happened when the phone was rotated,
+  or the app was closed by Android, while choosing where to save the file. The password is now kept, or
+  asked again. **If you protected a backup with a password, export it again.**
+
+### Added
+- US dollar and Brazilian real among the currencies. An amount can also be pasted with its currency when that
+  has letters, such as "R$ 1.234,50" or "CHF 100".
+
+### Changed
+- Leaving the form of a debt or credit asks first when something you entered would be lost.
+- Turning on "Record installments automatically" for an existing entry, or moving its due dates into the
+  past, says how many installments it marks as paid.
+- The Bulgarian lev is no longer offered among the currencies: Bulgaria has used the euro since 2026.
+
+### Fixed
+- The copy to the Google account and the transfer to a new phone saved nothing: a flag was missing, and
+  Android never asked the app for its files. With the setting on the data is now copied, and moving to
+  a new phone brings it along whatever the setting (from Android 9). Turning the setting off replaces the
+  saved copy with an empty one at the next backup of the phone.
+- With more than 25 MB of documents Google refuses the whole copy of an app: the documents are now left
+  out, so that debts, credits and payments are saved anyway. Opening a document that is not on the phone
+  says so.
+- Restoring an encrypted backup: the request for the password no longer opens with the "wrong password"
+  error of an earlier attempt, shows that it is working, and "Cancel" stops a restore already started.
+- Restoring a backup deleted every attached document without saying it. The ones of the debts and credits
+  that are also in the file are now kept, and the confirmation says what happens to the others.
+- Tapping a notification or the widget while the app was open put a second copy of it on top of the
+  first, asking again to unlock and leaving two of them to close. The open app now comes back as it was.
+- After a partial payment the notification, the widget, the upcoming due dates and the message sent to
+  the borrower still asked for the whole installment: they now show what is left. If the installment
+  gets lower than what was already paid (new rate, extra payment), it counts as settled.
+- "Repay in full" also counted the installments already late, which then stayed to be paid all the same. An
+  extra payment now covers only what is not due yet, and says so.
+- An extra payment made after paying an installment ahead of its due date changed that installment too, and
+  the outstanding balance did not go down by the amount paid. One already entered this way can be corrected
+  by deleting it and entering it again.
+- After repaying a loan in full its balance chart stopped above zero, and TalkBack read an amount that left
+  the extra payments out.
+- On the date fields TalkBack only said "button": it now reads which date it is and its value.
+- The reminder of an installment paid from the app stayed among the notifications, and its "Mark as paid"
+  replaced the amount and the date typed by the user. The reminders of what is settled, archived,
+  deleted or renewed now go away, and the button never changes a payment already recorded.
+- The daily check moved later for good every time the phone was off or asleep at nine in the morning,
+  until the reminders came at any hour. It now goes back to nine after every run.
+- Up to Android 12, notifications and widget were in the language of the phone instead of the one chosen
+  in the app. The title of the widget was so on every version.
+- The widget showed as overdue the installments recorded automatically, until the app was opened. After
+  the phone changed between light and dark theme its amounts kept the old color, hard to read.
+- Up to Android 12 the reminders looked on even when the notifications of the app were turned off in the
+  system settings. The warning also goes away as soon as they are turned on again.
+- With large text, in landscape or with the keyboard open, the dialogs (payment, extra payment, new rate,
+  backup password, confirmations) were cut off, and the button of the lock screen could be out of reach:
+  now they scroll.
+- The app lock switch notices a screen lock set up in the system settings without leaving the page.
+- Editing a loan created before version 1.2.0 could move its installments to an earlier day: from the 31st
+  to the 28th, for example, when the first one fell in February. The due dates now stay as they are.
+- A new rate can only start from an installment that exists: after an extra payment that shortened the
+  schedule, one from a later installment did nothing.
+- Entries without a counterparty no longer end with a separator, and the notification icon no longer shows
+  the euro sign.
+- Excel shows the accents of the CSV schedule correctly.
+- Amounts can be typed with an apostrophe for the thousands on a phone set to a Swiss language (1'500.50).
+- Wording: "1 month" instead of "1 months", "marzo de 2031" in Spanish and "março de 2031" in Portuguese,
+  "Installment purchase" in American English, "entro aprile 2031" in Italian.
+- A backup with impossible dates or amounts is refused instead of closing the app when it is shown.
+- The privacy policy mentions subscriptions, the dot on the app icon and the messages sent to a borrower.
+- Opening the app no longer shows for a moment "No debts yet" and a balance of zero.
+- A long name no longer ends off the page of the PDF schedule.
+
 ## [1.6.0] - 2026-12-15
 
 ### Added
@@ -179,6 +261,7 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 
 First public release.
 
+[1.7.0]: https://github.com/anto294/DebtCreditTrackerEU/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/anto294/DebtCreditTrackerEU/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/anto294/DebtCreditTrackerEU/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/anto294/DebtCreditTrackerEU/compare/v1.3.2...v1.4.0

@@ -1,5 +1,5 @@
 <resources>
-    <!-- Nome breve: nel launcher non viene troncato. -->
+    <!-- Short, so that the launcher does not cut it. -->
     <string name="app_name">Le mie rate</string>
 
     <string name="back">Indietro</string>
@@ -8,13 +8,13 @@
     <string name="ok">OK</string>
     <string name="close">Chiudi</string>
 
-    <!-- Avviso al primo avvio -->
+    <!-- First run notice -->
     <string name="notice_title">Prima di iniziare</string>
     <string name="notice_liability">Calcoli, rate, scadenze e TAEG sono solo indicativi: fanno sempre fede i contratti e i documenti ufficiali. L’app è fornita così com’è, senza alcuna garanzia, e non ci assumiamo alcuna responsabilità per il suo uso o per le decisioni prese in base ad essa, nei limiti consentiti dalla legge.</string>
     <string name="notice_data">I tuoi dati restano solo su questo dispositivo e ne sei responsabile: conserva un backup da Impostazioni › Backup dei dati.</string>
     <string name="notice_confirm">Ho capito</string>
 
-    <!-- Lista -->
+    <!-- List -->
     <string name="list_title">Monitoraggio</string>
     <string name="menu">Menu</string>
     <string name="overview">Panoramica</string>
@@ -43,10 +43,10 @@
     <string name="closed">Chiuse (%1$d)</string>
     <string name="no_results">Nessun risultato con questi filtri.</string>
 
-    <!-- Categorie -->
+    <!-- Categories -->
     <string name="category">Categoria</string>
     <string name="choose_category">Scegli categoria</string>
-    <string name="selected">Selezionata</string>
+    <string name="option_selected">Selezionata</string>
     <string name="cat_mortgage">Mutuo</string>
     <string name="cat_personal_loan">Prestito personale</string>
     <string name="cat_hire_purchase">Acquisto a rate</string>
@@ -83,6 +83,7 @@
     <string name="attachments_note">I file vengono copiati nell\'app e non fanno parte del backup JSON.</string>
     <string name="attachment_failed">Impossibile aggiungere il file.</string>
     <string name="attachment_no_app">Nessuna app può aprire questo file.</string>
+    <string name="attachment_missing">Il file non è più su questo telefono. Aggiungilo di nuovo.</string>
     <string name="attachment_remove">Rimuovi documento</string>
     <string name="attachment_remove_text">Rimuovere \"%1$s\" dall\'app? Il file originale non viene toccato.</string>
     <string name="send_reminder">Invia un messaggio di promemoria</string>
@@ -116,7 +117,10 @@
     <string name="credit_amount">Importo prestato (%1$s) *</string>
     <string name="field_nominal_rate">TAN annuo (%) *</string>
     <string name="field_term">Durata *</string>
-    <string name="total_months">%1$d mesi in totale</string>
+    <plurals name="total_months">
+        <item quantity="one">%1$d mese in totale</item>
+        <item quantity="other">%1$d mesi in totale</item>
+    </plurals>
     <string name="max_term">Massimo %1$d mesi (50 anni)</string>
     <string name="months">Mesi</string>
     <string name="years">Anni</string>
@@ -142,6 +146,9 @@
     <string name="record_automatically_description">Alla scadenza, ogni rata viene segnata come pagata.</string>
     <string name="missing_fields">Da completare: %1$s</string>
     <string name="save">Salva</string>
+    <string name="leave_form_title">Uscire senza salvare?</string>
+    <string name="leave_form_text">Quello che hai inserito andrà perso.</string>
+    <string name="leave">Esci</string>
     <string name="missing_name">Nome</string>
     <string name="missing_amount">Importo</string>
     <string name="missing_rate">TAN</string>
@@ -155,7 +162,7 @@
     <string name="fill_form_for_estimate">Compila importo, TAN e durata per vedere la rata.</string>
     <string name="calculation_note">Ammortamento alla francese (rata costante). Il TAEG considera solo le spese indicate.</string>
 
-    <!-- Dettaglio -->
+    <!-- Detail -->
     <string name="detail">Dettaglio</string>
     <string name="delete">Elimina</string>
     <string name="delete_title">Eliminare “%1$s”?</string>
@@ -169,7 +176,7 @@
     <string name="pay">Paga</string>
     <string name="collect">Incassa</string>
     <string name="outstanding">Residuo</string>
-    <string name="installments_of">%1$d di %2$d rate · %3$s</string>
+    <string name="installments_of">%1$d di %2$d rate</string>
     <string name="data">Dati</string>
     <string name="data_summary">Rata %1$s · TAN %2$s%%</string>
     <string name="show_data">Mostra i dati</string>
@@ -178,7 +185,10 @@
     <string name="nominal_rate">TAN</string>
     <string name="percentage">%1$s%%</string>
     <string name="term">Durata</string>
-    <string name="months_count">%1$d mesi</string>
+    <plurals name="months_count">
+        <item quantity="one">%1$d mese</item>
+        <item quantity="other">%1$d mesi</item>
+    </plurals>
     <string name="disbursement_date">Data erogazione</string>
     <string name="monthly_installment">Rata mensile</string>
     <string name="total_interest">Interessi totali</string>
@@ -204,7 +214,7 @@
     <string name="payment_date">Data pagamento</string>
     <string name="remove_payment">Rimuovi pagamento</string>
 
-    <!-- Modifiche al piano -->
+    <!-- Schedule changes -->
     <string name="schedule_changes">Modifiche al piano</string>
     <string name="change_rate">Cambia tasso</string>
     <string name="extra_payment">Versamento extra</string>
@@ -229,6 +239,7 @@
     <string name="recalculation_note">La rata viene ricalcolata sul residuo.</string>
     <string name="principal_repaid">Capitale versato (%1$s)</string>
     <string name="outstanding_value">Residuo: %1$s</string>
+    <string name="outstanding_besides_due">Residuo: %1$s, oltre alle rate già scadute</string>
     <string name="payoff">Estingui tutto</string>
     <string name="extra_payment_date">Data versamento</string>
     <string name="extra_payment_date_error">La data deve essere tra l’erogazione e oggi.</string>
@@ -236,7 +247,7 @@
     <string name="lower_payment">Riduci rata</string>
     <string name="prepayment_penalties">Eventuali penali non sono calcolate.</string>
 
-    <!-- Panoramica -->
+    <!-- Overview -->
     <string name="net_balance">Saldo netto (crediti − debiti)</string>
     <string name="due_this_month">Da pagare entro fine mese</string>
     <string name="collect_this_month">Da incassare entro fine mese</string>
@@ -245,7 +256,7 @@
     <string name="to_pay_on">Da pagare il %1$s</string>
     <string name="to_receive_on">Da incassare il %1$s</string>
 
-    <!-- Impostazioni -->
+    <!-- Settings -->
     <string name="mode">Modalità</string>
     <string name="system">Sistema</string>
     <string name="language">Lingua</string>
@@ -284,14 +295,14 @@
     <string name="backup_wrong_password">Password errata, oppure file danneggiato.</string>
     <string name="import_data">Importa</string>
     <string name="restore_title">Ripristinare il backup?</string>
-    <string name="restore_text">Tutti i dati presenti nell’app saranno sostituiti da quelli del file.</string>
+    <string name="restore_text">Tutti i dati presenti nell’app saranno sostituiti da quelli del file. I documenti allegati restano solo per le posizioni presenti anche nel file.</string>
     <string name="replace">Sostituisci</string>
     <string name="backup_saved">Backup salvato.</string>
     <string name="backup_failed">Salvataggio non riuscito.</string>
     <string name="restore_succeeded">Posizioni ripristinate: %1$d.</string>
     <string name="restore_failed">Importazione non riuscita: il file non è un backup valido.</string>
 
-    <!-- Sicurezza -->
+    <!-- Security -->
     <string name="unlock_data">Sblocca i tuoi dati</string>
     <string name="app_locked">App bloccata</string>
     <string name="unlock">Sblocca</string>
@@ -300,7 +311,7 @@
     <string name="app_lock_unavailable">Imposta prima un blocco schermo sul telefono.</string>
     <string name="confirm_identity">Conferma la tua identità</string>
 
-    <!-- Piano -->
+    <!-- Schedule -->
     <string name="estimated_schedule">Piano stimato</string>
     <string name="csv">CSV</string>
     <string name="pdf">PDF</string>
@@ -326,7 +337,7 @@
     <string name="column_balance">Residuo</string>
     <string name="fees_on_installments">Spese sulle rate %1$s</string>
 
-    <!-- Notifiche -->
+    <!-- Notifications -->
     <string name="due_dates_channel">Scadenze delle rate</string>
     <string name="due_today">La rata %1$d scade oggi.</string>
     <plurals name="due_in">
@@ -337,7 +348,7 @@
     <string name="mark_paid">Segna pagata</string>
     <string name="mark_received">Segna incassata</string>
 
-    <!-- Abbonamenti -->
+    <!-- Subscriptions -->
     <string name="subscriptions">Abbonamenti</string>
     <string name="subscriptions_empty">Nessun abbonamento. Tocca + per aggiungere streaming, palestra, assicurazione…</string>
     <string name="subscription_new">Nuovo abbonamento</string>

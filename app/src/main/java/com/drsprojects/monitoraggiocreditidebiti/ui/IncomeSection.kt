@@ -10,11 +10,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
@@ -28,7 +25,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.progressBarRangeInfo
@@ -191,62 +187,60 @@ private fun IncomeDialog(
     val amount = Format.parseAmount(amountText)?.takeIf { it > 0 }
     var thresholdText by rememberSaveable { mutableStateOf(Format.numberInput(threshold)) }
 
-    AlertDialog(
+    FormDialog(
+        title = stringResource(R.string.income_dialog_title),
         onDismissRequest = onClose,
-        title = { Text(stringResource(R.string.income_dialog_title)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                incomes.forEach { income ->
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(income.name, style = MaterialTheme.typography.bodyLarge)
-                            Text(Format.money(income.monthlyAmount), style = MaterialTheme.typography.bodySmall)
-                        }
-                        IconButton(onClick = { onDelete(income) }) {
-                            Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.income_delete))
-                        }
+        fields = {
+            incomes.forEach { income ->
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(income.name, style = MaterialTheme.typography.bodyLarge)
+                        Text(Format.money(income.monthlyAmount), style = MaterialTheme.typography.bodySmall)
+                    }
+                    IconButton(onClick = { onDelete(income) }) {
+                        Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.income_delete))
                     }
                 }
-                OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it },
-                    label = { Text(stringResource(R.string.income_name)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth().testTag("income-name"),
-                )
-                OutlinedTextField(
-                    value = amountText,
-                    onValueChange = { amountText = it },
-                    label = { Text(stringResource(R.string.income_amount)) },
-                    singleLine = true,
-                    isError = amountText.isNotBlank() && amount == null,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    modifier = Modifier.fillMaxWidth().testTag("income-amount"),
-                )
-                FilledTonalButton(
-                    enabled = name.isNotBlank() && amount != null,
-                    onClick = {
-                        if (amount != null) {
-                            onSave(Income(name = name.trim(), monthlyAmount = amount))
-                            name = ""
-                            amountText = ""
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth().testTag("income-save"),
-                ) { Text(stringResource(R.string.income_add)) }
-                OutlinedTextField(
-                    value = thresholdText,
-                    onValueChange = { text ->
-                        thresholdText = text
-                        Format.parseRate(text)?.takeIf { it >= LoadPreferences.MIN_THRESHOLD }?.let(onThreshold)
-                    },
-                    label = { Text(stringResource(R.string.income_threshold)) },
-                    supportingText = { Text(stringResource(R.string.income_threshold_help)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    modifier = Modifier.fillMaxWidth().testTag("income-threshold"),
-                )
             }
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it },
+                label = { Text(stringResource(R.string.income_name)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth().testTag("income-name"),
+            )
+            OutlinedTextField(
+                value = amountText,
+                onValueChange = { amountText = it },
+                label = { Text(stringResource(R.string.income_amount)) },
+                singleLine = true,
+                isError = amountText.isNotBlank() && amount == null,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                modifier = Modifier.fillMaxWidth().testTag("income-amount"),
+            )
+            FilledTonalButton(
+                enabled = name.isNotBlank() && amount != null,
+                onClick = {
+                    if (amount != null) {
+                        onSave(Income(name = name.trim(), monthlyAmount = amount))
+                        name = ""
+                        amountText = ""
+                    }
+                },
+                modifier = Modifier.fillMaxWidth().testTag("income-save"),
+            ) { Text(stringResource(R.string.income_add)) }
+            OutlinedTextField(
+                value = thresholdText,
+                onValueChange = { text ->
+                    thresholdText = text
+                    Format.parseRate(text)?.takeIf { it >= LoadPreferences.MIN_THRESHOLD }?.let(onThreshold)
+                },
+                label = { Text(stringResource(R.string.income_threshold)) },
+                supportingText = { Text(stringResource(R.string.income_threshold_help)) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                modifier = Modifier.fillMaxWidth().testTag("income-threshold"),
+            )
         },
         confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.close)) } },
     )

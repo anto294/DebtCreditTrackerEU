@@ -1,0 +1,6 @@
+• Google backup (if you turn it on) and moving to a new phone now really copy your data. Before, nothing was saved.
+• If you protected a backup with a password, export it again: in some cases the file was left without it.
+• After a partial or extra payment, notifications, widget and balance show the right amount.
+• Reminders are back at 9 am and in the app's language.
+• New currencies: US dollar and Brazilian real.
+• Leaving an unsaved form now asks first.

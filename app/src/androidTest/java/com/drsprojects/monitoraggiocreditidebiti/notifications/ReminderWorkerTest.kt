@@ -18,6 +18,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -44,6 +45,8 @@ class ReminderWorkerTest {
 
     @Before
     fun clean() {
+        // On a phone with its own loans the results would depend on them.
+        assumeTrue("The app has data", runBlocking { dao.positionsOnce() }.isEmpty())
         LockPreferences(context).enabled = false
         notifications.cancelAll()
     }
@@ -102,6 +105,7 @@ class ReminderWorkerTest {
         run()
 
         // Only the dot: no reminder about the installment itself.
+        assertTrue(dotPostedEventually(true))
         assertEquals(listOf(Notifier.PENDING_ID), notifications.activeNotifications.map { it.id })
     }
 
@@ -126,6 +130,30 @@ class ReminderWorkerTest {
         run()
 
         assertFalse(dotPostedEventually(false))
+    }
+
+    private fun postedEventually(id: Int, expected: Boolean): Boolean {
+        fun posted() = notifications.activeNotifications.any { it.id == id }
+        val deadline = System.currentTimeMillis() + 3_000
+        while (posted() != expected && System.currentTimeMillis() < deadline) Thread.sleep(50)
+        return posted()
+    }
+
+    @Test
+    fun aReminderGoesAwayWhenItsInstallmentIsPaidInTheApp() {
+        ReminderPreferences(context).save(ReminderSettings(enabled = true, badge = false))
+        val late = runBlocking { lateDebt(5) }
+        val id = Notifier.notificationId(late.id, 1)
+        run()
+        assertTrue(postedEventually(id, true))
+        // The next run has nothing new to say about it, but it is still to pay: it stays.
+        run()
+        assertTrue(postedEventually(id, true))
+
+        runBlocking { context.container.repository.recordPayment(late.id, 1, 100.0, LocalDate.now()) }
+        run()
+
+        assertFalse(postedEventually(id, false))
     }
 
     @Test

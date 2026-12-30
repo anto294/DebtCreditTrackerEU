@@ -126,7 +126,7 @@ private fun PaletteSwatch(palette: ColorPalette, selected: Boolean, onClick: () 
             modifier = Modifier.size(56.dp).clip(CircleShape).background(swatchBrush(palette)).then(ring),
         ) {
             if (selected) {
-                Icon(Icons.Default.Check, contentDescription = stringResource(R.string.selected), tint = Color.White)
+                Icon(Icons.Default.Check, contentDescription = stringResource(R.string.option_selected), tint = Color.White)
             }
         }
         Text(stringResource(palette.labelRes), style = MaterialTheme.typography.bodySmall, maxLines = 1)

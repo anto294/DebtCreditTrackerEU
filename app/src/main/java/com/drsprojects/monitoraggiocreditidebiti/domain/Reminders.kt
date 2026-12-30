@@ -11,9 +11,25 @@ data class Reminder(
     val position: Position,
     val installment: Installment,
     val daysLeft: Int,
+    /** What is left of the installment after a partial payment: the amount to show. */
+    val remaining: Double = installment.amount,
 )
 
 object Reminders {
+
+    /**
+     * The installments a reminder can be about: open, of a loan with reminders on, and due within the longest lead
+     * time. Unlike [due] it does not depend on the day: a reminder already shown stays true while it is in here.
+     */
+    fun toSettle(positions: List<Position>, payments: List<Payment>, today: LocalDate): List<DueItem> {
+        val byPosition = payments.groupBy { it.positionId }
+        val limit = today.plusDays(Position.REMINDER_LEADS.max().toLong())
+        return positions.filter { !it.archived && !it.remindersOff }.flatMap { position ->
+            Analytics.openInstallments(position, byPosition[position.id].orEmpty())
+                .takeWhile { !it.dueDate.isAfter(limit) }
+                .map { DueItem(position, it) }
+        }
+    }
 
     /**
      * At most one reminder per stage of each open installment: during the lead period, on the due date and,
@@ -30,7 +46,8 @@ object Reminders {
         return positions.filter { !it.archived && !it.remindersOff }.flatMap { position ->
             // A loan can have its own lead times, each one notified once.
             val leads = (position.reminderLeads ?: listOf(leadDays)).sorted()
-            Analytics.openInstallments(position, byPosition[position.id].orEmpty()).mapNotNull { installment ->
+            val own = byPosition[position.id].orEmpty()
+            Analytics.openInstallments(position, own).mapNotNull { installment ->
                 val days = ChronoUnit.DAYS.between(today, installment.dueDate).toInt()
                 val stage = when {
                     days == 0 -> "today"
@@ -40,7 +57,10 @@ object Reminders {
                     overdueEvery > 0 -> "overdue-${(-days - 1) / overdueEvery}"
                     else -> null
                 }
-                stage?.let { Reminder("${position.id}-${installment.number}-$it", position, installment, days) }
+                stage?.let {
+                    val key = "${position.id}-${installment.number}-$it"
+                    Reminder(key, position, installment, days, Analytics.remaining(installment, own))
+                }
             }
         }
     }

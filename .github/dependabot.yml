@@ -16,5 +16,11 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # The parts of these actions only work together at the same version: one at a time their checks fail.
+    groups:
+      codeql:
+        patterns: ["github/codeql-action/*"]
+      gradle:
+        patterns: ["gradle/actions/*"]
     commit-message:
       prefix: "chore(ci)"

@@ -1,10 +1,16 @@
 package com.drsprojects.monitoraggiocreditidebiti.ui
 
+import androidx.activity.OnBackPressedDispatcher
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.hasScrollAction
@@ -16,8 +22,10 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.drsprojects.monitoraggiocreditidebiti.data.Payment
 import com.drsprojects.monitoraggiocreditidebiti.data.Position
 import com.drsprojects.monitoraggiocreditidebiti.data.PositionType
+import com.drsprojects.monitoraggiocreditidebiti.domain.Amortization
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -78,31 +86,31 @@ class ScreensTest {
 
     @Test
     fun archiveRestoreAndDeleteWithConfirmation() {
-        var ripristinata = 0L
-        var eliminata = 0L
+        var restored = 0L
+        var deleted = 0L
         rule.setContent {
             ArchiveScreen(
                 positions = listOf(mortgage.copy(archived = true), auto),
                 payments = emptyList(),
                 today = LocalDate.of(2025, 1, 15),
                 onOpen = {},
-                onRestore = { ripristinata = it.id },
-                onDelete = { eliminata = it.id },
+                onRestore = { restored = it.id },
+                onDelete = { deleted = it.id },
                 onBack = {},
             )
         }
         rule.onNodeWithText("New car").assertDoesNotExist()
         rule.onNodeWithTag("restore-1").performClick()
-        assertEquals(0L, ripristinata) // requires confirmation
+        assertEquals(0L, restored) // requires confirmation
         rule.onNodeWithTag("confirm-restore").performClick()
-        assertEquals(1L, ripristinata)
+        assertEquals(1L, restored)
 
         rule.onNodeWithTag("delete-1").performClick()
-        assertEquals(0L, eliminata) // requires confirmation
+        assertEquals(0L, deleted) // requires confirmation
         rule.onNodeWithTag("confirm-delete").assertIsNotEnabled() // 5 second wait
         rule.mainClock.advanceTimeBy(DELETE_DELAY_SECONDS * 1_000L)
         rule.onNodeWithTag("confirm-delete").assertIsEnabled().performClick()
-        assertEquals(1L, eliminata)
+        assertEquals(1L, deleted)
     }
 
     @Test
@@ -119,10 +127,10 @@ class ScreensTest {
 
     @Test
     fun tappingPositionOpensDetail() {
-        var aperta = 0L
-        showList(onOpen = { aperta = it })
+        var opened = 0L
+        showList(onOpen = { opened = it })
         rule.onNodeWithText("New car").performClick()
-        assertEquals(2L, aperta)
+        assertEquals(2L, opened)
     }
 
     @Test
@@ -165,13 +173,97 @@ class ScreensTest {
     }
 
     @Test
+    fun turningOnAutomaticRecordingSaysThatItSettlesWhatIsLate() {
+        val first = LocalDate.now().minusMonths(2).minusDays(3)
+        val late = mortgage.copy(startDate = first.minusMonths(1), firstDueDate = first) // three installments are due
+        val paid = Payment(positionId = late.id, installmentNumber = 1, paidOn = first, amount = 1000.0)
+        rule.setContent {
+            FormContent(type = PositionType.DEBT, existing = late, onSave = {}, onBack = {}, records = listOf(paid))
+        }
+        repeat(3) { rule.onNodeWithTag("step-next").performClick() }
+        rule.onNodeWithTag("settled-on-save").assertDoesNotExist()
+
+        rule.onNodeWithTag("auto-pay").performClick()
+
+        rule.onNodeWithTag("settled-on-save").performScrollTo().assertTextContains("2", substring = true)
+    }
+
+    @Test
+    fun movingTheDueDatesIntoThePastSaysWhatItSettles() {
+        val first = LocalDate.now().minusMonths(2).minusDays(3)
+        val past = mortgage.copy(startDate = first.minusMonths(1), firstDueDate = first) // three installments are due
+        // The form keeps the dates it was opened with, while the entry they are compared with changes.
+        var stored by mutableStateOf(past)
+        rule.setContent { FormContent(type = PositionType.DEBT, existing = stored, onSave = {}, onBack = {}) }
+        repeat(2) { rule.onNodeWithTag("step-next").performClick() }
+        rule.onNodeWithTag("settled-on-save").assertDoesNotExist()
+
+        stored = past.copy(startDate = LocalDate.now(), firstDueDate = LocalDate.now().plusMonths(1))
+
+        rule.onNodeWithTag("settled-on-save").performScrollTo().assertTextContains("3", substring = true)
+    }
+
+    @Test
+    fun anEntryWithoutAFirstDueDateKeepsItsDueDatesWhenItIsEdited() {
+        // Its installments fall on 28 February, 31 March, 30 April: a first date stored on the 28th would move them.
+        val old = mortgage.copy(startDate = LocalDate.of(2025, 1, 31), firstDueDate = null)
+        var saved: Position? = null
+        rule.setContent { FormContent(type = PositionType.DEBT, existing = old, onSave = { saved = it }, onBack = {}) }
+
+        repeat(3) { rule.onNodeWithTag("step-next").performClick() }
+        rule.onNodeWithTag("save").performClick()
+
+        assertEquals(old, saved)
+    }
+
+    @Test
+    fun repayingInFullDoesNotIncludeTheInstallmentsAlreadyDue() {
+        val today = LocalDate.of(2025, 4, 15) // three installments of 1,000 are due, and none is paid
+        val summary = Amortization.summarize(mortgage, emptyList(), today)
+        var saved: Position? = null
+        rule.setContent { ScheduleChanges(mortgage, summary, emptyList(), today, onSave = { saved = it }) }
+
+        rule.onNodeWithTag("schedule-menu").performClick()
+        rule.onNodeWithTag("extra-repayment").performClick()
+        rule.onNodeWithTag("repay-in-full").performScrollTo().performClick()
+        rule.onNodeWithTag("repayment-confirm").performClick()
+
+        assertEquals(9000.0, saved!!.prepayments.single().amount, 1e-9)
+    }
+
+    @Test
+    fun leavingTheFormAsksOnlyWhenSomethingWouldBeLost() {
+        var left = 0
+        lateinit var system: OnBackPressedDispatcher
+        rule.setContent {
+            system = LocalOnBackPressedDispatcherOwner.current!!.onBackPressedDispatcher
+            FormContent(type = PositionType.DEBT, existing = mortgage, onSave = {}, onBack = { left++ })
+        }
+        rule.onNodeWithTag("leave-form").performClick()
+        assertEquals("Nothing has changed: it leaves at once", 1, left)
+
+        rule.onNodeWithTag("name").performTextInput("New ")
+        rule.onNodeWithTag("leave-form").performClick()
+        rule.onNodeWithTag("confirm-leave").assertExists()
+        rule.onNodeWithTag("dismiss").performClick()
+        rule.onNodeWithTag("confirm-leave").assertDoesNotExist()
+
+        // The same with the system gesture, on the first step.
+        rule.runOnUiThread { system.onBackPressed() }
+        rule.onNodeWithTag("confirm-leave").assertExists()
+        assertEquals(1, left)
+        rule.onNodeWithTag("confirm-leave").performClick()
+        assertEquals(2, left)
+    }
+
+    @Test
     fun formEnablesSaveOnlyWithRequiredFields() {
-        var salvata: Position? = null
+        var saved: Position? = null
         rule.setContent {
             FormContent(
                 type = PositionType.DEBT,
                 existing = null,
-                onSave = { salvata = it },
+                onSave = { saved = it },
                 onBack = {},
             )
         }
@@ -194,7 +286,7 @@ class ScreensTest {
         rule.onNodeWithTag("step-next").performClick()
         rule.onNodeWithTag("save").assertIsEnabled().performClick()
 
-        assertEquals(1500.0, salvata!!.principal, 1e-9)
-        assertEquals(24, salvata!!.termMonths)
+        assertEquals(1500.0, saved!!.principal, 1e-9)
+        assertEquals(24, saved!!.termMonths)
     }
 }

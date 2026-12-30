@@ -42,7 +42,7 @@
 
     <string name="category">Kategorie</string>
     <string name="choose_category">Kategorie wählen</string>
-    <string name="selected">Ausgewählt</string>
+    <string name="option_selected">Ausgewählt</string>
     <string name="cat_mortgage">Immobilienkredit</string>
     <string name="cat_personal_loan">Privatkredit</string>
     <string name="cat_hire_purchase">Ratenkauf</string>
@@ -78,6 +78,7 @@
     <string name="attachments_note">Dateien werden in die App kopiert und sind nicht Teil der JSON-Sicherung.</string>
     <string name="attachment_failed">Die Datei konnte nicht hinzugefügt werden.</string>
     <string name="attachment_no_app">Keine App kann diese Datei öffnen.</string>
+    <string name="attachment_missing">Diese Datei ist nicht mehr auf diesem Telefon. Füge sie erneut hinzu.</string>
     <string name="attachment_remove">Dokument entfernen</string>
     <string name="attachment_remove_text">„%1$s“ aus der App entfernen? Die Originaldatei bleibt unverändert.</string>
     <string name="send_reminder">Erinnerung senden</string>
@@ -111,7 +112,10 @@
     <string name="credit_amount">Verliehener Betrag (%1$s) *</string>
     <string name="field_nominal_rate">Sollzins pro Jahr (%) *</string>
     <string name="field_term">Laufzeit *</string>
-    <string name="total_months">%1$d Monate insgesamt</string>
+    <plurals name="total_months">
+        <item quantity="one">%1$d Monat insgesamt</item>
+        <item quantity="other">%1$d Monate insgesamt</item>
+    </plurals>
     <string name="max_term">Bis zu %1$d Monate (50 Jahre)</string>
     <string name="months">Monate</string>
     <string name="years">Jahre</string>
@@ -137,6 +141,9 @@
     <string name="record_automatically_description">Jede Rate wird an ihrem Fälligkeitstag als bezahlt markiert.</string>
     <string name="missing_fields">Fehlt: %1$s</string>
     <string name="save">Speichern</string>
+    <string name="leave_form_title">Ohne Speichern verlassen?</string>
+    <string name="leave_form_text">Deine Eingaben gehen verloren.</string>
+    <string name="leave">Verlassen</string>
     <string name="missing_name">Name</string>
     <string name="missing_amount">Betrag</string>
     <string name="missing_rate">Zinssatz</string>
@@ -163,7 +170,7 @@
     <string name="pay">Zahlen</string>
     <string name="collect">Erhalten</string>
     <string name="outstanding">Restbetrag</string>
-    <string name="installments_of">%1$d von %2$d Raten · %3$s</string>
+    <string name="installments_of">%1$d von %2$d Raten</string>
     <string name="data">Daten</string>
     <string name="data_summary">Rate %1$s · Zins %2$s %%</string>
     <string name="show_data">Daten anzeigen</string>
@@ -172,7 +179,10 @@
     <string name="nominal_rate">Sollzins</string>
     <string name="percentage">%1$s %%</string>
     <string name="term">Laufzeit</string>
-    <string name="months_count">%1$d Monate</string>
+    <plurals name="months_count">
+        <item quantity="one">%1$d Monat</item>
+        <item quantity="other">%1$d Monate</item>
+    </plurals>
     <string name="disbursement_date">Auszahlungsdatum</string>
     <string name="monthly_installment">Monatsrate</string>
     <string name="total_interest">Zinsen insgesamt</string>
@@ -222,6 +232,7 @@
     <string name="recalculation_note">Die Rate wird auf Basis der Restschuld neu berechnet.</string>
     <string name="principal_repaid">Getilgter Betrag (%1$s)</string>
     <string name="outstanding_value">Restbetrag: %1$s</string>
+    <string name="outstanding_besides_due">Restbetrag: %1$s, zuzüglich der bereits fälligen Raten</string>
     <string name="payoff">Vollständig tilgen</string>
     <string name="extra_payment_date">Zahlungsdatum</string>
     <string name="extra_payment_date_error">Das Datum muss zwischen der Auszahlung und heute liegen.</string>
@@ -275,7 +286,7 @@
     <string name="backup_wrong_password">Falsches Passwort oder beschädigte Datei.</string>
     <string name="import_data">Importieren</string>
     <string name="restore_title">Sicherung wiederherstellen?</string>
-    <string name="restore_text">Alle Daten in der App werden durch den Inhalt der Datei ersetzt.</string>
+    <string name="restore_text">Alle Daten in der App werden durch den Inhalt der Datei ersetzt. Angehängte Dokumente bleiben nur bei Einträgen erhalten, die auch in der Datei stehen.</string>
     <string name="replace">Ersetzen</string>
     <string name="backup_saved">Sicherung gespeichert.</string>
     <string name="backup_failed">Speichern fehlgeschlagen.</string>

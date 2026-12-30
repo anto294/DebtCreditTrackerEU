@@ -20,7 +20,9 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.isImeVisible
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.OutlinedButton
 import com.composables.icons.lucide.BellRing
@@ -52,10 +54,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -75,6 +77,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.drsprojects.monitoraggiocreditidebiti.R
 import com.drsprojects.monitoraggiocreditidebiti.data.Category
+import com.drsprojects.monitoraggiocreditidebiti.data.Payment
 import com.drsprojects.monitoraggiocreditidebiti.data.Position
 import com.drsprojects.monitoraggiocreditidebiti.data.PositionType
 import com.drsprojects.monitoraggiocreditidebiti.domain.Amortization
@@ -96,16 +99,20 @@ fun FormScreen(
         if (id == 0L) flowOf<Position?>(null) else vm.observePosition(id)
     }.collectAsStateWithLifecycle(initialValue = null)
 
+    val records by remember(id) {
+        if (id == 0L) flowOf(emptyList()) else vm.observeRecords(id)
+    }.collectAsStateWithLifecycle(initialValue = null)
+
     val positions by vm.positions.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val counterpartyPrefs = remember { CounterpartyPreferences(context) }
     var hiddenNames by remember { mutableStateOf(counterpartyPrefs.hidden()) }
     val knownCounterparties = remember(positions, hiddenNames) {
-        Counterparties.known(positions.map { it.counterparty })
+        Counterparties.known(positions.orEmpty().map { it.counterparty })
             .filter { Counterparties.key(it) !in hiddenNames }
     }
 
-    if (id != 0L && existing == null) {
+    if (id != 0L && (existing == null || records == null)) {
         Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.loading)) }) }) { padding ->
             Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
@@ -121,6 +128,7 @@ fun FormScreen(
                 vm.save(position)
             },
             onBack = onDone,
+            records = records.orEmpty(),
             knownCounterparties = knownCounterparties,
             onForgetCounterparty = {
                 counterpartyPrefs.hide(it)
@@ -137,6 +145,7 @@ internal fun FormContent(
     existing: Position?,
     onSave: (Position) -> Unit,
     onBack: () -> Unit,
+    records: List<Payment> = emptyList(),
     knownCounterparties: List<String> = emptyList(),
     onForgetCounterparty: (String) -> Unit = {},
 ) {
@@ -204,6 +213,11 @@ internal fun FormContent(
     val installmentFeeAmount = if (installmentFee.isBlank()) 0.0 else Format.parseAmount(installmentFee)
     val firstDueDate = LocalDate.ofEpochDay(firstDueEpochDay)
     val startDate = if (useDisbursementDate) LocalDate.ofEpochDay(startEpochDay) else firstDueDate.minusMonths(1)
+    // The entries made before version 1.2.0 have no date of their own for the first installment: it is due one month
+    // after the disbursement. It stays so until the dates change: once stored, a 31st that February shortens to the
+    // 28th would move all the following installments to the 28th.
+    val impliedFirstDueDate = existing?.takeIf { it.firstDueDate == null && it.startDate == startDate }
+        ?.let { Amortization.dueDate(it, 1) }
     // The first installment may fall on the disbursement date, but not before it.
     val validFirstDueDate = !firstDueDate.isBefore(startDate)
 
@@ -223,7 +237,7 @@ internal fun FormContent(
             notes = notes.trim(),
             autoPay = autoPay,
             category = category,
-            firstDueDate = firstDueDate,
+            firstDueDate = firstDueDate.takeUnless { it == impliedFirstDueDate },
             upfrontFees = upfrontFeesAmount,
             installmentFee = installmentFeeAmount,
             rateChanges = existing?.rateChanges.orEmpty(),
@@ -257,8 +271,17 @@ internal fun FormContent(
     val reducedMotion = rememberReducedMotion()
     // Every step starts from the top.
     LaunchedEffect(step) { scrollState.scrollTo(0) }
+
+    // Leaving asks first when something would be lost: what is in the form now is not what it was opened with.
+    val entered = listOf(
+        name, counterparty, category, principal, annualRate, termText, unit, upfrontFees, installmentFee,
+        firstDueEpochDay, startDate.toEpochDay(), notes, autoPay, reminderMask,
+    )
+    val openedWith = rememberSaveable { entered }
+    val changed = entered != openedWith
+    var confirmLeaving by rememberSaveable { mutableStateOf(false) }
     // Back goes to the previous step before leaving the form.
-    BackHandler(enabled = step > 0) { step-- }
+    BackHandler(enabled = step > 0 || changed) { if (step > 0) step-- else confirmLeaving = true }
 
     Scaffold(
         topBar = {
@@ -275,7 +298,10 @@ internal fun FormContent(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    IconButton(
+                        onClick = { if (changed) confirmLeaving = true else onBack() },
+                        modifier = Modifier.testTag("leave-form"),
+                    ) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
                     }
                 },
@@ -284,7 +310,14 @@ internal fun FormContent(
         bottomBar = {
             Surface(tonalElevation = 3.dp) {
                 Row(
-                    Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 8.dp),
+                    // The same edges as the fields above: with those of the navigation bar alone, in landscape the
+                    // camera cutout moved the fields and not the buttons.
+                    Modifier
+                        .fillMaxWidth()
+                        .windowInsetsPadding(
+                            ScaffoldDefaults.contentWindowInsets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
+                        )
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     if (step > 0) {
@@ -303,7 +336,7 @@ internal fun FormContent(
                             onClick = {
                                 if (isValid && !saving) {
                                     saving = true
-                                    onSave(draft!!)
+                                    onSave(draft)
                                 }
                             },
                             enabled = isValid && !saving,
@@ -388,7 +421,7 @@ internal fun FormContent(
                         isError = termText.isNotBlank() && termMonths == null,
                         supportingText = {
                             if (termMonths != null) {
-                                Text(stringResource(R.string.total_months, termMonths))
+                                Text(pluralStringResource(R.plurals.total_months, termMonths, termMonths))
                             } else if (termText.isNotBlank()) {
                                 Text(stringResource(R.string.max_term, Term.MAX_MONTHS))
                             }
@@ -447,7 +480,7 @@ internal fun FormContent(
                         date = startDate,
                         onDateChange = { startEpochDay = it.toEpochDay() },
                         label = stringResource(R.string.field_disbursement_date),
-                        tag = "data-erogazione",
+                        tag = "disbursement-date",
                     )
                     if (!validFirstDueDate) {
                         Text(
@@ -457,22 +490,8 @@ internal fun FormContent(
                         )
                     }
                 }
-                val pastDueCount = if (existing == null && draft != null) {
-                    Amortization.dueCount(draft, LocalDate.now())
-                } else {
-                    0
-                }
-                if (pastDueCount > 0) {
-                    Text(
-                        pluralStringResource(
-                            if (isDebt) R.plurals.past_installments_paid else R.plurals.past_installments_received,
-                            pastDueCount,
-                            pastDueCount,
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
+                val past = draft?.let { Amortization.assumedPastPayments(it, records, LocalDate.now(), existing) }
+                SettledOnSaveNotice(past.orEmpty().size, isDebt)
                 OutlinedTextField(
                     value = notes,
                     onValueChange = { notes = it },
@@ -488,8 +507,11 @@ internal fun FormContent(
                     description = stringResource(R.string.record_automatically_description),
                     checked = autoPay,
                     onCheckedChange = { autoPay = it },
-                    tag = "automatico",
+                    tag = "auto-pay",
                 )
+                // Turned on for an entry that already exists, it settles at once the installments that are late.
+                val late = draft?.takeIf { existing != null }?.let { Amortization.automaticPayments(it, records, LocalDate.now()) }
+                SettledOnSaveNotice(late.orEmpty().size, isDebt)
             }
 
             if (step == 3) FormSection(stringResource(R.string.reminder)) {
@@ -528,6 +550,33 @@ internal fun FormContent(
     if (showSchedule && draft != null) {
         ScheduleDialog(position = draft, onClose = { showSchedule = false })
     }
+
+    if (confirmLeaving) {
+        ConfirmDialog(
+            title = stringResource(R.string.leave_form_title),
+            text = stringResource(R.string.leave_form_text),
+            confirmLabel = stringResource(R.string.leave),
+            onConfirm = onBack,
+            onDismiss = { confirmLeaving = false },
+            tag = "confirm-leave",
+        )
+    }
+}
+
+/** Says how many past installments saving the form marks as paid (or received). */
+@Composable
+private fun SettledOnSaveNotice(count: Int, isDebt: Boolean) {
+    if (count == 0) return
+    Text(
+        pluralStringResource(
+            if (isDebt) R.plurals.past_installments_paid else R.plurals.past_installments_received,
+            count,
+            count,
+        ),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.testTag("settled-on-save"),
+    )
 }
 
 /** Pill with a bouncing arrow telling the user that more fields are below. */

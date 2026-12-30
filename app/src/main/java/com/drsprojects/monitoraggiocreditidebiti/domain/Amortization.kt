@@ -39,7 +39,13 @@ data class PositionSummary(
 ) {
     /** No installments left to settle. */
     val isClosed: Boolean get() = nextInstallment == null
+
+    /** Share of the installments settled, from 0 to 1. Repaid in full before the first one, there are none: all done. */
+    val progress: Float get() = if (totalCount == 0) 1f else paidCount.toFloat() / totalCount
 }
+
+/** The most an extra payment can repay on a given day, and the first installment it changes. */
+data class Repayable(val amount: Double, val fromInstallment: Int)
 
 /** Changes needed to the payments after the schedule changes. */
 data class Reconciliation(
@@ -96,7 +102,7 @@ object Amortization {
         while (number <= lastNumber && balance > 0.0) {
             val date = dueDate(position, number)
             // Extra repayments made before this due date.
-            while (nextPrepayment < prepayments.size && prepayments[nextPrepayment].date < date) {
+            while (nextPrepayment < prepayments.size && prepayments[nextPrepayment].changes(number, date)) {
                 val prepayment = prepayments[nextPrepayment++]
                 balance = toCents((balance - prepayment.amount).coerceAtLeast(0.0))
                 if (balance <= 0.0) break
@@ -162,7 +168,8 @@ object Amortization {
             val middle = (low + high) / 2
             if (difference(middle) > 0) low = middle else high = middle
         }
-        return (low + high) / 2 * 100
+        // Never negative, as rates and fees are not: without them the search stops just below zero.
+        return ((low + high) / 2 * 100).coerceAtLeast(0.0)
     }
 
     /**
@@ -174,8 +181,8 @@ object Amortization {
 
     /**
      * Installments assumed already paid when a past date is entered: those due up to [today].
-     * When editing a position ([previous]) only those not yet due before count,
-     * so installments already in arrears stay so.
+     * When editing a position ([previous]) only those that a change of the due dates moves into the past count,
+     * so installments already in arrears stay so, and a longer term alone settles nothing.
      */
     fun assumedPastPayments(
         position: Position,
@@ -183,6 +190,7 @@ object Amortization {
         today: LocalDate,
         previous: Position? = null,
     ): List<Payment> {
+        if (previous != null && dueDate(previous, 1) == dueDate(position, 1)) return emptyList()
         val dueBefore = previous?.let { dueCount(it, today) } ?: 0
         return dueUnrecorded(position, existing, today).filter { it.installmentNumber > dueBefore }
     }
@@ -208,6 +216,13 @@ object Amortization {
 
     /** True if the amount does not cover the installment. */
     fun isPartial(amount: Double, installment: Installment): Boolean = toCents(amount) < installment.amount
+
+    /**
+     * True if the [record] settles the installment: paid in full, or in part with an amount that covers it now, because
+     * a new rate or an extra payment has lowered it. Never stored: the installment opens again if that change is undone.
+     */
+    fun isSettled(installment: Installment, record: Payment?): Boolean =
+        record != null && !record.voided && !(record.partial && isPartial(record.amount, installment))
 
     /** True if data affecting amounts or due dates changed. */
     fun scheduleChanged(before: Position, after: Position): Boolean =
@@ -243,23 +258,40 @@ object Amortization {
     fun summarize(position: Position, payments: List<Payment>, today: LocalDate): PositionSummary {
         val installments = schedule(position)
         val recorded = payments.filterNot { it.voided }.associateBy { it.installmentNumber }
-        val (paid, open) = installments.partition { recorded[it.number]?.partial == false }
-        // A partial payment covers the installment's fee and interest first, then principal.
-        val principalFromPartials = open.sumOf { installment ->
-            recorded[installment.number]
-                ?.let { (it.amount - installment.interestPart - installment.fee).coerceIn(0.0, installment.principalPart) }
-                ?: 0.0
-        }
-        val repaid = paid.sumOf { it.principalPart } + principalFromPartials + position.prepayments.sumOf { it.amount }
+        val (paid, open) = installments.partition { isSettled(it, recorded[it.number]) }
         return PositionSummary(
             currentInstallment = (open.firstOrNull() ?: installments.lastOrNull())?.amount ?: 0.0,
             paidCount = paid.size,
             totalCount = installments.size,
-            balance = toCents(position.principal - repaid).coerceAtLeast(0.0),
+            balance = principalLeft(open, recorded),
             totalInterest = installments.sumOf { it.interestPart },
             nextInstallment = open.firstOrNull(),
             overdueCount = open.count { it.dueDate.isBefore(today) },
             endDate = installments.lastOrNull()?.dueDate,
+        )
+    }
+
+    /** Principal still to settle in the [open] installments: a partial payment goes to the fee and the interest first. */
+    private fun principalLeft(open: List<Installment>, recorded: Map<Int, Payment>): Double = toCents(
+        open.sumOf {
+            val partial = recorded[it.number]?.amount ?: 0.0
+            it.principalPart - (partial - it.interestPart - it.fee).coerceIn(0.0, it.principalPart)
+        },
+    )
+
+    /**
+     * What an extra payment made on [date] can repay. The installments already due that day are left out: they stay to
+     * be paid as they are, and repaying them here too would count them twice. The ones paid ahead of their due date
+     * are not changed either.
+     */
+    fun repayable(position: Position, payments: List<Payment>, date: LocalDate): Repayable {
+        val recorded = payments.filterNot { it.voided }.associateBy { it.installmentNumber }
+        val (settled, open) = schedule(position).partition { isSettled(it, recorded[it.number]) }
+        val paidByThen = settled.lastOrNull { !recorded.getValue(it.number).paidOn.isAfter(date) }?.number ?: 0
+        fun changes(installment: Installment) = installment.dueDate.isAfter(date) && installment.number > paidByThen
+        return Repayable(
+            amount = principalLeft(open.filter(::changes), recorded),
+            fromInstallment = schedule(position).firstOrNull(::changes)?.number ?: 1,
         )
     }
 }

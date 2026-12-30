@@ -89,7 +89,7 @@ fun CurrencySection(currency: String, onChange: (String) -> Unit) {
         AlertDialog(
             onDismissRequest = { pending = null },
             title = { Text(stringResource(R.string.currency_change_title, code)) },
-            text = { Text(stringResource(R.string.currency_change_text)) },
+            text = { DialogText(stringResource(R.string.currency_change_text)) },
             confirmButton = {
                 TextButton(
                     onClick = {

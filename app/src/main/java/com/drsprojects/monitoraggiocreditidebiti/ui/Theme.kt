@@ -27,8 +27,6 @@ enum class ThemeMode {
         LIGHT -> false
         DARK -> true
     }
-
-    fun dark(systemDark: Boolean): Boolean = isDark(systemDark)
 }
 
 /** Main color palettes, each with colors for light and dark theme (ARGB values). */
@@ -132,7 +130,7 @@ private val AppShapes = Shapes(
 
 /** The single app theme: colors from the settings, same shapes everywhere. */
 @Composable
-fun AppTheme(settings: ThemeSettings, content: @Composable () -> Unit) {
+fun LedgerTheme(settings: ThemeSettings, content: @Composable () -> Unit) {
     val dark = settings.mode.isDark(isSystemInDarkTheme())
     MaterialTheme(
         colorScheme = settings.palette.scheme(dark, LocalContext.current),
@@ -140,6 +138,3 @@ fun AppTheme(settings: ThemeSettings, content: @Composable () -> Unit) {
         content = content,
     )
 }
-
-@Composable
-fun LedgerTheme(settings: ThemeSettings, content: @Composable () -> Unit) = AppTheme(settings, content)

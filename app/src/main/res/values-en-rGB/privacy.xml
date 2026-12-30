@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- British English: only the strings that differ from the American English base. -->
 <resources>
-    <string name="privacy_last_updated">Last updated: 6 December 2026</string>
+    <string name="privacy_last_updated">Last updated: 26 December 2026</string>
     <string name="privacy_calculations_text">Instalments, schedules and APRC are informative estimates and do not replace contract documents.</string>
 </resources>

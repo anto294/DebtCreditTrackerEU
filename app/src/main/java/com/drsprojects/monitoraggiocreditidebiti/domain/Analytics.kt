@@ -10,8 +10,8 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.time.temporal.ChronoUnit
 
-/** An open installment together with its position. */
-data class DueItem(val position: Position, val installment: Installment)
+/** An open installment together with its position and with what is left of it after a partial payment. */
+data class DueItem(val position: Position, val installment: Installment, val remaining: Double = installment.amount)
 
 data class Overview(
     val outstandingDebts: Double,
@@ -85,7 +85,10 @@ object Analytics {
         val byPosition = payments.groupBy { it.positionId }
         val active = positions.filterNot { it.archived }
         val summaries = active.map { it to Amortization.summarize(it, byPosition[it.id].orEmpty(), today) }
-        val open = active.flatMap { p -> openInstallments(p, byPosition[p.id].orEmpty()).map { DueItem(p, it) } }
+        val open = active.flatMap { p ->
+            val own = byPosition[p.id].orEmpty()
+            openInstallments(p, own).map { DueItem(p, it, remaining(it, own)) }
+        }
         val monthEnd = YearMonth.from(today).atEndOfMonth()
 
         fun outstanding(type: PositionType) =
@@ -93,7 +96,7 @@ object Analytics {
 
         fun dueThisMonth(type: PositionType) = open
             .filter { it.position.type == type && !it.installment.dueDate.isAfter(monthEnd) }
-            .sumOf { remaining(it.installment, byPosition[it.position.id].orEmpty()) }
+            .sumOf { it.remaining }
 
         return Overview(
             outstandingDebts = outstanding(PositionType.DEBT),
@@ -132,16 +135,16 @@ object Analytics {
         return List(months) { MonthFlow(first.plusMonths(it.toLong()), pay[it], receive[it]) }
     }
 
-    /** Installments without a full payment. */
+    /** Installments still to settle, in part or in full. */
     fun openInstallments(position: Position, payments: List<Payment>): List<Installment> {
-        val settled = payments.filter { !it.voided && !it.partial }.map { it.installmentNumber }.toSet()
-        return Amortization.schedule(position).filter { it.number !in settled }
+        val recorded = payments.associateBy { it.installmentNumber }
+        return Amortization.schedule(position).filterNot { Amortization.isSettled(it, recorded[it.number]) }
     }
 
     /** What is left to settle an installment, after any partial payment. */
-    private fun remaining(installment: Installment, payments: List<Payment>): Double {
+    fun remaining(installment: Installment, payments: List<Payment>): Double {
         val partial = payments.firstOrNull { it.installmentNumber == installment.number && !it.voided && it.partial }
-        return (installment.amount - (partial?.amount ?: 0.0)).coerceAtLeast(0.0)
+        return Amortization.toCents((installment.amount - (partial?.amount ?: 0.0)).coerceAtLeast(0.0))
     }
 
     /** Filters by text (name or counterparty, accent-insensitive) and category. */

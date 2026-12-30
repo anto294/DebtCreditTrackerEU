@@ -1,17 +1,14 @@
 package com.drsprojects.monitoraggiocreditidebiti.notifications
 
-import android.Manifest
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import androidx.core.content.ContextCompat
 import com.drsprojects.monitoraggiocreditidebiti.MainActivity
 import com.drsprojects.monitoraggiocreditidebiti.R
 import com.drsprojects.monitoraggiocreditidebiti.data.PositionType
@@ -21,6 +18,7 @@ import com.drsprojects.monitoraggiocreditidebiti.domain.Reminder
 import com.drsprojects.monitoraggiocreditidebiti.security.LockPreferences
 import com.drsprojects.monitoraggiocreditidebiti.ui.Format
 
+/** Posts the notifications of the app, with the texts of the context it is given (see `inAppLanguage`). */
 object Notifier {
 
     /** Installments and subscription renewals. */
@@ -32,10 +30,11 @@ object Notifier {
     /** The icon dot: no sound, no pop-up. */
     private const val PENDING_CHANNEL = "pending"
 
-    fun hasPermission(context: Context): Boolean =
-        Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
-            PackageManager.PERMISSION_GRANTED
+    /**
+     * Whether the user lets the app show notifications: the permission asked from Android 13, and before that the
+     * switch in the system settings, which can be turned off without the app being told.
+     */
+    fun hasPermission(context: Context): Boolean = NotificationManagerCompat.from(context).areNotificationsEnabled()
 
     fun notificationId(positionId: Long, installmentNumber: Int): Int = "$positionId-$installmentNumber".hashCode()
 
@@ -56,7 +55,7 @@ object Notifier {
         val open = PendingIntent.getActivity(
             context,
             id,
-            Intent(context, MainActivity::class.java),
+            MainActivity.openIntent(context),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val settle = PendingIntent.getBroadcast(
@@ -74,7 +73,7 @@ object Notifier {
             // lock screen visibility alone does not hide them once the phone is unlocked.
             .setContentTitle(
                 if (locked) context.getString(R.string.app_name)
-                else "${position.name}: ${Format.money(reminder.installment.amount)}",
+                else "${position.name}: ${Format.money(reminder.remaining)}",
             )
             .setContentText(if (locked) context.getString(R.string.notification_locked_text) else text)
             .setContentIntent(open)
@@ -95,7 +94,7 @@ object Notifier {
         val open = PendingIntent.getActivity(
             context,
             id,
-            Intent(context, MainActivity::class.java),
+            MainActivity.openIntent(context),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         // Summaries carry names and amounts: with the app lock on they say nothing (see [show]).
@@ -114,6 +113,7 @@ object Notifier {
     const val DIGEST_ID = 9001
     const val LOAD_ALERT_ID = 9002
     internal const val PENDING_ID = 9003
+    private val SUMMARY_IDS = setOf(DIGEST_ID, LOAD_ALERT_ID, PENDING_ID)
 
     /**
      * Quiet notification that keeps the dot on the app icon. Its color goes from amber to deep red as the
@@ -126,7 +126,7 @@ object Notifier {
         val open = PendingIntent.getActivity(
             context,
             PENDING_ID,
-            Intent(context, MainActivity::class.java),
+            MainActivity.openIntent(context),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
         val text = if (pending.oldestDaysLate == 0) {
@@ -159,13 +159,29 @@ object Notifier {
         NotificationManagerCompat.from(context).cancel(PENDING_ID)
     }
 
-    /** The channels are created once per process: creating them again changes nothing. */
+    /**
+     * Removes the reminders that are no longer true: the installment was paid from the app, the loan was archived
+     * or deleted, the subscription has renewed. [current] holds the IDs of the ones to keep.
+     */
+    fun removeOutdated(context: Context, current: Set<Int>) {
+        val manager = context.getSystemService(NotificationManager::class.java)
+        manager.activeNotifications
+            // One with a tag is not ours: the system adds it to group the notifications of the app.
+            .filter { it.tag == null && it.id !in current && it.id !in SUMMARY_IDS }
+            .forEach { manager.cancel(it.id) }
+    }
+
+    /**
+     * The channels are created once per process, and again only to rename them when the language of the app
+     * changes: their names are in the system settings.
+     */
     @Volatile
-    private var channelsCreated = false
+    private var channelsLanguage: String? = null
 
     private fun createChannel(context: Context) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !channelsCreated) {
-            channelsCreated = true
+        val language = context.resources.configuration.locales[0].toLanguageTag()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && channelsLanguage != language) {
+            channelsLanguage = language
             val manager = context.getSystemService(NotificationManager::class.java)
             manager.createNotificationChannel(
                 NotificationChannel(

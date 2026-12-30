@@ -372,7 +372,7 @@ private fun PositionCard(position: Position, summary: PositionSummary, today: Lo
                         Column {
                             Text(position.name, style = MaterialTheme.typography.titleMedium)
                             Text(
-                                "${stringResource(position.category.labelRes)} · ${position.counterparty}",
+                                joinParts(stringResource(position.category.labelRes), position.counterparty),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = colors.onSurfaceVariant,
                             )
@@ -391,7 +391,7 @@ private fun PositionCard(position: Position, summary: PositionSummary, today: Lo
                 )
             }
             LinearProgressIndicator(
-                progress = { if (summary.totalCount == 0) 0f else summary.paidCount.toFloat() / summary.totalCount },
+                progress = { summary.progress },
                 modifier = Modifier.fillMaxWidth(),
             )
             SideBySide(
@@ -554,7 +554,7 @@ private fun ChoiceItem(text: String, selected: Boolean, tag: String, onClick: ()
     DropdownMenuItem(
         text = { Text(text) },
         trailingIcon = {
-            if (selected) Icon(Icons.Default.Check, contentDescription = stringResource(R.string.selected))
+            if (selected) Icon(Icons.Default.Check, contentDescription = stringResource(R.string.option_selected))
         },
         onClick = onClick,
         modifier = Modifier.testTag(tag),

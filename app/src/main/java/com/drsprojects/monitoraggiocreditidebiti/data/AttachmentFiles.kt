@@ -71,16 +71,21 @@ class AttachmentFiles(context: Context) {
         folder.listFiles()?.filter { it.name !in keep }?.forEach { it.delete() }
     }
 
-    /** Intent that shows the file with an app chosen by the user. */
-    fun viewIntent(attachment: Attachment): Intent {
-        val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", File(folder, attachment.fileName))
+    /**
+     * Intent that shows the file with an app chosen by the user; null when the file is not here: a copy to the
+     * Google account leaves the documents out when they are too big (see [LedgerBackupAgent]).
+     */
+    fun viewIntent(attachment: Attachment): Intent? {
+        val file = File(folder, attachment.fileName).takeIf { it.exists() } ?: return null
+        val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", file)
         return Intent(Intent.ACTION_VIEW)
             .setDataAndType(uri, attachment.mimeType)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
 
     companion object {
-        private const val FOLDER = "attachments"
+        /** Folder of the copies, inside the files of the app. Also named in the backup rules. */
+        internal const val FOLDER = "attachments"
 
         /** Largest attachment accepted (contracts and receipts are far smaller). */
         const val MAX_BYTES = 25L * 1024 * 1024

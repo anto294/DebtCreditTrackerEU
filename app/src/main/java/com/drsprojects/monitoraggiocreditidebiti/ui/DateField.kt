@@ -22,6 +22,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import com.drsprojects.monitoraggiocreditidebiti.R
 import java.time.Instant
 import java.time.LocalDate
@@ -49,10 +51,13 @@ fun DateField(
             singleLine = true,
             modifier = Modifier.fillMaxWidth().testTag(tag),
         )
-        // Area over the field that opens the calendar.
+        // Area over the field that opens the calendar. It hides the field from screen readers, so it has to say itself
+        // which date this is and its value: they only read "button".
+        val description = "$label, ${Format.date(date)}"
         Box(
             Modifier.matchParentSize()
                 .clickable(onClickLabel = stringResource(R.string.pick_date), role = Role.Button) { open = true }
+                .semantics { contentDescription = description }
                 .testTag("$tag-open"),
         )
     }

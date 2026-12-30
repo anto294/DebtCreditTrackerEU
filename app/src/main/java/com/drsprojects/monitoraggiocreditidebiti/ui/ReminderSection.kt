@@ -1,7 +1,9 @@
 package com.drsprojects.monitoraggiocreditidebiti.ui
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -94,6 +96,14 @@ private fun IconToggle(
 
 private enum class Request { REMINDERS, DOT }
 
+/** The page of the system settings with the notifications of the app; before Android 8 it is inside the app page. */
+private fun notificationSettings(context: Context): Intent =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+    } else {
+        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+    }
+
 /**
  * Two independent cards: the reminders (before the due date and when late) and the dot on the app
  * icon. Both need the notification permission.
@@ -104,9 +114,12 @@ fun ReminderSection(settings: ReminderSettings, onChange: (ReminderSettings) -> 
     val context = LocalContext.current
     var denied by remember { mutableStateOf(false) }
     var requested by remember { mutableStateOf(Request.REMINDERS) }
-    // The permission can be revoked from the system settings while the switch stays on: look again on return.
+    // The permission can be given or revoked in the system settings: look again on return.
     var permitted by remember { mutableStateOf(Notifier.hasPermission(context)) }
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { permitted = Notifier.hasPermission(context) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        permitted = Notifier.hasPermission(context)
+        if (permitted) denied = false
+    }
     val request = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         denied = !granted
         permitted = granted
@@ -117,11 +130,17 @@ fun ReminderSection(settings: ReminderSettings, onChange: (ReminderSettings) -> 
         }
     }
     fun switchOn(which: Request, apply: () -> Unit) {
-        if (!Notifier.hasPermission(context) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            requested = which
-            request.launch(Manifest.permission.POST_NOTIFICATIONS)
-        } else {
-            apply()
+        when {
+            Notifier.hasPermission(context) -> apply()
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> {
+                requested = which
+                request.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+            // Before Android 13 there is nothing to ask: only the user can turn them on, in the system settings.
+            else -> {
+                apply()
+                denied = true
+            }
         }
     }
     // Notifications that cannot be shown are off, whatever the saved setting says.
@@ -198,14 +217,9 @@ fun ReminderSection(settings: ReminderSettings, onChange: (ReminderSettings) -> 
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
             )
-            TextButton(
-                onClick = {
-                    context.startActivity(
-                        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                            .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
-                    )
-                },
-            ) { Text(stringResource(R.string.open_notification_settings)) }
+            TextButton(onClick = { context.startActivity(notificationSettings(context)) }) {
+                Text(stringResource(R.string.open_notification_settings))
+            }
         }
     }
 }

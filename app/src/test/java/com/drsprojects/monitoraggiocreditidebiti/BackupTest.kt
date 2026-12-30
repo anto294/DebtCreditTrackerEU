@@ -20,7 +20,7 @@ class BackupTest {
     private val position = Position(
         id = 7,
         type = PositionType.CREDIT,
-        name = "Prestito \"a\" Marco; extra",
+        name = "Loan \"a\" Marco; extra",
         counterparty = "Marco",
         principal = 1200.0,
         annualRate = 2.5,
@@ -78,13 +78,19 @@ class BackupTest {
             position.copy(rateChanges = listOf(RateChange(2, Double.NaN))),
             position.copy(rateChanges = listOf(RateChange(0, 3.0))),
             position.copy(prepayments = listOf(Prepayment(LocalDate.of(2025, 6, 1), -5.0, PrepaymentEffect.REDUCE_TERM))),
+            position.copy(principal = 1e300),
+            // Dates the calendar cannot show, or whose schedule would go past the last date there is.
+            position.copy(startDate = LocalDate.MAX.minusMonths(1)),
+            position.copy(firstDueDate = LocalDate.of(1789, 7, 14)),
         ).forEach { invalid ->
             assertThrows(invalid.toString(), IllegalArgumentException::class.java) {
                 Backup.import(Backup.export(listOf(invalid), emptyList()))
             }
         }
-        assertThrows(IllegalArgumentException::class.java) {
-            Backup.import(Backup.export(listOf(position), listOf(payment.copy(amount = -1.0))))
+        listOf(payment.copy(amount = -1.0), payment.copy(paidOn = LocalDate.of(1789, 7, 14))).forEach { invalid ->
+            assertThrows(invalid.toString(), IllegalArgumentException::class.java) {
+                Backup.import(Backup.export(listOf(position), listOf(invalid)))
+            }
         }
     }
 
@@ -130,6 +136,11 @@ class BackupTest {
         assertEquals(8, english.size)
         assertEquals(english[2].replace('.', ','), italian[2])
         assertEquals(headers.joinToString(";"), Csv.schedule(schedule, headers, Locale.ITALY).lines()[0])
+    }
+
+    @Test
+    fun theFileStartsWithTheMarkThatTellsExcelItIsUtf8() {
+        assertEquals(listOf(0xEF, 0xBB, 0xBF), Csv.UTF8_MARK.toByteArray().map { it.toInt() and 0xFF })
     }
 
     @Test

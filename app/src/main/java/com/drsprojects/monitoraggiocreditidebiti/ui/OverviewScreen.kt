@@ -226,7 +226,7 @@ private fun DueRow(item: DueItem, today: LocalDate, onClick: () -> Unit) {
                         )
                     }
                 },
-                end = { Text(Format.money(item.installment.amount), style = MaterialTheme.typography.titleMedium) },
+                end = { Text(Format.money(item.remaining), style = MaterialTheme.typography.titleMedium) },
             )
         }
     }

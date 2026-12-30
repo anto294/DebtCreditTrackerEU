@@ -1,0 +1,6 @@
+• La copia en Google (si la activas) y el cambio de teléfono ahora sí copian tus datos. Antes no se guardaba nada.
+• Vuelve a exportar las copias con contraseña: a veces el archivo quedaba sin ella.
+• Tras un pago parcial o anticipado, notificaciones, widget y saldo pendiente muestran el importe correcto.
+• Los recordatorios vuelven a las 9 y en el idioma de la app.
+• Nuevas monedas: dólar estadounidense y real brasileño.
+• Al salir de un formulario sin guardar, la app pide confirmación.

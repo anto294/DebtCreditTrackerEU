@@ -44,7 +44,7 @@
 
     <string name="category">Categoria</string>
     <string name="choose_category">Escolha uma categoria</string>
-    <string name="selected">Selecionado</string>
+    <string name="option_selected">Selecionado</string>
     <string name="cat_mortgage">Financiamento imobiliário</string>
     <string name="cat_personal_loan">Empréstimo pessoal</string>
     <string name="cat_hire_purchase">Compra parcelada</string>
@@ -80,6 +80,7 @@
     <string name="attachments_note">Os arquivos são copiados para o app e não fazem parte do backup JSON.</string>
     <string name="attachment_failed">Não foi possível adicionar o arquivo.</string>
     <string name="attachment_no_app">Nenhum app consegue abrir este arquivo.</string>
+    <string name="attachment_missing">Este arquivo não está mais neste celular. Adicione-o de novo.</string>
     <string name="attachment_remove">Remover documento</string>
     <string name="attachment_remove_text">Remover “%1$s” do app? O arquivo original não é alterado.</string>
     <string name="send_reminder">Enviar uma mensagem de lembrete</string>
@@ -114,7 +115,11 @@
     <string name="credit_amount">Valor emprestado (%1$s) *</string>
     <string name="field_nominal_rate">Taxa nominal anual (%) *</string>
     <string name="field_term">Prazo *</string>
-    <string name="total_months">%1$d meses no total</string>
+    <plurals name="total_months">
+        <item quantity="one">%1$d mês no total</item>
+        <item quantity="many">%1$d meses no total</item>
+        <item quantity="other">%1$d meses no total</item>
+    </plurals>
     <string name="max_term">Até %1$d meses (50 anos)</string>
     <string name="months">Meses</string>
     <string name="years">Anos</string>
@@ -142,6 +147,9 @@
     <string name="record_automatically_description">Cada parcela é marcada como paga na data de vencimento.</string>
     <string name="missing_fields">Falta: %1$s</string>
     <string name="save">Salvar</string>
+    <string name="leave_form_title">Sair sem salvar?</string>
+    <string name="leave_form_text">O que você preencheu será perdido.</string>
+    <string name="leave">Sair</string>
     <string name="missing_name">Nome</string>
     <string name="missing_amount">Valor</string>
     <string name="missing_rate">Taxa</string>
@@ -168,7 +176,7 @@
     <string name="pay">Pagar</string>
     <string name="collect">Receber</string>
     <string name="outstanding">Saldo devedor</string>
-    <string name="installments_of">%1$d de %2$d parcelas · %3$s</string>
+    <string name="installments_of">%1$d de %2$d parcelas</string>
     <string name="data">Dados</string>
     <string name="data_summary">Parcela %1$s · Taxa %2$s%%</string>
     <string name="show_data">Mostrar dados</string>
@@ -177,7 +185,11 @@
     <string name="nominal_rate">Taxa nominal</string>
     <string name="percentage">%1$s%%</string>
     <string name="term">Prazo</string>
-    <string name="months_count">%1$d meses</string>
+    <plurals name="months_count">
+        <item quantity="one">%1$d mês</item>
+        <item quantity="many">%1$d meses</item>
+        <item quantity="other">%1$d meses</item>
+    </plurals>
     <string name="disbursement_date">Data de liberação</string>
     <string name="monthly_installment">Parcela mensal</string>
     <string name="total_interest">Juros totais</string>
@@ -227,6 +239,7 @@
     <string name="recalculation_note">A parcela é recalculada sobre o saldo devedor.</string>
     <string name="principal_repaid">Valor amortizado (%1$s)</string>
     <string name="outstanding_value">Saldo devedor: %1$s</string>
+    <string name="outstanding_besides_due">Saldo devedor: %1$s, além das parcelas já vencidas</string>
     <string name="payoff">Quitar tudo</string>
     <string name="extra_payment_date">Data do pagamento</string>
     <string name="extra_payment_date_error">A data deve estar entre a liberação e hoje.</string>
@@ -281,7 +294,7 @@
     <string name="backup_wrong_password">Senha incorreta ou arquivo danificado.</string>
     <string name="import_data">Importar</string>
     <string name="restore_title">Restaurar o backup?</string>
-    <string name="restore_text">Todos os dados do app serão substituídos pelo conteúdo do arquivo.</string>
+    <string name="restore_text">Todos os dados do app serão substituídos pelo conteúdo do arquivo. Os documentos anexados só são mantidos nos registros que também estão no arquivo.</string>
     <string name="replace">Substituir</string>
     <string name="backup_saved">Backup salvo.</string>
     <string name="backup_failed">Não foi possível salvar.</string>

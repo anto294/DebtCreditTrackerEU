@@ -94,22 +94,30 @@ private fun Legend(color: Color, label: String) {
 
 /**
  * Residual balance after each installment, with the part already paid highlighted.
- * [paidCount] is the number of installments settled so far.
+ * [paidCount] is the number of installments settled so far, [balance] what is left now.
  */
 @Composable
-fun BalanceChart(principal: Double, schedule: List<Installment>, paidCount: Int, modifier: Modifier = Modifier) {
+fun BalanceChart(
+    principal: Double,
+    schedule: List<Installment>,
+    paidCount: Int,
+    balance: Double,
+    modifier: Modifier = Modifier,
+) {
     if (schedule.isEmpty()) return
     val paidColor = MaterialTheme.colorScheme.primary
     val futureColor = MaterialTheme.colorScheme.outline
     val fill = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
-    val points = listOf(principal) + schedule.map { it.balanceAfter }
+    // Repaid in full ahead of time, a loan ends with the extra payment: the line goes down to zero there.
+    val end = if (schedule.last().balanceAfter > 0) listOf(0.0) else emptyList()
+    val points = listOf(principal) + schedule.map { it.balanceAfter } + end
     val max = points.max().takeIf { it > 0 } ?: 1.0
     val description = stringResource(
         R.string.chart_balance_description,
         Format.money(principal),
         schedule.size,
         paidCount,
-        Format.money(schedule.getOrNull(paidCount - 1)?.balanceAfter ?: principal),
+        Format.money(balance),
     )
 
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -135,7 +143,7 @@ fun BalanceChart(principal: Double, schedule: List<Installment>, paidCount: Int,
                 }
                 drawPath(path, color, style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round))
             }
-            val split = paidCount.coerceIn(0, points.lastIndex)
+            val split = if (paidCount >= schedule.size) points.lastIndex else paidCount
             line(0, split, paidColor)
             line(split, points.lastIndex, futureColor)
             drawCircle(paidColor, radius = 4.dp.toPx(), center = Offset(x(split), y(points[split])))

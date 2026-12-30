@@ -33,7 +33,7 @@ PRIVACIDADE E SEGURANÇA
 PERSONALIZAÇÃO
 • Tema claro, escuro ou do sistema, paletas de cores e Material You.
 • Português do Brasil, inglês (EUA e Reino Unido), italiano, francês, alemão e espanhol.
-• Euro e outras moedas europeias, sem conversão (o real ainda não está disponível).
+• Real, dólar americano, euro e outras moedas europeias (sem conversão).
 • Compatível com o TalkBack.
 
 Código aberto (licença MIT).

@@ -1,7 +1,10 @@
 package com.drsprojects.monitoraggiocreditidebiti
 
+import com.drsprojects.monitoraggiocreditidebiti.data.Payment
 import com.drsprojects.monitoraggiocreditidebiti.data.Position
 import com.drsprojects.monitoraggiocreditidebiti.data.PositionType
+import com.drsprojects.monitoraggiocreditidebiti.data.Prepayment
+import com.drsprojects.monitoraggiocreditidebiti.data.PrepaymentEffect
 import com.drsprojects.monitoraggiocreditidebiti.domain.Amortization
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -69,6 +72,28 @@ class MoneyInvariantsTest {
                 assertTrue(it.balanceAfter <= previous + 1e-9)
                 previous = it.balanceAfter
             }
+        }
+    }
+
+    @Test
+    fun anExtraPaymentLowersTheBalanceByItsAmount() {
+        val random = Random(20261226)
+        repeat(500) {
+            val position = randomPosition(random)
+            val schedule = Amortization.schedule(position)
+            // On any day, with the installments paid up to any of them: some are late, or some are paid in advance.
+            val date = position.startDate.plusDays(random.nextLong(position.termMonths * 31L))
+            val payments = schedule.take(random.nextInt(schedule.size)).map {
+                Payment(positionId = 0, installmentNumber = it.number, paidOn = minOf(it.dueDate, date), amount = it.amount)
+            }
+            val repayable = Amortization.repayable(position, payments, date)
+            if (repayable.amount == 0.0) return@repeat
+            val amount = random.nextLong(1, cents(repayable.amount) + 1) / 100.0
+            val extra = Prepayment(date, amount, PrepaymentEffect.entries.random(random), repayable.fromInstallment)
+
+            val before = Amortization.summarize(position, payments, date).balance
+            val after = Amortization.summarize(position.copy(prepayments = listOf(extra)), payments, date).balance
+            assertEquals("$extra with ${payments.size} paid of $position", cents(before) - cents(extra.amount), cents(after))
         }
     }
 }

@@ -33,7 +33,7 @@ DATENSCHUTZ UND SICHERHEIT
 ANPASSUNG
 • Helles, dunkles oder System-Design, Farbpaletten und Material You.
 • Deutsch, Englisch (USA und UK), Italienisch, Französisch, Spanisch und brasilianisches Portugiesisch.
-• Euro, Schweizer Franken und weitere europäische Währungen (ohne Umrechnung).
+• Euro, Schweizer Franken und weitere europäische Währungen, US-Dollar und brasilianischer Real (ohne Umrechnung).
 • TalkBack-Unterstützung.
 
 Open Source (MIT-Lizenz).

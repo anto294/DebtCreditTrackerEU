@@ -7,6 +7,9 @@ import com.drsprojects.monitoraggiocreditidebiti.data.PrepaymentEffect
 import com.drsprojects.monitoraggiocreditidebiti.domain.PositionOrder
 import com.drsprojects.monitoraggiocreditidebiti.domain.TermUnit
 
+/** "Mortgage · Bank": only the parts that are there, as the counterparty is optional. */
+fun joinParts(vararg parts: String): String = parts.filter { it.isNotBlank() }.joinToString(" · ")
+
 /** Translated labels of the enums: translation happens only in the UI layer. */
 
 val Category.labelRes: Int

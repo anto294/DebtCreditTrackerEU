@@ -7,6 +7,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -94,10 +95,12 @@ class AccessibilityTest {
     }
 
     @Test
-    fun dateFieldIsAnnouncedAsAButton() {
-        rule.setContent {
-            DateField(date = LocalDate.of(2025, 1, 15), onDateChange = {}, label = "Date", tag = "d")
-        }
-        rule.onNodeWithTag("d-open").assertHasClickAction().assert(hasRole(Role.Button))
+    fun dateFieldIsAnnouncedAsAButtonWithItsNameAndItsDate() {
+        val date = LocalDate.of(2025, 1, 15)
+        rule.setContent { DateField(date = date, onDateChange = {}, label = "Payment date", tag = "d") }
+        rule.onNodeWithTag("d-open")
+            .assertHasClickAction()
+            .assert(hasRole(Role.Button))
+            .assertContentDescriptionEquals("Payment date, ${Format.date(date)}")
     }
 }

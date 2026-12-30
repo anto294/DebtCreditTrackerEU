@@ -1,5 +1,7 @@
 package com.drsprojects.monitoraggiocreditidebiti.ui
 
+import android.content.Context
+import android.os.Build
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -26,8 +28,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.core.app.LocaleManagerCompat
+import androidx.core.content.ContextCompat
 import androidx.core.os.LocaleListCompat
 import com.drsprojects.monitoraggiocreditidebiti.R
+import java.util.Locale
 
 /**
  * Languages the app is translated into, in the alphabetical order of their own names: keep in sync with
@@ -59,6 +64,22 @@ internal fun currentLanguage(): AppLanguage {
 /** Applies the language: the system recreates the activity, so no state is kept here. */
 internal fun setLanguage(language: AppLanguage) {
     AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(language.tag))
+}
+
+/**
+ * A context whose texts are in the language of the app, for what is written outside the activities: notifications
+ * and widget. Below Android 13 only the activities follow the choice made in the settings, so these stayed in the
+ * language of the phone.
+ */
+fun Context.inAppLanguage(): Context = ContextCompat.getContextForLanguage(this)
+
+/**
+ * The same for numbers and dates, which follow the default locale of the process. Below Android 13 only an activity
+ * sets it, and the reminders and the widget can start the process without any: call it when the process starts.
+ */
+fun applyLanguageToFormats(context: Context) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) return
+    LocaleManagerCompat.getApplicationLocales(context)[0]?.let(Locale::setDefault)
 }
 
 /** Language names are shown in their own language so they stay recognizable. */

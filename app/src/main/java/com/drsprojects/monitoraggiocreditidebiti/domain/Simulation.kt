@@ -22,7 +22,7 @@ object Simulation {
     fun prepayment(position: Position, prepayment: Prepayment): PrepaymentOutcome {
         val before = Amortization.schedule(position)
         val after = Amortization.schedule(position.copy(prepayments = position.prepayments + prepayment))
-        val following = after.firstOrNull { it.dueDate.isAfter(prepayment.date) }
+        val following = after.firstOrNull { prepayment.changes(it.number, it.dueDate) }
         return PrepaymentOutcome(
             interestSaved = (before.sumOf { it.interestPart } - after.sumOf { it.interestPart }).coerceAtLeast(0.0),
             installmentsSaved = (before.size - after.size).coerceAtLeast(0),

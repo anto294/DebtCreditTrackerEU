@@ -90,15 +90,20 @@ fun ArchiveScreen(
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
                             Icon(position.category.icon(), contentDescription = null)
-                            Column(Modifier.weight(1f)) {
-                                Text(position.name, style = MaterialTheme.typography.titleMedium)
-                                val type = if (position.type == PositionType.DEBT) R.string.debt else R.string.credit
-                                Text(
-                                    "${stringResource(type)} · ${position.counterparty}",
-                                    style = MaterialTheme.typography.bodySmall,
-                                )
-                            }
-                            Text(Format.money(summary.balance), style = MaterialTheme.typography.titleMedium)
+                            SideBySide(
+                                Modifier.weight(1f),
+                                start = {
+                                    Column {
+                                        Text(position.name, style = MaterialTheme.typography.titleMedium)
+                                        val type = if (position.type == PositionType.DEBT) R.string.debt else R.string.credit
+                                        Text(
+                                            joinParts(stringResource(type), position.counterparty),
+                                            style = MaterialTheme.typography.bodySmall,
+                                        )
+                                    }
+                                },
+                                end = { Text(Format.money(summary.balance), style = MaterialTheme.typography.titleMedium) },
+                            )
                         }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                             TextButton(

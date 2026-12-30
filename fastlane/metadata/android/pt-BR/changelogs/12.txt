@@ -1,0 +1,6 @@
+• Novas moedas: real (R$) e dólar americano.
+• O backup no Google (se ativado) e a troca de celular agora copiam mesmo os seus dados. Antes, nada era salvo.
+• Se você protegeu um backup com senha, exporte-o de novo: às vezes o arquivo ficava sem ela.
+• Depois de um pagamento parcial ou extra, notificações, widget e saldo devedor mostram o valor certo.
+• Os lembretes voltam a chegar às 9h e no idioma do app.
+• Ao sair de um formulário sem salvar, o app pede confirmação.

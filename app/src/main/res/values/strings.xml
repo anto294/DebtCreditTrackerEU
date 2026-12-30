@@ -42,10 +42,10 @@
 
     <string name="category">Category</string>
     <string name="choose_category">Choose a category</string>
-    <string name="selected">Selected</string>
+    <string name="option_selected">Selected</string>
     <string name="cat_mortgage">Mortgage</string>
     <string name="cat_personal_loan">Personal loan</string>
-    <string name="cat_hire_purchase">Hire purchase</string>
+    <string name="cat_hire_purchase">Installment purchase</string>
     <string name="cat_family_loan">Family loan</string>
     <string name="cat_car">Car or vehicle</string>
     <string name="cat_electronics">Electronics</string>
@@ -78,6 +78,7 @@
     <string name="attachments_note">Files are copied into the app and are not part of the JSON backup.</string>
     <string name="attachment_failed">The file could not be added.</string>
     <string name="attachment_no_app">No app can open this file.</string>
+    <string name="attachment_missing">This file is no longer on this phone. Add it again.</string>
     <string name="attachment_remove">Remove document</string>
     <string name="attachment_remove_text">Remove \"%1$s\" from the app? The original file is not touched.</string>
     <string name="send_reminder">Send a reminder message</string>
@@ -111,7 +112,10 @@
     <string name="credit_amount">Amount lent (%1$s) *</string>
     <string name="field_nominal_rate">Nominal annual rate (%) *</string>
     <string name="field_term">Term *</string>
-    <string name="total_months">%1$d months in total</string>
+    <plurals name="total_months">
+        <item quantity="one">%1$d month in total</item>
+        <item quantity="other">%1$d months in total</item>
+    </plurals>
     <string name="max_term">Up to %1$d months (50 years)</string>
     <string name="months">Months</string>
     <string name="years">Years</string>
@@ -137,6 +141,9 @@
     <string name="record_automatically_description">Each installment is marked as paid on its due date.</string>
     <string name="missing_fields">Missing: %1$s</string>
     <string name="save">Save</string>
+    <string name="leave_form_title">Leave without saving?</string>
+    <string name="leave_form_text">What you entered will be lost.</string>
+    <string name="leave">Leave</string>
     <string name="missing_name">Name</string>
     <string name="missing_amount">Amount</string>
     <string name="missing_rate">Rate</string>
@@ -163,7 +170,7 @@
     <string name="pay">Pay</string>
     <string name="collect">Receive</string>
     <string name="outstanding">Outstanding</string>
-    <string name="installments_of">%1$d of %2$d installments · %3$s</string>
+    <string name="installments_of">%1$d of %2$d installments</string>
     <string name="data">Data</string>
     <string name="data_summary">Installment %1$s · Rate %2$s%%</string>
     <string name="show_data">Show data</string>
@@ -172,7 +179,10 @@
     <string name="nominal_rate">Nominal rate</string>
     <string name="percentage">%1$s%%</string>
     <string name="term">Term</string>
-    <string name="months_count">%1$d months</string>
+    <plurals name="months_count">
+        <item quantity="one">%1$d month</item>
+        <item quantity="other">%1$d months</item>
+    </plurals>
     <string name="disbursement_date">Disbursement date</string>
     <string name="monthly_installment">Monthly installment</string>
     <string name="total_interest">Total interest</string>
@@ -222,6 +232,7 @@
     <string name="recalculation_note">The installment is recalculated based on the outstanding balance.</string>
     <string name="principal_repaid">Principal repaid (%1$s)</string>
     <string name="outstanding_value">Outstanding: %1$s</string>
+    <string name="outstanding_besides_due">Outstanding: %1$s, besides the installments already due</string>
     <string name="payoff">Repay in full</string>
     <string name="extra_payment_date">Payment date</string>
     <string name="extra_payment_date_error">The date must be between disbursement and today.</string>
@@ -275,7 +286,7 @@
     <string name="backup_wrong_password">Wrong password, or the file is damaged.</string>
     <string name="import_data">Import</string>
     <string name="restore_title">Restore the backup?</string>
-    <string name="restore_text">All data in the app will be replaced by the file contents.</string>
+    <string name="restore_text">All data in the app will be replaced by the file contents. Attached documents are kept only for the entries that are also in the file.</string>
     <string name="replace">Replace</string>
     <string name="backup_saved">Backup saved.</string>
     <string name="backup_failed">Could not save.</string>

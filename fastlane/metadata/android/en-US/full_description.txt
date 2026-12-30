@@ -33,7 +33,7 @@ PRIVACY AND SECURITY
 PERSONALIZATION
 • Light, dark or system theme, color palettes and Material You.
 • English (US and UK), Italian, French, German, Spanish and Brazilian Portuguese.
-• Euro and other European currencies (no conversion).
+• US dollar, euro and other European currencies, Brazilian real (no conversion).
 • TalkBack support.
 
 Open source (MIT license).

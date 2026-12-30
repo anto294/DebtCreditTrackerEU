@@ -43,6 +43,8 @@ class AnalyticsTest {
         assertEquals(100.0, overview.toReceiveThisMonth, 1e-9)
         assertEquals(LocalDate.of(2025, 2, 10), overview.upcoming.first().installment.dueDate)
         assertEquals(10, overview.upcoming.size)
+        // The list says the same as the total: only what is left of the February installment.
+        assertEquals(70.0, overview.upcoming.first().remaining, 1e-9)
     }
 
     @Test

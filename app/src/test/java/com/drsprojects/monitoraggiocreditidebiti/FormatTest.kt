@@ -1,12 +1,15 @@
 package com.drsprojects.monitoraggiocreditidebiti
 
+import com.drsprojects.monitoraggiocreditidebiti.ui.Currencies
 import com.drsprojects.monitoraggiocreditidebiti.ui.Format
 import org.junit.Assert.assertEquals
 import org.junit.After
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import java.time.LocalDate
+import java.util.Currency
 import java.util.Locale
 
 class FormatTest {
@@ -69,6 +72,33 @@ class FormatTest {
         Locale.setDefault(Locale.FRANCE)
         assertEquals(1234.5, Format.parseAmount("1 234,50")!!, 1e-9)
         assertEquals(1234.5, Format.parseAmount(Format.figure(1234.5))!!, 1e-9)
+    }
+
+    @Test
+    fun aSwissAmountIsReadWithAnyApostrophe() {
+        Locale.setDefault(Locale.forLanguageTag("de-CH"))
+        assertEquals(1500.5, Format.parseAmount("1'500.50")!!, 1e-9)
+        assertEquals(1500.5, Format.parseAmount("1\u2019500.50")!!, 1e-9)
+        assertEquals(1234.5, Format.parseAmount(Format.figure(1234.5))!!, 1e-9)
+        // Elsewhere an apostrophe means nothing: better an error than a wrong amount.
+        Locale.setDefault(Locale.ITALY)
+        assertNull(Format.parseAmount("1'500"))
+    }
+
+    @Test
+    fun theMonthIsWrittenAsInEachLanguage() {
+        val day = LocalDate.of(2031, 3, 15)
+        assertEquals("marzo 2031", Format.monthYear(day))
+        listOf("en-US" to "March 2031", "es-ES" to "marzo de 2031", "pt-BR" to "março de 2031").forEach { (tag, text) ->
+            Locale.setDefault(Locale.forLanguageTag(tag))
+            assertEquals(text, Format.monthYear(day))
+        }
+    }
+
+    @Test
+    fun anAbsurdAmountIsRefused() {
+        assertEquals(1e12, Format.parseAmount("1000000000000")!!, 1e-9)
+        assertNull(Format.parseAmount("1000000000001"))
     }
 
     @Test
@@ -144,6 +174,26 @@ class FormatTest {
             Locale.setDefault(locale)
             val day = LocalDate.of(2031, 11, 28)
             assertEquals(locale.toString(), day, Format.parseDate(Format.date(day)))
+        }
+    }
+
+    @Test
+    fun anAmountIsReadWithItsCurrency() {
+        listOf(
+            "it-IT" to "EUR", "it-IT" to "USD", "en-US" to "USD", "pt-BR" to "BRL", "pt-BR" to "USD", "de-CH" to "CHF", "sv-SE" to "SEK",
+        ).forEach { (tag, code) ->
+            Locale.setDefault(Locale.forLanguageTag(tag))
+            Format.currencyCode = code
+            val shown = Format.money(1234.5)
+            assertEquals("$shown in $tag", 1234.5, Format.parseAmount(shown)!!, 1e-9)
+        }
+    }
+
+    @Test
+    fun theCurrenciesCoverTheCountryOfEveryLanguage() {
+        listOf("de-DE", "en-US", "en-GB", "es-ES", "fr-FR", "it-IT", "pt-BR").forEach { tag ->
+            val code = Currency.getInstance(Locale.forLanguageTag(tag)).currencyCode
+            assertTrue("$code for $tag", code in Currencies.offered)
         }
     }
 

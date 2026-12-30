@@ -4,6 +4,7 @@
     <string name="notice_liability">Calculations, instalments, due dates and APRC are indicative only: contracts and official documents always prevail. The app is provided as is, without any warranty, and we accept no liability for its use or for decisions based on it, to the extent permitted by law.</string>
     <string name="installment_amount">instalment %1$s</string>
     <string name="installments_paid">%1$d of %2$d instalments paid</string>
+    <string name="cat_hire_purchase">Hire purchase</string>
     <string name="cat_installment_sale">Instalment sale</string>
     <string name="reminder_message">Hi %1$s, a friendly reminder: the instalment of %2$s for \"%4$s\" is due on %3$s. Thanks!</string>
     <string name="load_alert_title">Instalments are too high</string>
@@ -35,7 +36,7 @@
     <string name="total_installments">Total instalments: %1$s</string>
     <string name="fill_form_for_estimate">Enter amount, rate and term to see the instalment.</string>
     <string name="calculation_note">Annuity amortisation (constant instalment). The APRC includes only the fees entered.</string>
-    <string name="installments_of">%1$d of %2$d instalments · %3$s</string>
+    <string name="installments_of">%1$d of %2$d instalments</string>
     <string name="data_summary">Instalment %1$s · Rate %2$s%%</string>
     <string name="monthly_installment">Monthly instalment</string>
     <string name="first_installment">First instalment</string>
@@ -53,6 +54,7 @@
     <string name="income_installments">Monthly instalments</string>
     <string name="from_installment">From instalment number</string>
     <string name="recalculation_note">The instalment is recalculated based on the outstanding balance.</string>
+    <string name="outstanding_besides_due">Outstanding: %1$s, besides the instalments already due</string>
     <string name="no_open_installments">No open instalments.</string>
     <string name="color">Colour</string>
     <string name="reminders_description">A notification before the due date, on the day and when an instalment is late.</string>
