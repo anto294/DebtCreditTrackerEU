@@ -1,11 +1,15 @@
 package com.drsprojects.monitoraggiocreditidebiti.ui
 
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
@@ -20,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 
@@ -41,12 +46,20 @@ fun FormDialog(
 ) {
     BasicAlertDialog(
         onDismissRequest = onDismissRequest,
-        // The dialog itself stays clear of the system bars, of the cutout and of the keyboard.
-        modifier = Modifier.safeDrawingPadding(),
+        // As tall as the screen: a window as tall as its content is told only about the part of the keyboard over
+        // itself, moves up by half of it, and from Android 11 stops before its buttons are out.
+        modifier = Modifier.fillMaxHeight(),
         properties = DialogProperties(decorFitsSystemWindows = false),
     ) {
         DialogSystemBars()
-        FormDialogContent(title, fields, confirmButton, dismissButton)
+        Box(contentAlignment = Alignment.Center) {
+            // Above and below the dialog it is still the window: a touch there closes it, as it does beside it.
+            Box(Modifier.matchParentSize().pointerInput(onDismissRequest) { detectTapGestures { onDismissRequest() } })
+            // The dialog itself stays clear of the system bars, of the cutout and of the keyboard.
+            Box(Modifier.safeDrawingPadding().fillMaxWidth(), propagateMinConstraints = true) {
+                FormDialogContent(title, fields, confirmButton, dismissButton)
+            }
+        }
     }
 }
 
