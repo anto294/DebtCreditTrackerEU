@@ -74,7 +74,7 @@ fun AboutDialog(onClose: () -> Unit) {
     ) {
         DialogSystemBars()
         Scaffold(
-            modifier = Modifier.fillMaxSize().testTag("about"),
+            modifier = Modifier.fillMaxSize().navigationBarVeil().testTag("about"),
             topBar = {
                 TopAppBar(
                     title = { Text(stringResource(R.string.about)) },

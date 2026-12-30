@@ -7,6 +7,10 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 
 ## [Unreleased]
 
+### Fixed
+- On Android 7, with the light theme, the navigation buttons could not be seen in the schedule, in "About" and in
+  the privacy policy: they were white on white.
+
 ## [1.7.0] - 2026-12-26
 
 ### Security

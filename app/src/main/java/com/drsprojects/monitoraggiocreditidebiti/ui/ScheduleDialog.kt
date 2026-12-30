@@ -102,7 +102,7 @@ fun ScheduleDialog(position: Position, onClose: () -> Unit) {
     ) {
         DialogSystemBars()
         Scaffold(
-            modifier = Modifier.fillMaxSize().testTag("schedule"),
+            modifier = Modifier.fillMaxSize().navigationBarVeil().testTag("schedule"),
             topBar = {
                 TopAppBar(
                     title = { Text(stringResource(R.string.estimated_schedule)) },

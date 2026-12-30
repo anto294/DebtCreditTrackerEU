@@ -46,7 +46,7 @@ fun PrivacyDialog(onClose: () -> Unit) {
     ) {
         DialogSystemBars()
         Scaffold(
-            modifier = Modifier.fillMaxSize().testTag("privacy"),
+            modifier = Modifier.fillMaxSize().navigationBarVeil().testTag("privacy"),
             topBar = {
                 TopAppBar(
                     title = { Text(stringResource(R.string.privacy_title)) },
