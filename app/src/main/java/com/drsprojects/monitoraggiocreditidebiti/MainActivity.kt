@@ -3,7 +3,9 @@ package com.drsprojects.monitoraggiocreditidebiti
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
+import android.view.View
 import android.view.WindowManager
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -63,6 +65,21 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             AppRoot(vm, settings, themeSettings)
+        }
+        keepTheFirstFocusOffTheFields()
+    }
+
+    /**
+     * Before Android 9 the system gives the focus of a new window to the first view that accepts it, even if nobody
+     * is using a keyboard. In the list that was the search field: turning the phone scrolled to it and opened the
+     * keyboard. The container takes that focus instead, and a field gets it when it is touched.
+     */
+    private fun keepTheFirstFocusOffTheFields() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) return
+        findViewById<View>(android.R.id.content).apply {
+            isFocusableInTouchMode = true
+            // Nothing to stop at for a screen reader: its children are still read.
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }
     }
 

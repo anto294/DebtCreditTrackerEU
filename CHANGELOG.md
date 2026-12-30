@@ -16,6 +16,8 @@ GitHub release, so every release needs an entry here before its tag is pushed.
   income, subscription, backup password) went under the status bar and the keyboard, or left no room to see what
   was being written. They now stay between the two, and scroll.
 - The APRC of a loan without interest and fees was shown as "-0.00%": it is "0.00%".
+- On Android 7 and 8, turning the phone while the list was open put the cursor in the search field by itself: the
+  list scrolled to it and the keyboard opened.
 
 ## [1.7.0] - 2026-12-26
 
