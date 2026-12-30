@@ -158,15 +158,14 @@ class ReminderWorkerTest {
 
     @Test
     fun withTheLockOnNoNameOrAmountIsShown() {
-        runBlocking { lateDebt(5) }
+        val late = runBlocking { lateDebt(5) }
         ReminderPreferences(context).save(ReminderSettings(enabled = true, badge = false))
         LockPreferences(context).enabled = true
 
         run()
 
-        val shown = notifications.activeNotifications.map { it.notification.extras }
-        assertTrue(shown.isNotEmpty())
-        shown.forEach {
+        assertTrue(postedEventually(Notifier.notificationId(late.id, 1), true))
+        notifications.activeNotifications.map { it.notification.extras }.forEach {
             val text = "${it.getCharSequence("android.title")} ${it.getCharSequence("android.text")}"
             assertFalse(text, text.contains("Late loan"))
         }
