@@ -1,0 +1,5 @@
+• If the app's theme differs from your phone's, the time and icons at the top of the screen stay readable.
+• In landscape, the windows you type in (payment, income, subscription, password) no longer end up under the keyboard.
+• Android 7 and 8: turning the phone no longer opens the keyboard by itself.
+• Android 7: the navigation buttons are visible again in the schedule and in "About".
+• The APRC of a loan without interest or fees is 0.00%, no longer -0.00%.

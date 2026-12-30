@@ -1,0 +1,5 @@
+• Se o tema do app for diferente do tema do celular, a hora e os ícones no topo continuam legíveis.
+• Com o celular na horizontal, as janelas de digitação (pagamento, renda, assinatura, senha) não ficam mais atrás do teclado.
+• Android 7 e 8: ao girar o celular, o teclado não abre mais sozinho.
+• Android 7: os botões de navegação voltam a aparecer na tabela de amortização.
+• O CET de um empréstimo sem juros nem tarifas é 0,00%, e não mais -0,00%.
