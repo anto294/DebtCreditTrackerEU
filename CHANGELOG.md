@@ -7,6 +7,8 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 
 ## [Unreleased]
 
+## [1.7.1] - 2026-12-30
+
 ### Fixed
 - On Android 7, with the light theme, the navigation buttons could not be seen in the schedule, in "About" and in
   the privacy policy: they were white on white.
@@ -265,6 +267,7 @@ GitHub release, so every release needs an entry here before its tag is pushed.
 
 First public release.
 
+[1.7.1]: https://github.com/anto294/DebtCreditTrackerEU/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/anto294/DebtCreditTrackerEU/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/anto294/DebtCreditTrackerEU/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/anto294/DebtCreditTrackerEU/compare/v1.4.0...v1.5.0
