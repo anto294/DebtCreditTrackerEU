@@ -1,0 +1,5 @@
+• Se il tema dell'app è diverso da quello del telefono, l'ora e le icone in alto restano leggibili.
+• Con il telefono in orizzontale, le finestre in cui si scrive (pagamento, entrata, abbonamento, password) non finiscono più sotto la tastiera.
+• Android 7 e 8: girando il telefono, la tastiera non si apre più da sola.
+• Android 7: i pulsanti di navigazione si vedono di nuovo nel piano e nelle informazioni.
+• Il TAEG di un prestito senza interessi né spese è 0,00%, non più -0,00%.

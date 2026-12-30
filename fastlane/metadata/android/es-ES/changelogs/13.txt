@@ -1,0 +1,5 @@
+• Si el tema de la app no coincide con el del teléfono, la hora y los iconos de arriba siguen siendo legibles.
+• En horizontal, las ventanas para escribir (pago, ingreso, suscripción, contraseña) ya no quedan debajo del teclado.
+• Android 7 y 8: al girar el teléfono, el teclado ya no se abre solo.
+• Android 7: los botones de navegación vuelven a verse en el cuadro de amortización.
+• La TAE de un préstamo sin intereses ni gastos es 0,00 %, ya no -0,00 %.

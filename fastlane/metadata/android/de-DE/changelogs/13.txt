@@ -1,0 +1,5 @@
+• Weicht das Design der App von dem des Telefons ab, bleiben Uhrzeit und Symbole oben lesbar.
+• Im Querformat verschwinden Eingabefenster (Zahlung, Einkommen, Abo, Passwort) nicht mehr hinter der Tastatur.
+• Android 7 und 8: Beim Drehen des Telefons öffnet sich die Tastatur nicht mehr von selbst.
+• Android 7: Die Navigationstasten sind im Tilgungsplan wieder sichtbar.
+• Der Effektivzins eines Kredits ohne Zinsen und Gebühren ist 0,00 %, nicht mehr -0,00 %.

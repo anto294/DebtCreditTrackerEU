@@ -1,0 +1,5 @@
+• Si le thème de l’application diffère de celui du téléphone, l’heure et les icônes en haut restent lisibles.
+• En mode paysage, les fenêtres de saisie (paiement, revenu, abonnement, mot de passe) ne passent plus sous le clavier.
+• Android 7 et 8 : tourner le téléphone n’ouvre plus le clavier tout seul.
+• Android 7 : les boutons de navigation sont de nouveau visibles dans le tableau d’amortissement.
+• Le TAEG d’un prêt sans intérêts ni frais est de 0,00 %, et non plus -0,00 %.
